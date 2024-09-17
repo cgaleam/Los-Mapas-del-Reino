@@ -41,6 +41,11 @@
 			<email>japarejo@gmail.com</email>
 			<url>http://www.isa.us.es</url>
 		</developer>
+
+		<developer>
+			<name>marpadgom1</name>
+			<email>marpadgom1@alum.us.es</email>
+		</developer>
 	</developers>
 
 	<dependencies>
