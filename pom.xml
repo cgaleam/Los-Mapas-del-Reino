@@ -11,7 +11,7 @@
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.3.3</version>
 	</parent>
-	<name>DP1 2024-2025 l6-02</name>
+	<name>DP1 L6-02</name>
 
 	<properties>
 
@@ -39,6 +39,22 @@
 		<developer>
 			<name>Javier</name>
 			<email>framarrom1@alum.us.es</email>
+		</developer>
+		
+		<developer>
+			<name>migsorrod1</name>
+			<email>migsorrod1@alum.us.es</email>
+		</developer>
+
+		<developer>
+			<name>Miguel</name>
+			<email>miggarazu@alum.us.es</email>
+			<url>http://www.isa.us.es</url>
+		</developer>
+		
+		<developer>
+			<name>marpadgom1</name>
+			<email>marpadgom1@alum.us.es</email>
 		</developer>
 	</developers>
 
