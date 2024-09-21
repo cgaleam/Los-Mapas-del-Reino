@@ -3,7 +3,7 @@
 	xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>es.us.dp1</groupId>
-	<artifactId>l6-02-2425-game-name</artifactId>
+	<artifactId>L6-02-2425-los-mapas-del-reino</artifactId>
 	<version>0.1.0.BUILD-SNAPSHOT</version>
 
 	<parent>
@@ -36,6 +36,11 @@
 	</properties>
 
 	<developers>
+		<developer>
+			<name>Javier</name>
+			<email>framarrom1@alum.us.es</email>
+		</developer>
+		
 		<developer>
 			<name>migsorrod1</name>
 			<email>migsorrod1@alum.us.es</email>
