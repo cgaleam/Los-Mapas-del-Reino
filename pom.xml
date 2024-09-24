@@ -40,21 +40,22 @@
 			<name>Javier</name>
 			<email>framarrom1@alum.us.es</email>
 		</developer>
-		
 		<developer>
 			<name>migsorrod1</name>
 			<email>migsorrod1@alum.us.es</email>
 		</developer>
-
 		<developer>
 			<name>Miguel</name>
 			<email>miggarazu@alum.us.es</email>
 			<url>http://www.isa.us.es</url>
-		</developer>
-		
+		</developer>		
 		<developer>
 			<name>marpadgom1</name>
 			<email>marpadgom1@alum.us.es</email>
+		</developer>
+		<developer>
+			<name>jlcegri</name>
+			<email>joscegmar@alum.us.es</email>
 		</developer>
 	</developers>
 
