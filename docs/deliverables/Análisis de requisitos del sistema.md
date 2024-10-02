@@ -10,22 +10,79 @@ _En esta sección debes describir de manera general cual es la funcionalidad del
 
 ## Tipos de Usuarios / Roles
 
-< Nombre Rol >: < Breve descripción del rol >
+Jugador: Persona que participa en la partida.
 
-_Ej1: Propietario: Dueño de una o varias mascota que viene a la clínica para mantenerla sana y cuidar de su salud._
+Administrador: Persona que gestiona las partidas y jugadores pero no participa en ellas.
 
-_Ej2: Veterinario: Profesional de la salud animal con titulación universitaria homologada, está registrado en la clínica y se encarga de realizar diagnósticos y recetar tratamientos. Además mantiene actualizado el vademécum._
-
-_Ej3: Administrador: Dueño de la clínica que se encarga de dar de alta veterinarios y gestionar la información registrada en la aplicación de la clínica._
-
-
+Vamos a englobar jugador y administrador en _usuario_. Por tanto, cuando nombremos a un _usuario_ nos referimos tanto a un administrador como a un jugador.
 
 ## Historias de Usuario
 
-A continuación se definen  todas las historias de usuario a implementar:
-_Os recomentamos usar la siguiente plantilla de contenidos que usa un formato tabular:_
- ### HU-(ISSUE#ID): Nombre ([Enlace a la Issue asociada a la historia de usuario]()
-|Descripción de la historia siguiendo el esquema:  "Como <rol> quiero que el sistema <funcionalidad>  para poder <objetivo/beneficio>."| 
+A continuación se definen todas las historias de usuario a implementar:
+
+#### H1-(ISSUE#ID): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como jugador quiero que el sistema me permita registrarme en el juego para poder tener una cuenta.
+
+#### H2-(ISSUE#ID): Registro válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como jugador quiero que el sistema me permita registrar una cuenta al introducir un nombre de usuario, contraseña y correo válidos.
+
+#### H3-(ISSUE#ID): Registro no válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como jugador quiero que el sistema no me permita registar una cuenta cuando al introducir un nombre de usuario, contraseña y correo no válidos y me especifique qué es incorrecto.
+
+#### H4-(ISSUE#ID): Inicio Sesión [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como usuario quiero que el sistema me permita poder iniciar sesión con las mismas credenciales con las que me he registrado.
+
+#### H5-(ISSUE#ID): Inicio sesión no válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como usuario quiero que cuando no introduzca las credenciales correctas el sistema no me permita entrar en el juego y me especifique qué es incorrecto.
+
+#### H6-(ISSUE#ID): Visualizar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como usuario quiero que el sistema me permita visualizar mi perfil.
+
+#### H7-(ISSUE#ID): Editar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como usuario quiero que el sistema me permita editar mis credenciales.
+
+#### H8-(ISSUE#ID): Crear partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como jugador quiero que el sistema me permita crear una partida.
+
+#### H9-(ISSUE#ID): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como jugador quiero que el sistema me permita generar un código para unirse a una partida ya creada.
+
+#### H10-(ISSUE#ID): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como jugador quiero que el sistema me permita acceder a una partida a partir del código generado para esa partida.
+
+#### H11-(ISSUE#ID): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como administrador quiero que el sistema me permita visualizar todas las partidas creadas por los jugadores.
+
+#### H12-(ISSUE#ID): Visualizar jugadores registrados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como administrador quiero que el sistema me permita visualizar todos los jugadores que se han registrado en el juego.
+
+#### H13-(ISSUE#ID): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+
+
+#### H14-(ISSUE#ID): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+
+
+#### H15-(ISSUE#ID): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+| 
+
 |-----|
 |Mockups (prototipos en formato imagen de baja fidelidad) de la interfaz de usuario del sistema|
 |Decripción de las interacciones concretas a realizar con la interfaz de usuario del sistema para lleva a cabo la historia. |
