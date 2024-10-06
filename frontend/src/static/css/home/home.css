@@ -34,3 +34,30 @@
 .hero-div h3{
     text-align: center;
 }
+
+.buttons-container {
+    margin-top: 14px;
+}
+
+.btn-crear, .btn-unirme {
+    padding: 10px 20px;
+    font-size: 18px;
+    margin: 10px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-crear {
+    background-color: #3d4241;
+    color: white;
+}
+
+.btn-unirme {
+    background-color: #3d4241;
+    color: white;
+}
+
+.btn-crear:hover, .btn-unirme:hover {
+    opacity: 0.8;
+}

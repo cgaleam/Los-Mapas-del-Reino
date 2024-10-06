@@ -13,6 +13,7 @@ import tokenService from "./services/token.service";
 import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
 import SwaggerDocs from "./public/swagger";
+import Tablero from "./components/tablero";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -81,6 +82,7 @@ function App() {
           <Route path="/" exact={true} element={<Home />} />
           <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />
+          <Route path="/tablero" element={<Tablero />} />
           {publicRoutes}
           {userRoutes}
           {adminRoutes}
