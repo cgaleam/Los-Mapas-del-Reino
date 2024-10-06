@@ -197,8 +197,8 @@ El criterio 5 de la sección B otorgará 2 PV por cada río que conecte con al m
 ### R15 – Criterio 6 Sección B
 El criterio 6 de la sección B otorgará 8 PV por cada pueblo que conecte con un río, un bosque y una montaña, y no conecte con ningún otro pueblo. 
 
-### R16 – Elección del dado para elección del número de casillas a dibujar
-Al principio de cada turno, se lanzan los dados disponibles en la mesa (número de jugadores +1) para determinar cuantas casillas se pueden dibujar. Solo el jugador activo puede realizar esta acción inicial, por lo que los jugadores pasivos tendrán que esperar a que se lancen los dados.
+### R16 – Elección del primer jugador activo
+El jugador que saque un resultado más alto de la tirada de un dado, comenzará a jugar. Si dos o más jugadores sacan el mismo resultado máximo, volverán a tirar un dado cada uno hasta desempatar.
 
 ### R17 - Elección del territorio a dibujar
 Una vez lanzados los dados por el jugador activo, este debe escoger un tipo de territorio el cuál será común a todos los jugadores y en dicho turno solo se podrá dibujar este tipo de territorio.
@@ -207,8 +207,31 @@ Una vez lanzados los dados por el jugador activo, este debe escoger un tipo de t
 Una vez lanzados los dados por el jugador activo, este debe elegir uno de ellos y quedarse con él durante toda la ronda. El número de dicho dado será el número de casillas que puede dibujar el jugador activo. Tras esto, los jugadores pasivos deben elegir uno de los dados restantes (quitando el dado elegido por el jugador activo) y dibujar el número de casillas correspondientes al dado elegido. Los jugadores pasivos pueden elegir dados distintos y no deben quedarse con ellos.
 
 ### R19 - Número de dados restantes y fin de ronda
-Como en cada turno el jugador activo se queda con uno de los dados de la tirada, el número de dados lanzados se va reduciendo en cada turno. La ronda terminará cuando un jugador termina su turno y solo queda un dado en juego. En este momento se acaba la ronda y se empieza una nueva con todos los dados de nuevo.
+Como en cada turno el jugador activo se queda con uno de los dados de la tirada, el número de dados lanzados se va reduciendo en uno en cada turno. 
 
-### R20 - Momento de uso del poder +/- 1
-El poder +/- 1 solo se podrá usar justo antes de dibujar las casillas no pudiéndose usar si se ha dibujado ya alguna casilla de ese turno.
+### R20 - Rotación del jugador activo
+Al finalizar cada turno, el siguiente jugador activo será el siguiente jugador en sentido horario de los que aparezcan en la interfaz de la partida.
 
+### R21 - Fin de ronda
+La ronda terminará cuando un jugador termina su turno y solo queda un dado en juego. En este momento se acaba la ronda y se empieza una nueva con todos los dados de nuevo.
+
+### R22 - Número de usos de territorios
+Al elegir un tipo de territorio (cuando le toca decidir en su turno), el jugador activo debe gastar un uso en su casilla de territorio. Si un jugador no dispone de usos para un tipo de territorio ya no puede elegirlo cuando sea jugador activo.
+
+### R23 - Colocación de territorios
+El primer territorio de cada turno debe dibujarse conectando con al menos un territorio dibujado previamente (excepto en el primer turno ya que el mapa está en blanco), el resto deben dibujarse agrupados (esto significa que deben conectar siempre con al menos uno dibujado ese mismo turno). Un jugador siempre está obligado a dibujar la cantidad de territorios completa, no es posible dividirlos en grupos ni dibujar menos.
+
+### R24 - Momento de uso del poder "+/- 1"
+El poder "+/- 1" solo se podrá usar justo después de elegir el número de un dado tirado, en cualquier turno. Se pueden usar todos los poderes "+/- 1" a disposición del jugador.
+
+### R25 - Momento de uso del poder "?"
+El poder “?” se usa obligatoriamente al final del turno en el que el jugador dibuja un territorio en el casillero indicado.
+
+### R26 - Fin del juego 
+El juego finaliza cuando uno o más jugadores no pueden dibujar la cantidad de territorios requerida. En ese caso el jugador no dibuja nada y al final de ese turno el juego termina (la ronda no se juega por completo), los jugadores que si puedan dibujar lo hacen.
+
+### R27 - Elección del ganador
+Se contabiliza los puntos otorgados por cada criterio de puntuación y el que sume más puntos será el ganador. En caso de empate se comparte la victoria.
+
+### R28 - Modo "en solitario"
+En modo "en solitario", el juego trascurre de la misma forma que de 2 jugadores. La única diferencia es que el jugador siempre es el jugador activo en todos los turnos.
