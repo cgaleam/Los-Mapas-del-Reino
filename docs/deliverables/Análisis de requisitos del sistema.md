@@ -4,9 +4,11 @@ _Esta es una plantilla que sirve como guía para realizar este entregable. Por f
 
 ## Introducción
 
-_En esta sección debes describir de manera general cual es la funcionalidad del proyecto a rasgos generales. ¿Qué valor puede aportar? ¿Qué objetivos pretendemos alcanzar con su implementación? ¿Cuántos jugadores pueden intervenir en una partida como máximo y como mínimo? ¿Cómo se desarrolla normalmente una partida?¿Cuánto suelen durar?¿Cuando termina la partida?¿Cuantos puntos gana cada jugador o cual es el criterio para elegir al vencedor?_
+# Los Mapas del Reino
 
-[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
+Los Mapas Del Reino es un juego de mesa de 1 a 4 jugadores, en el que se juegan con n+1 dados siendo n el número de jugadores. El objetivo de este juego es conseguir el máximo número de puntos a raíz de las combinaciones hechas en el panel de juego, estas combinaciones se reglan por una serie de criterios que se eligen al principio de la partida con una tirada de 4 dados. Hay una serie de poderes en el tablero de la partida que tendrán todos los jugadores cuando pasen por ellos, estos son: +/- 1 y el ?, el primero de ellos te suma 1 o -1 a tu elección en la tirada que quiera, asi puede abarcar más o menos celdas a gusto del jugador, el poder de ? suma todas las combinaciones que hay en el tablero hasta el momento y las cuenta y anota en su casilla correspondiente. La partida termina cuando uno o más jugadores no puedan dibujar territorios en celdas, aunque utilice los poderes de +/- 1. Esto puede suceder cuando dicho jugador o jugadores tengan celdas disponibles, pero no tantas como el número del dado escogido, o el tablero completo. El turno se desarrolla sin que el jugador en cuestión pueda dibujar nada, y al final de éste, la partida finalizará.  
+
+[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](https://youtu.be/3vbqDzdNn9U)
 
 ## Tipos de Usuarios / Roles
 
@@ -20,52 +22,74 @@ Vamos a englobar jugador y administrador en _usuario_. Por tanto, cuando nombrem
 
 A continuación se definen todas las historias de usuario a implementar:
 
-#### H1-(ISSUE#ID): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H1-(ISSUE#42): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/42]
 Como jugador quiero que el sistema me permita registrarme en el juego para poder tener una cuenta.
 
-#### H2-(ISSUE#ID): Registro válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H2-(ISSUE#43): Registro válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/43]
 Como jugador quiero que el sistema me permita registrar una cuenta al introducir un nombre de usuario, contraseña y correo válidos.
 
-#### H3-(ISSUE#ID): Registro no válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H3-(ISSUE#44): Registro no válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/44]
 Como jugador quiero que el sistema no me permita registar una cuenta cuando al introducir un nombre de usuario, contraseña y correo no válidos y me especifique qué es incorrecto.
 
-#### H4-(ISSUE#ID): Inicio Sesión [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H4-(ISSUE#45): Inicio Sesión [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/45]
 Como usuario quiero que el sistema me permita poder iniciar sesión con las mismas credenciales con las que me he registrado.
 
-#### H5-(ISSUE#ID): Inicio sesión no válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H5-(ISSUE#46): Inicio sesión no válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/46]
 Como usuario quiero que cuando no introduzca las credenciales correctas el sistema no me permita entrar en el juego y me especifique qué es incorrecto.
 
-#### H6-(ISSUE#ID): Visualizar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H6-(ISSUE#47): Visualizar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/47]
 Como usuario quiero que el sistema me permita visualizar mi perfil.
 
-#### H7-(ISSUE#ID): Editar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H7-(ISSUE#48): Editar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/48]
 Como usuario quiero que el sistema me permita editar mis credenciales.
 
-#### H8-(ISSUE#ID): Crear partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
-Como jugador quiero que el sistema me permita crear una partida.
+#### H8-(ISSUE#49): Crear usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/49]
+Como administrador quiero que el sistema me permita poder crear usuarios.
 
-#### H9-(ISSUE#ID): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
-Como jugador quiero que el sistema me permita generar un código para unirse a una partida ya creada.
+#### H9-(ISSUE#52): Actualizar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/52]
+Como administrador quiero que el sistema me permita actualizar las cuentas de usuario, para mostrar la información actual.
 
-#### H10-(ISSUE#ID): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
-Como jugador quiero que el sistema me permita acceder a una partida a partir del código generado para esa partida.
+#### H10-(ISSUE#53): Eliminar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/53]
+Como administrador quiero que el sistema me permita eliminar usuarios.
 
-#### H11-(ISSUE#ID): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H11-(ISSUE#54): Consultar usuarios [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/54]
+Como administrador quiero que el sistema me permita consultar y gestionar la información de los usuarios.
+
+#### H12-(ISSUE#55): Crear partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/55]
+Como usuario quiero que el sistema me permita crear una partida.
+
+#### H13-(ISSUE#50): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
+Como usuario quiero que el sistema me permita generar un código para que otros usuarios puedan unirse a mi partida.
+
+#### H14-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
+Como usuario quiero que el sistema me permita acceder a una partida a partir del código generado para esa partida.
+
+#### H15-(ISSUE#56): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/56]
 Como administrador quiero que el sistema me permita visualizar todas las partidas creadas por los jugadores.
 
-#### H12-(ISSUE#ID): Visualizar jugadores registrados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H16-(ISSUE#57): Visualizar jugadores registrados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/57]
 Como administrador quiero que el sistema me permita visualizar todos los jugadores que se han registrado en el juego.
 
-#### H13-(ISSUE#ID): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H17-(ISSUE#58): Dibujar casilla [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/58]
+Como jugador quiero que el sistema me permita dibujar en las casillas para así completar el mapa ganar y puntos.
 
+#### H18-(ISSUE#59): Dibujar primera casilla del primer turno[https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/59]
+Como jugador quiero que el sistema me permita dibujar en cualquier casilla si voy a dibujar la primera casilla del primer turno.
 
-#### H14-(ISSUE#ID): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H19-(ISSUE#ID): Dibujar primera casilla del resto de turnos [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como jugador quiero que el sistema solo me permita dibujar en casillas adyacentes a las colocadas previamente si voy a dibujar la primera casilla del resto de turnos.
 
+#### H20-(ISSUE#ID): Dibujar resto de casillas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como jugador quiero que el sistema solo me permita dibujar en casillas adyacentes a las colocadas previamente en ese mismo turno.
 
-#### H15-(ISSUE#ID): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+#### H21-(ISSUE#ID): Dibujar primera casilla incorrecta [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como jugador quiero que el sistema no me permita dibujar en una casilla que no sea adyacente a otra colocada en otro turno si se trata de la primera casilla del turno. 
 
+#### H22-(ISSUE#ID): Dibujar resto casillas incorrectas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como jugador quiero que el sistema no me permita dibujar en casillas que no son adyacentes a las colocadas previamente en el mismo turno.
 
-
+#### H23-(ISSUE#ID): Dibujar número de casillas incorrecto [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+Como jugador quiero que el sistema no me permita dibujar más casillas de las indicadas por el dado que he seleccionado.
 
 
 
@@ -90,47 +114,101 @@ Como administrador quiero que el sistema me permita visualizar todos los jugador
 
 
 ## Diagrama conceptual del sistema
-_En esta sección debe proporcionar un diagrama UML de clases que describa el modelo de datos a implementar en la aplicación. Este diagrama estará anotado con las restricciones simples (de formato/patrón, unicidad, obligatoriedad, o valores máximos y mínimos) de los datos a gestionar por la aplicación. _
 
-_Recuerde que este es un diagrama conceptual, y por tanto no se incluyen los tipos de los atributos, ni clases específicas de librerías o frameworks, solamente los conceptos del dominio/juego que pretendemos implementar_
-Ej:
+En este diagrama se anotará los datos a gestionar por la aplicación con restricciones simples.
 
 ```mermaid
 classDiagram
-    note "From Duck till Zebra"
-    Animal <|-- Duck
-    note for Duck "can fly\ncan swim\ncan dive\ncan help in debugging"
-    Animal <|-- Fish
-    Animal <|-- Zebra
-    Animal : age
-    Animal : gender
-    class Duck{
-        beakColor        
+    class Juego {
+        + IdJuego: int {unique, obligatorio}
+        + Estado: String {obligatorio}
     }
-    class Fish{
-       sizeInFeet
+
+    class Jugador {
+        + IdJugador: int {unique, obligatorio}
+        + Nombre: String {obligatorio}
     }
-    class Zebra{
-        is_wild
-        
+
+    class Poder {
+        + Tipo: String {obligatorio}
+        + Efecto: String
+    }
+
+    class Tablero {
+        + celdas: int {min=1}
     }
 ```
-_Si vuestro diagrama se vuelve demasiado complejo, siempre podéis crear varios diagramas para ilustrar todos los conceptos del dominio. Por ejemplo podríais crear un diagrama para cada uno de los módulos que quereis abordar. La única limitación es que hay que ser coherente entre unos diagramas y otros si nos referimos a las mismas clases_
-
-_Puede usar la herramienta de modelado que desee para generar sus diagramas de clases. Para crear el diagrama anterior nosotros hemos usado un lenguaje textual y librería para la generación de diagramas llamada Mermaid_
-
-_Si deseais usar esta herramienta para generar vuestro(s) diagramas con esta herramienta os proporcionamos un [enlace a la documentación oficial de la sintaxis de diagramas de clases de _ermaid](https://mermaid.js.org/syntax/classDiagram.html)_
+A continuación se deja un diagrama UML de clases que deja ilustrado de forma más clara las relaciones y atributos de cada clase.
+![Diagrama UML de clases](docs/deliverables/DiagramaDeClase.jpg)
 
 ## Reglas de Negocio
-### R-< X > < Nombre Regla de negocio >
-_< Descripción de la restricción a imponer >_
 
-_Ej:_ 
-### R1 – Diagnósticos imposibles
-El diagnóstico debe estar asociado a una enfermedad que es compatible con el tipo de mascota de su visita relacionada. Por ejemplo, no podemos establecer como enfermedad diagnosticada una otitis cuando la visita está asociada a una mascota que es un pez, porque éstos no tienen orejas ni oídos (y por tanto no será uno de los tipos de mascota asociados a la enfermedad otitis en el vademecum).
+### R1 – Inicio de Sesión
+Para comenzar a jugar una partida el jugador o jugadores deben iniciar sesión en el sistema.
 
-…
+### R2 - Número de jugadores
+El número de jugadores debe ser entre 1 a 4.
 
-_Muchas de las reglas del juego se transformarán en nuestro caso en reglas de negocio, por ejemplo, “la carta X solo podrá jugarse en la ronda Y si en la ronda anterior se jugó la carta Z”, o “en caso de que un jugador quede eliminado el turno cambia de sentido”_
+### R3 - Número de dados
+El número de dados utilizados será el número de jugadores + 1.
 
+### R4 - Establecer dibujo
+Antes de comenzar la partida cada jugador debe establecer con qué dibujo va a representar a cada uno de los tipos de territorio.
+
+### R5 - Usos para cada tipo de territorio
+De acuerdo al número de jugadores, cada uno dispone de una cantidad limitada de usos para cada tipo de territorio (3/2/1 para 2/3/4 jugadores).
+
+### R3 - Criterios repetidos
+Si en la elección de criterios de una sección, sale un resultado de dado repetido, se tirará el dado otra vez para elegir un criterio diferente.
+
+### R4 – Criterio 1 Sección A
+El criterio 1 de la sección A otorgará 2 PV por cada castillo rodeada por seis territorios cualesquiera.
+
+### R5 – Criterio 2 Sección A
+El criterio 2 de la sección A otorgará 3 PV por cada pradera que conecte con una montaña y un río y 1 PV extra si también conecta con un bosque.
+
+### R6 – Criterio 3 Sección A
+El criterio 3 de la sección A otorgará 2 PV por cada bosque que haya en el grupo más pequeño de bosques, siempre que haya al menos dos grupos.
+
+### R7 – Criterio 4 Sección A
+El criterio 4 de la sección A otorgará 2 PV por cada línea donde aparezcan pradera y río entendiendo como líneas las filas horizontales y las diagonales.
+
+### R8 – Criterio 5 Sección A
+El criterio 5 de la sección A otorgará 5 PV por cada grupo pueblos considerándose un solo pueblo también un grupo.
+
+### R9 – Criterio 6 Sección A
+El criterio 6 de la sección A otorgará 1 PV por cada montaña en los bordes del mapa.
+
+### R10 – Criterio 1 Sección B
+El criterio 1 de la sección B otorgará 1 PV por cada montaña contenida en el grupo más grande de montañas, siempre que haya al menos dos grupos de montañas.
+
+### R11 – Criterio 2 Sección B
+El criterio 2 de la sección B otorgará 1 PV por cada pradera que conecte al menos con un pueblo y 3 PV extra si también conecta con dos castillos, entendiéndose conectar como estar en celdas colindantes.
+
+### R12 – Criterio 3 Sección B
+El criterio 3 de la sección B otorgará 10 PV por conectar dos caras opuestas del mapa mediante bosques.
+
+### R13 – Criterio 4 Sección B
+El criterio 4 de la sección B otorgará 12 PV por cada castillo que conecte con un territorio de cada tipo.
+
+### R14 – Criterio 5 Sección B
+El criterio 5 de la sección B otorgará 2 PV por cada río que conecte con al menos dos bosques.
+
+### R15 – Criterio 6 Sección B
+El criterio 6 de la sección B otorgará 8 PV por cada pueblo que conecte con un río, un bosque y una montaña, y no conecte con ningún otro pueblo. 
+
+### R16 – Elección del dado para elección del número de casillas a dibujar
+Al principio de cada turno, se lanzan los dados disponibles en la mesa (número de jugadores +1) para determinar cuantas casillas se pueden dibujar. Solo el jugador activo puede realizar esta acción inicial, por lo que los jugadores pasivos tendrán que esperar a que se lancen los dados.
+
+### R17 - Elección del territorio a dibujar
+Una vez lanzados los dados por el jugador activo, este debe escoger un tipo de territorio el cuál será común a todos los jugadores y en dicho turno solo se podrá dibujar este tipo de territorio.
+
+### R18 - Selección de dado 
+Una vez lanzados los dados por el jugador activo, este debe elegir uno de ellos y quedarse con él durante toda la ronda. El número de dicho dado será el número de casillas que puede dibujar el jugador activo. Tras esto, los jugadores pasivos deben elegir uno de los dados restantes (quitando el dado elegido por el jugador activo) y dibujar el número de casillas correspondientes al dado elegido. Los jugadores pasivos pueden elegir dados distintos y no deben quedarse con ellos.
+
+### R19 - Número de dados restantes y fin de ronda
+Como en cada turno el jugador activo se queda con uno de los dados de la tirada, el número de dados lanzados se va reduciendo en cada turno. La ronda terminará cuando un jugador termina su turno y solo queda un dado en juego. En este momento se acaba la ronda y se empieza una nueva con todos los dados de nuevo.
+
+### R20 - Momento de uso del poder +/- 1
+El poder +/- 1 solo se podrá usar justo antes de dibujar las casillas no pudiéndose usar si se ha dibujado ya alguna casilla de ese turno.
 
