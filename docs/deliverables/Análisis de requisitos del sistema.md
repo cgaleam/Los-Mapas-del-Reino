@@ -33,6 +33,8 @@ A continuación se definen todas las historias de usuario a implementar:
 ### H1-(ISSUE#42): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/42]
 Como usuario quiero que el sistema me permita registrarme en el juego para poder tener una cuenta.
 
+![H1](./images/H1.jpg)
+
 #### H1+E1: Registro válido 
 Como usuario quiero que el sistema me permita registrar una cuenta al introducir un nombre de usuario, contraseña y correo válidos.
 
@@ -41,6 +43,8 @@ Como usuario, quiero que el sistema no me permita registar una cuenta cuando al 
 
 ### H2-(ISSUE#45): Inicio Sesión [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/45]
 Como usuario, quiero que el sistema me permita poder iniciar sesión con las mismas credenciales con las que me he registrado.
+
+![H2](./images/H2.jpg)
 
 #### H2+E1: Inicio sesión válido 
 Como usuario, quiero que cuando introduzca las credenciales correctas el sistema me permita entrar en el juego y me lleve a la pantalla principal.
@@ -51,11 +55,15 @@ Como usuario, quiero que cuando no introduzca las credenciales correctas o me fa
 ### H3-(ISSUE#47): Visualizar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/47]
 Como usuario, quiero que el sistema me permita visualizar mi perfil.
 
+![H3](./images/H3.jpg)
+
 ### H3+E1:
 Como usuario, quiero que cuando pinche en el boton de mi perfil, me lleve a una pantalla donde aparezcan mis datos.
 
 ### H4-(ISSUE#48): Editar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/48]
 Como usuario, quiero que el sistema me permita editar mis credenciales.
+
+![H4](./images/H4.jpg)
 
 #### H4+E1: Editar perfil con valores válidos
 Como usuario quiero que cuando cambie mis credenciales con valores válidos, estas se actualicen de forma correcta.
@@ -66,17 +74,23 @@ Como usuario quiero que cuando cambie mis credenciales con que no sean valores v
 ### H5: Cerrar sesión
 Como usuario, quiero que el sistema me permita poder cerrar mi sesión, si he iniciado sesión previamente para que nadie mas pueda acceder a mi cuenta.
 
+![H5](./images/H5.jpg)
+
 #### H5+E1: Cerrar sesión correctamente
 Como usuario, quiero que si pulso sobre el botón de cerrar sesión se cierre correctamente mi sesión para que deje de aparecer en el juego y se me redirija a la pantalla de inicio.
 
 ### H6-(ISSUE#54): Consultar usuarios [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/54]
 Como administrador, quiero que el sistema me permita consultar y gestionar la información de los usuarios para llevar un control de todos los usuarios registrados.
 
+![H6](./images/H6.jpg)
+
 #### H6+E1: Consultar usuarios
 Como administrador, quiero que cuando pulse en el boton de jugadores registrados se me redirija a una pantalla con un listado de todos los usuarios que se han registrado.
 
 ### H7: Crear usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/49]
 Como administrador, quiero que el sistema me permita poder crear usuarios para realizar pruebas o posibles necesidades futuras.
+
+![H7](./images/H7.jpg)
 
 #### H7+E1: Crear usuario correctamenrte
 Como administrador, al crear un usuario con parámetros válidos, deberá crearse de manera correcta.
@@ -87,6 +101,8 @@ Como administrador, al crear un usuario con parámetros no válidos, debera apar
 ### H8-(ISSUE#52): Actualizar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/52]
 Como administrador, quiero poder actualizar usuarios para mantener la información de la cuenta actualizada y reflejar cambios relevantes en los roles, permisos o datos personales de los usuarios.
 
+![H8](./images/H8.jpg)
+
 #### H8+E1: Actualizar usuario correctamente
 Como administrador, al actualizar el usuario con nuevos dátos válidos se actualiza correctamente el usuario en la base de datos.
 
@@ -96,43 +112,65 @@ Como administrador, al actualizar el usuario con nuevos dátos inválidos no se 
 ### H9-(ISSUE#53): Eliminar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/53]
 Como administrador, quiero que el sistema me permita eliminar usuarios para que pueda mantener la integridad y seguridad de la plataforma.
 
+![H9](./images/H9.jpg)
+
 #### H9+E1: Eliminar usuario correctamente
 Como administrador, al pulsar sobre el botón de eliminar usuario este se elimina correctamente de la base de datos de forma permanente.
 
 ### H10-(ISSUE#55): Crear partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/55]
 Como jugador, quiero que el sistema me permita crear una partida para poder jugar.
 
-### H13-(ISSUE#50): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
-Como usuario quiero que el sistema me permita generar un código para que otros usuarios puedan unirse a mi partida.
+![H10](./images/H10.jpg)
 
-#### H14-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
-Como usuario quiero que el sistema me permita acceder a una partida a partir del código generado para esa partida.
+### H10+E1: Crear partida correctamente
+Como jugador, al pulsar sobre el botón de crear partida, aparece un formulario en el que puedo introducir el nombre de la partida y se me redirige al lobby del juego donde se me mostrará como lider de la partida y podré realizar diferentes acciones como comenzar la partida, abandonarla y eliminarla.
 
-#### H15-(ISSUE#56): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/56]
+### H11-(ISSUE#50): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
+Como jugador, quiero que el sistema me permita generar un código para que otros usuarios puedan unirse a mi partida.
+
+![H11](./images/H11.jpg)
+
+#### H11+E1: Generar código correctamente
+Como jugador, cuando le de al boton de crear partida quiero que me aparezca un código en pantalla que pueda pasarle a la persona con la que quiero jugar.
+
+### H12-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
+Como jugador, quiero que el sistema me permita acceder a una partida a partir del código generado para esa partida.
+
+![H12](./images/H12.jpg)
+
+#### H12+E1: Acceder a la partida correctamente
+Como jugador, quiero que al poner el código de la partida que quiera jugar me añada a la partida que va a comenzar.
+
+### H13-(ISSUE#56): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/56]
 Como administrador quiero que el sistema me permita visualizar todas las partidas creadas por los jugadores.
 
-#### H16-(ISSUE#57): Visualizar jugadores registrados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/57]
+![H13](./images/H13.jpg)
+
+### H13+E1: Visualizar partidas creadas correctamente
+Como administrador, al pulsar sobre el botón de partidas creadas se me redirige a una pantalla en la que se me muestran todas las partidas que se han creado con los jugadores y la fecha de creación.
+
+### H14-(ISSUE#57): Visualizar jugadores registrados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/57]
 Como administrador quiero que el sistema me permita visualizar todos los jugadores que se han registrado en el juego.
 
-#### H17-(ISSUE#58): Dibujar casilla [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/58]
+### H15-(ISSUE#58): Dibujar casilla [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/58]
 Como jugador quiero que el sistema me permita dibujar en las casillas para así completar el mapa ganar y puntos.
 
-#### H18-(ISSUE#59): Dibujar primera casilla del primer turno[https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/59]
+### H16-(ISSUE#59): Dibujar primera casilla del primer turno[https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/59]
 Como jugador quiero que el sistema me permita dibujar en cualquier casilla si voy a dibujar la primera casilla del primer turno.
 
-#### H19-(ISSUE#ID): Dibujar primera casilla del resto de turnos [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+### H17-(ISSUE#ID): Dibujar primera casilla del resto de turnos [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
 Como jugador quiero que el sistema solo me permita dibujar en casillas adyacentes a las colocadas previamente si voy a dibujar la primera casilla del resto de turnos.
 
-#### H20-(ISSUE#ID): Dibujar resto de casillas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+### H20-(ISSUE#ID): Dibujar resto de casillas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
 Como jugador quiero que el sistema solo me permita dibujar en casillas adyacentes a las colocadas previamente en ese mismo turno.
 
-#### H21-(ISSUE#ID): Dibujar primera casilla incorrecta [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+### H21-(ISSUE#ID): Dibujar primera casilla incorrecta [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
 Como jugador quiero que el sistema no me permita dibujar en una casilla que no sea adyacente a otra colocada en otro turno si se trata de la primera casilla del turno. 
 
-#### H22-(ISSUE#ID): Dibujar resto casillas incorrectas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+### H22-(ISSUE#ID): Dibujar resto casillas incorrectas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
 Como jugador quiero que el sistema no me permita dibujar en casillas que no son adyacentes a las colocadas previamente en el mismo turno.
 
-#### H23-(ISSUE#ID): Dibujar número de casillas incorrecto [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+### H23-(ISSUE#ID): Dibujar número de casillas incorrecto [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
 Como jugador quiero que el sistema no me permita dibujar más casillas de las indicadas por el dado que he seleccionado.
 
 
