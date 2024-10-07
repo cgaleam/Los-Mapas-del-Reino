@@ -10,6 +10,14 @@ Los Mapas Del Reino es un juego de mesa de 1 a 4 jugadores, en el que se juegan 
 
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](https://youtu.be/3vbqDzdNn9U)
 
+## Historial de versiones
+
+| Fecha      | Versión | Descripción                                                                |
+| ---------- | ------- | -------------------------------------------------------------------------- |
+| XX/XX/2024 | 0.1.0   | Primera versión del documento
+| XX/XX/2024 | 0.2.0   | Primera versión del documento
+| 07/10/2024 | 0.2.1   | Revisión de historia de usuario y mockups   
+
 ## Tipos de Usuarios / Roles
 
 Jugador: Persona que participa en la partida.
@@ -22,43 +30,79 @@ Vamos a englobar jugador y administrador en _usuario_. Por tanto, cuando nombrem
 
 A continuación se definen todas las historias de usuario a implementar:
 
-#### H1-(ISSUE#42): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/42]
-Como jugador quiero que el sistema me permita registrarme en el juego para poder tener una cuenta.
+### H1-(ISSUE#42): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/42]
+Como usuario quiero que el sistema me permita registrarme en el juego para poder tener una cuenta.
 
-#### H2-(ISSUE#43): Registro válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/43]
-Como jugador quiero que el sistema me permita registrar una cuenta al introducir un nombre de usuario, contraseña y correo válidos.
+#### H1+E1: Registro válido 
+Como usuario quiero que el sistema me permita registrar una cuenta al introducir un nombre de usuario, contraseña y correo válidos.
 
-#### H3-(ISSUE#44): Registro no válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/44]
-Como jugador quiero que el sistema no me permita registar una cuenta cuando al introducir un nombre de usuario, contraseña y correo no válidos y me especifique qué es incorrecto.
+#### H1-E1: Registro no válido
+Como usuario, quiero que el sistema no me permita registar una cuenta cuando al introducir un nombre de usuario, contraseña y correo no válidos y me especifique qué es incorrecto.
 
-#### H4-(ISSUE#45): Inicio Sesión [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/45]
-Como usuario quiero que el sistema me permita poder iniciar sesión con las mismas credenciales con las que me he registrado.
+### H2-(ISSUE#45): Inicio Sesión [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/45]
+Como usuario, quiero que el sistema me permita poder iniciar sesión con las mismas credenciales con las que me he registrado.
 
-#### H5-(ISSUE#46): Inicio sesión no válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/46]
-Como usuario quiero que cuando no introduzca las credenciales correctas el sistema no me permita entrar en el juego y me especifique qué es incorrecto.
+#### H2+E1: Inicio sesión válido 
+Como usuario, quiero que cuando introduzca las credenciales correctas el sistema me permita entrar en el juego y me lleve a la pantalla principal.
 
-#### H6-(ISSUE#47): Visualizar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/47]
-Como usuario quiero que el sistema me permita visualizar mi perfil.
+#### H2-E1: Inicio sesión no válido
+Como usuario, quiero que cuando no introduzca las credenciales correctas o me falten datos necesarios para iniciar sesión, el sistema no me permita entrar en el juego y me especifique qué es incorrecto o me indique que el campo es obligatorio.
 
-#### H7-(ISSUE#48): Editar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/48]
-Como usuario quiero que el sistema me permita editar mis credenciales.
+### H3-(ISSUE#47): Visualizar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/47]
+Como usuario, quiero que el sistema me permita visualizar mi perfil.
 
-#### H8-(ISSUE#49): Crear usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/49]
-Como administrador quiero que el sistema me permita poder crear usuarios.
+### H3+E1:
+Como usuario, quiero que cuando pinche en el boton de mi perfil, me lleve a una pantalla donde aparezcan mis datos.
 
-#### H9-(ISSUE#52): Actualizar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/52]
-Como administrador quiero que el sistema me permita actualizar las cuentas de usuario, para mostrar la información actual.
+### H4-(ISSUE#48): Editar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/48]
+Como usuario, quiero que el sistema me permita editar mis credenciales.
 
-#### H10-(ISSUE#53): Eliminar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/53]
-Como administrador quiero que el sistema me permita eliminar usuarios.
+#### H4+E1: Editar perfil con valores válidos
+Como usuario quiero que cuando cambie mis credenciales con valores válidos, estas se actualicen de forma correcta.
 
-#### H11-(ISSUE#54): Consultar usuarios [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/54]
-Como administrador quiero que el sistema me permita consultar y gestionar la información de los usuarios.
+#### H4-E1: Editar perfil con valores no válidos
+Como usuario quiero que cuando cambie mis credenciales con que no sean valores válidos, el juego me avise que hay datos que no pueden tener esos valores y no se actualice ningun campo hasta que todos sean válidos.
 
-#### H12-(ISSUE#55): Crear partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/55]
-Como usuario quiero que el sistema me permita crear una partida.
+### H5: Cerrar sesión
+Como usuario, quiero que el sistema me permita poder cerrar mi sesión, si he iniciado sesión previamente para que nadie mas pueda acceder a mi cuenta.
 
-#### H13-(ISSUE#50): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
+#### H5+E1: Cerrar sesión correctamente
+Como usuario, quiero que si pulso sobre el botón de cerrar sesión se cierre correctamente mi sesión para que deje de aparecer en el juego y se me redirija a la pantalla de inicio.
+
+### H6-(ISSUE#54): Consultar usuarios [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/54]
+Como administrador, quiero que el sistema me permita consultar y gestionar la información de los usuarios para llevar un control de todos los usuarios registrados.
+
+#### H6+E1: Consultar usuarios
+Como administrador, quiero que cuando pulse en el boton de jugadores registrados se me redirija a una pantalla con un listado de todos los usuarios que se han registrado.
+
+### H7: Crear usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/49]
+Como administrador, quiero que el sistema me permita poder crear usuarios para realizar pruebas o posibles necesidades futuras.
+
+#### H7+E1: Crear usuario correctamenrte
+Como administrador, al crear un usuario con parámetros válidos, deberá crearse de manera correcta.
+
+#### H7-E1: Crear usuario incorrectamente
+Como administrador, al crear un usuario con parámetros no válidos, debera aparecer un error que indique que parámetros son los que impiden la creación del jugador.
+
+### H8-(ISSUE#52): Actualizar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/52]
+Como administrador, quiero poder actualizar usuarios para mantener la información de la cuenta actualizada y reflejar cambios relevantes en los roles, permisos o datos personales de los usuarios.
+
+#### H8+E1: Actualizar usuario correctamente
+Como administrador, al actualizar el usuario con nuevos dátos válidos se actualiza correctamente el usuario en la base de datos.
+
+#### H8-E1: Actualizar usuario incorrectamente
+Como administrador, al actualizar el usuario con nuevos dátos inválidos no se actualiza correctamente el usuario.
+
+### H9-(ISSUE#53): Eliminar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/53]
+Como administrador, quiero que el sistema me permita eliminar usuarios para que pueda mantener la integridad y seguridad de la plataforma.
+
+#### H9+E1: Eliminar usuario correctamente
+Como administrador, al pulsar sobre el botón de eliminar usuario este se elimina correctamente de la base de datos de forma permanente.
+
+### H10-(ISSUE#55): Crear partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/55]
+Como jugador, quiero que el sistema me permita crear una partida para poder jugar.
+
+### H13-(ISSUE#50): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
 Como usuario quiero que el sistema me permita generar un código para que otros usuarios puedan unirse a mi partida.
 
 #### H14-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
