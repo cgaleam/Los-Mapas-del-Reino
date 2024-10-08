@@ -221,7 +221,7 @@ classDiagram
     }
 ```
 A continuación se deja un diagrama UML de clases que deja ilustrado de forma más clara las relaciones y atributos de cada clase.
-![Diagrama UML de clases](docs/deliverables/DiagramaDeClase.jpg)
+![Diagrama UML](<images/Diagrama UML.png>)
 
 ## Reglas de Negocio
 
