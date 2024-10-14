@@ -197,31 +197,8 @@ Como jugador quiero que el sistema no me permita dibujar más casillas de las in
 
 ## Diagrama conceptual del sistema
 
-En este diagrama se anotará los datos a gestionar por la aplicación con restricciones simples.
-
-```mermaid
-classDiagram
-    class Juego {
-        + IdJuego: int {unique, obligatorio}
-        + Estado: String {obligatorio}
-    }
-
-    class Jugador {
-        + IdJugador: int {unique, obligatorio}
-        + Nombre: String {obligatorio}
-    }
-
-    class Poder {
-        + Tipo: String {obligatorio}
-        + Efecto: String
-    }
-
-    class Tablero {
-        + celdas: int {min=1}
-    }
-```
-A continuación se deja un diagrama UML de clases que deja ilustrado de forma más clara las relaciones y atributos de cada clase.
-![Diagrama UML](<images/Diagrama UML.png>)
+Se deja un diagrama UML de clases que deja ilustrado de forma más clara las relaciones y atributos de cada clase.
+![Diagrama de clases](images/DiagramaDeClaseDP1.drawio.png)
 
 ## Reglas de Negocio
 
