@@ -1,0 +1,40 @@
+.lobby-container {
+    text-align: center;
+    padding: 20px;
+}
+
+.lobby-container h1 {
+    font-size: 2em;
+    margin-bottom: 10px;
+}
+
+.lobby-container h3 {
+    font-size: 1.5em;
+    margin-bottom: 20px;
+}
+
+.lobby-container p {
+    font-size: 1.2em;
+    margin-bottom: 20px;
+}
+
+.lobby-container ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.lobby-container li {
+    font-size: 1.2em;
+    margin: 5px 0;
+}
+
+.btn-iniciar {
+    padding: 10px 20px;
+    font-size: 18px;
+    margin: 10px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    background-color: #3d4241;
+    color: white;
+}
