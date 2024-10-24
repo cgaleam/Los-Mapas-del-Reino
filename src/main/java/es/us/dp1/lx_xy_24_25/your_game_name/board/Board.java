@@ -1,5 +1,11 @@
 package es.us.dp1.lx_xy_24_25.your_game_name.board;
 
+import java.util.List;
+
+import es.us.dp1.lx_xy_24_25.your_game_name.board.casilla.Casilla;
+import jakarta.persistence.ElementCollection;
+import jakarta.validation.constraints.Min;
+import jakarta.persistence.EnumType;
 import es.us.dp1.lx_xy_24_25.your_game_name.game.Game;
 import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
 import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
@@ -31,15 +37,15 @@ public class Board extends BaseEntity {
     @ElementCollection
     private List<Casilla> casilla;
 
-    @Enumerted(EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     private Criterio criterioA1;
 
     @Enumerated(EnumType.STRING)
     private Criterio criterioA2;
 
-    @Enumerted(EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     private Criterio criterioB1;
 
-    @Enumerted(EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     private Criterio criterioB2;
 }
