@@ -14,6 +14,8 @@ import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
 import SwaggerDocs from "./public/swagger";
 import Tablero from "./components/tablero";
+import ProfileList from "./player/profile/ProfileList"
+import DeveloperList from "./developers";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -47,13 +49,14 @@ function App() {
       adminRoutes = (
         <>
           <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
-          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />          
+          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />     
+          <Route path="/developers" element={<DeveloperList />} />      
         </>)
     }
     if (role === "PLAYER") {
       ownerRoutes = (
         <>
-          
+          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />   
         </>)
     }    
   })
@@ -83,6 +86,7 @@ function App() {
           <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />
           <Route path="/tablero" element={<Tablero />} />
+          <Route path="/profileList" element={<ProfileList />} />
           {publicRoutes}
           {userRoutes}
           {adminRoutes}
