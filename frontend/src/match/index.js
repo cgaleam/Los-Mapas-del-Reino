@@ -27,48 +27,6 @@ export default function MatchList() {
             <td className="text-center">{match.start?'waiting':match.start}</td>
             <td className="text-center">{match.finish?match.finish:''}</td>
             <td className="text-center">
-              <ButtonGroup>
-                <Button
-                  size="sm"
-                  color="primary"
-                  aria-label={"edit-" + match.name}
-                  tag={Link}
-                  to={"/matches/" + match.id}
-                >
-                  Edit
-                </Button>
-                <Button
-                  size="sm"
-                  color="danger"
-                  aria-label={"delete-" + match.name}
-                  onClick={() => {
-                    let confirmMessage = window.confirm("Are you sure you want to delete it?");
-
-                    if(!confirmMessage) return;
-
-                    fetch(`/api/v1/matches/${match.id}`, {
-                      method: "DELETE",
-                      headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${jwt}`,
-                      },
-                    })
-                      .then((res) => {
-                        if (res.status === 204) {
-                          setMessage("Deleted successfully");
-                          setVisible(true);
-                          setMatches(matches.filter((m) => m.id!==match.id));
-                        }
-                      })
-                      .catch((err) => {
-                        setMessage(err.message);
-                        setVisible(true);
-                      });
-                  }}
-                >
-                  Delete
-                </Button>
-              </ButtonGroup>
             </td>
           </tr>
         );
