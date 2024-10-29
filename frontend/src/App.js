@@ -14,6 +14,7 @@ import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
 import SwaggerDocs from "./public/swagger";
 import Tablero from "./components/tablero";
+import MatchList from "./match";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -70,6 +71,7 @@ function App() {
         {/* <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} /> */}        
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/matches" element={<PrivateRoute><MatchList/></PrivateRoute>} />
       </>
     )
   }
