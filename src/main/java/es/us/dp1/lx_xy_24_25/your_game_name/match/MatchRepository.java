@@ -7,5 +7,6 @@ import org.springframework.data.repository.CrudRepository;
 public interface MatchRepository extends CrudRepository<Match, Integer> {
     List<Match> findAll();
     List<Match> findByName(String name);
+    
 }
 
