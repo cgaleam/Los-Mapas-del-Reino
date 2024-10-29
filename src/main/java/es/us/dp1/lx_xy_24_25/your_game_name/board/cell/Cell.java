@@ -4,16 +4,16 @@ public class Cell {
     
     private Integer q ,r ,s;
 
-    private Territory territory;
+    private CellType cellType;
 
-    public Cell(Integer q, Integer r, Integer s, Territory territory) {
+    public Cell(Integer q, Integer r, Integer s, CellType territory) {
         this.q = q;
         this.r = r;
         this.s = s;
-        this.territory = territory;
+        this.cellType = territory;
     }
 
     public String toString() {
-        return "Casilla [q=" + q + ", r=" + r + ", s=" + s + ", territory=" + territory + "]";
+        return "Cell [q=" + q + ", r=" + r + ", s=" + s + ", cellType=" + cellType + "]";
     }
 }
