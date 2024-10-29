@@ -10,6 +10,14 @@ Los Mapas Del Reino es un juego de mesa de 1 a 4 jugadores, en el que se juegan 
 
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](https://youtu.be/3vbqDzdNn9U)
 
+## Historial de versiones
+
+| Fecha      | Versión | Descripción                                                                |
+| ---------- | ------- | -------------------------------------------------------------------------- |
+| XX/XX/2024 | 0.1.0   | Primera versión del documento
+| XX/XX/2024 | 0.2.0   | Primera versión del documento
+| 07/10/2024 | 0.2.1   | Revisión de historia de usuario y mockups   
+
 ## Tipos de Usuarios / Roles
 
 Jugador: Persona que participa en la partida.
@@ -22,73 +30,147 @@ Vamos a englobar jugador y administrador en _usuario_. Por tanto, cuando nombrem
 
 A continuación se definen todas las historias de usuario a implementar:
 
-#### H1-(ISSUE#42): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/42]
-Como jugador quiero que el sistema me permita registrarme en el juego para poder tener una cuenta.
+### H1-(ISSUE#42): Registro [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/42]
+Como usuario quiero que el sistema me permita registrarme en el juego para poder tener una cuenta.
 
-#### H2-(ISSUE#43): Registro válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/43]
-Como jugador quiero que el sistema me permita registrar una cuenta al introducir un nombre de usuario, contraseña y correo válidos.
+![H1](./images/H1.jpg)
 
-#### H3-(ISSUE#44): Registro no válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/44]
-Como jugador quiero que el sistema no me permita registar una cuenta cuando al introducir un nombre de usuario, contraseña y correo no válidos y me especifique qué es incorrecto.
+#### H1+E1: Registro válido 
+Como usuario quiero que el sistema me permita registrar una cuenta al introducir un nombre de usuario, contraseña y correo válidos.
 
-#### H4-(ISSUE#45): Inicio Sesión [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/45]
-Como usuario quiero que el sistema me permita poder iniciar sesión con las mismas credenciales con las que me he registrado.
+#### H1-E1: Registro no válido
+Como usuario, quiero que el sistema no me permita registar una cuenta cuando al introducir un nombre de usuario, contraseña y correo no válidos y me especifique qué es incorrecto.
 
-#### H5-(ISSUE#46): Inicio sesión no válido [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/46]
-Como usuario quiero que cuando no introduzca las credenciales correctas el sistema no me permita entrar en el juego y me especifique qué es incorrecto.
+### H2-(ISSUE#45): Inicio Sesión [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/45]
+Como usuario, quiero que el sistema me permita poder iniciar sesión con las mismas credenciales con las que me he registrado.
 
-#### H6-(ISSUE#47): Visualizar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/47]
-Como usuario quiero que el sistema me permita visualizar mi perfil.
+![H2](./images/H2.jpg)
 
-#### H7-(ISSUE#48): Editar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/48]
-Como usuario quiero que el sistema me permita editar mis credenciales.
+#### H2+E1: Inicio sesión válido 
+Como usuario, quiero que cuando introduzca las credenciales correctas el sistema me permita entrar en el juego y me lleve a la pantalla principal.
 
-#### H8-(ISSUE#49): Crear usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/49]
-Como administrador quiero que el sistema me permita poder crear usuarios.
+#### H2-E1: Inicio sesión no válido
+Como usuario, quiero que cuando no introduzca las credenciales correctas o me falten datos necesarios para iniciar sesión, el sistema no me permita entrar en el juego y me especifique qué es incorrecto o me indique que el campo es obligatorio.
 
-#### H9-(ISSUE#52): Actualizar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/52]
-Como administrador quiero que el sistema me permita actualizar las cuentas de usuario, para mostrar la información actual.
+### H3-(ISSUE#47): Visualizar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/47]
+Como usuario, quiero que el sistema me permita visualizar mi perfil.
 
-#### H10-(ISSUE#53): Eliminar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/53]
-Como administrador quiero que el sistema me permita eliminar usuarios.
+![H3](./images/H3.jpg)
 
-#### H11-(ISSUE#54): Consultar usuarios [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/54]
-Como administrador quiero que el sistema me permita consultar y gestionar la información de los usuarios.
+### H3+E1:
+Como usuario, quiero que cuando pinche en el boton de mi perfil, me lleve a una pantalla donde aparezcan mis datos.
 
-#### H12-(ISSUE#55): Crear partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/55]
-Como usuario quiero que el sistema me permita crear una partida.
+### H4-(ISSUE#48): Editar perfil [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/48]
+Como usuario, quiero que el sistema me permita editar mis credenciales.
 
-#### H13-(ISSUE#50): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
-Como usuario quiero que el sistema me permita generar un código para que otros usuarios puedan unirse a mi partida.
+![H4](./images/H4.jpg)
 
-#### H14-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
-Como usuario quiero que el sistema me permita acceder a una partida a partir del código generado para esa partida.
+#### H4+E1: Editar perfil con valores válidos
+Como usuario quiero que cuando cambie mis credenciales con valores válidos, estas se actualicen de forma correcta.
 
-#### H15-(ISSUE#56): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/56]
+#### H4-E1: Editar perfil con valores no válidos
+Como usuario quiero que cuando cambie mis credenciales con que no sean valores válidos, el juego me avise que hay datos que no pueden tener esos valores y no se actualice ningun campo hasta que todos sean válidos.
+
+### H5: Cerrar sesión
+Como usuario, quiero que el sistema me permita poder cerrar mi sesión, si he iniciado sesión previamente para que nadie mas pueda acceder a mi cuenta.
+
+![H5](./images/H5.jpg)
+
+#### H5+E1: Cerrar sesión correctamente
+Como usuario, quiero que si pulso sobre el botón de cerrar sesión se cierre correctamente mi sesión para que deje de aparecer en el juego y se me redirija a la pantalla de inicio.
+
+### H6-(ISSUE#54): Consultar usuarios [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/54]
+Como administrador, quiero que el sistema me permita consultar y gestionar la información de los usuarios para llevar un control de todos los usuarios registrados.
+
+![H6](./images/H6.jpg)
+
+#### H6+E1: Consultar usuarios
+Como administrador, quiero que cuando pulse en el boton de jugadores registrados se me redirija a una pantalla con un listado de todos los usuarios que se han registrado.
+
+### H7: Crear usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/49]
+Como administrador, quiero que el sistema me permita poder crear usuarios para realizar pruebas o posibles necesidades futuras.
+
+![H7](./images/H7.jpg)
+
+#### H7+E1: Crear usuario correctamenrte
+Como administrador, al crear un usuario con parámetros válidos, deberá crearse de manera correcta.
+
+#### H7-E1: Crear usuario incorrectamente
+Como administrador, al crear un usuario con parámetros no válidos, debera aparecer un error que indique que parámetros son los que impiden la creación del jugador.
+
+### H8-(ISSUE#52): Actualizar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/52]
+Como administrador, quiero poder actualizar usuarios para mantener la información de la cuenta actualizada y reflejar cambios relevantes en los roles, permisos o datos personales de los usuarios.
+
+![H8](./images/H8.jpg)
+
+#### H8+E1: Actualizar usuario correctamente
+Como administrador, al actualizar el usuario con nuevos dátos válidos se actualiza correctamente el usuario en la base de datos.
+
+#### H8-E1: Actualizar usuario incorrectamente
+Como administrador, al actualizar el usuario con nuevos dátos inválidos no se actualiza correctamente el usuario.
+
+### H9-(ISSUE#53): Eliminar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/53]
+Como administrador, quiero que el sistema me permita eliminar usuarios para que pueda mantener la integridad y seguridad de la plataforma.
+
+![H9](./images/H9.jpg)
+
+#### H9+E1: Eliminar usuario correctamente
+Como administrador, al pulsar sobre el botón de eliminar usuario este se elimina correctamente de la base de datos de forma permanente.
+
+### H10-(ISSUE#55): Crear partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/55]
+Como jugador, quiero que el sistema me permita crear una partida para poder jugar.
+
+![H10](./images/H10.jpg)
+
+### H10+E1: Crear partida correctamente
+Como jugador, al pulsar sobre el botón de crear partida, aparece un formulario en el que puedo introducir el nombre de la partida y se me redirige al lobby del juego donde se me mostrará como lider de la partida y podré realizar diferentes acciones como comenzar la partida, abandonarla y eliminarla.
+
+### H11-(ISSUE#50): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
+Como jugador, quiero que el sistema me permita generar un código para que otros usuarios puedan unirse a mi partida.
+
+![H11](./images/H11.jpg)
+
+#### H11+E1: Generar código correctamente
+Como jugador, cuando le de al boton de crear partida quiero que me aparezca un código en pantalla que pueda pasarle a la persona con la que quiero jugar.
+
+### H12-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
+Como jugador, quiero que el sistema me permita acceder a una partida a partir del código generado para esa partida.
+
+![H12](./images/H12.jpg)
+
+#### H12+E1: Acceder a la partida correctamente
+Como jugador, quiero que al poner el código de la partida que quiera jugar me añada a la partida que va a comenzar.
+
+### H13-(ISSUE#56): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/56]
 Como administrador quiero que el sistema me permita visualizar todas las partidas creadas por los jugadores.
 
-#### H16-(ISSUE#57): Visualizar jugadores registrados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/57]
+![H13](./images/H13.jpg)
+
+### H13+E1: Visualizar partidas creadas correctamente
+Como administrador, al pulsar sobre el botón de partidas creadas se me redirige a una pantalla en la que se me muestran todas las partidas que se han creado con los jugadores y la fecha de creación.
+
+### H14-(ISSUE#57): Visualizar jugadores registrados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/57]
 Como administrador quiero que el sistema me permita visualizar todos los jugadores que se han registrado en el juego.
 
-#### H17-(ISSUE#58): Dibujar casilla [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/58]
+### H15-(ISSUE#58): Dibujar casilla [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/58]
 Como jugador quiero que el sistema me permita dibujar en las casillas para así completar el mapa ganar y puntos.
 
-#### H18-(ISSUE#59): Dibujar primera casilla del primer turno[https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/59]
+### H16-(ISSUE#59): Dibujar primera casilla del primer turno[https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/59]
 Como jugador quiero que el sistema me permita dibujar en cualquier casilla si voy a dibujar la primera casilla del primer turno.
 
-#### H19-(ISSUE#ID): Dibujar primera casilla del resto de turnos [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+### H17-(ISSUE#ID): Dibujar primera casilla del resto de turnos [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
 Como jugador quiero que el sistema solo me permita dibujar en casillas adyacentes a las colocadas previamente si voy a dibujar la primera casilla del resto de turnos.
 
-#### H20-(ISSUE#ID): Dibujar resto de casillas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+### H20-(ISSUE#ID): Dibujar resto de casillas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
 Como jugador quiero que el sistema solo me permita dibujar en casillas adyacentes a las colocadas previamente en ese mismo turno.
 
-#### H21-(ISSUE#ID): Dibujar primera casilla incorrecta [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+### H21-(ISSUE#ID): Dibujar primera casilla incorrecta [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
 Como jugador quiero que el sistema no me permita dibujar en una casilla que no sea adyacente a otra colocada en otro turno si se trata de la primera casilla del turno. 
 
-#### H22-(ISSUE#ID): Dibujar resto casillas incorrectas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+### H22-(ISSUE#ID): Dibujar resto casillas incorrectas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
 Como jugador quiero que el sistema no me permita dibujar en casillas que no son adyacentes a las colocadas previamente en el mismo turno.
 
-#### H23-(ISSUE#ID): Dibujar número de casillas incorrecto [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
+### H23-(ISSUE#ID): Dibujar número de casillas incorrecto [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
 Como jugador quiero que el sistema no me permita dibujar más casillas de las indicadas por el dado que he seleccionado.
 
 
@@ -139,7 +221,7 @@ classDiagram
     }
 ```
 A continuación se deja un diagrama UML de clases que deja ilustrado de forma más clara las relaciones y atributos de cada clase.
-![Diagrama UML de clases](docs/deliverables/DiagramaDeClase.jpg)
+![Diagrama UML](<images/Diagrama UML.png>)
 
 ## Reglas de Negocio
 

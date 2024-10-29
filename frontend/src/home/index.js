@@ -8,7 +8,7 @@ export default function Home(){
 
     const navigate = useNavigate();
     const handleCrearPartida = () => {
-        navigate('/tablero'); 
+        navigate('/lobby'); 
     };
 
     const handleUnirmePartida = () => {
