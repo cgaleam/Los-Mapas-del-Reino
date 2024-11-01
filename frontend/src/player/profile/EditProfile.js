@@ -1,28 +1,28 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Form, Input, Label } from "reactstrap";
+import { useNavigate } from "react-router-dom";
+import { Form, Input, Button } from "reactstrap";
 import tokenService from "../../services/token.service";
-import "../../static/css/admin/adminPage.css";
+import "frontend/src/static/css/player/profile.css";
 import getErrorModal from "../../util/getErrorModal";
-import getIdFromUrl from "../../util/getIdFromUrl";
-import useFetchData from "../../util/useFetchData";
 import useFetchState from "../../util/useFetchState";
 
 const user = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
 
-export default function EditProfile(navigation) {
+export default function EditProfile() {
   const emptyItem = {
     id: null,
+    username: "",
     firstName: "",
     lastName: "",
     email: "",
   };
-  const id = getIdFromUrl(2);
+  
+  const navigate = useNavigate();
   const [message, setMessage] = useState(null);
   const [visible, setVisible] = useState(false);
-  const [players, setPlayers] = useFetchState(
-    [],
+  const [player, setPlayer] = useFetchState(
+    emptyItem,
     `/api/v1/players/user/${user.id}`,
     jwt,
     setMessage,
@@ -30,109 +30,107 @@ export default function EditProfile(navigation) {
   );
 
   function validateEmail(email) {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; 
-    return re.test(String(email).toLowerCase()); 
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(String(email).toLowerCase());
+  }
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setPlayer({ ...player, [name]: value });
   }
 
   function handleSubmit(event) {
     event.preventDefault();
+    setMessage(null);
 
-    fetch("/api/v1/players/user" + (players.id ? "/" + players.id : ""), {
+    if (!validateEmail(player.email)) {
+      setMessage("Correo inválido");
+      return;
+    }
+
+    const body = {
+      username: player.username,
+      lastName: player.lastName,
+      email: player.email,
+      firstName: player.firstName,
+    };
+
+    fetch(`/api/v1/players/${player.id}`, {
       method: "PUT",
       headers: {
         Authorization: `Bearer ${jwt}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(players),
+      body: JSON.stringify(body),
     })
-    .then((res) => {
-      if (res.status === 200) {
-        navigation.navigate("/profileList/");
-      }
-    })
-    .catch((err) => {
-      setMessage(err.message);
-    });;
+      .then((res) => {
+        if (res.status === 200) {
+          navigate("/profileList");
+        } else {
+          throw new Error("Error al actualizar el perfil");
+        }
+      })
+      .catch((err) => {
+        setMessage(err.message);
+      });
   }
 
+  const modal = getErrorModal(setVisible, visible, message);
+
   return (
-    <div className="auth-page-container">
-      {<h2>{user.id ? "Edit User" : "Add User"}</h2>}
+    <div className="perfil-page-container">
+      <h1>Editar Perfil</h1>
       {modal}
-      <div className="auth-form-container">
-        <Form onSubmit={handleSubmit}>
-          <div className="custom-form-input">
-            <Label for="username" className="custom-form-input-label">
-              Username
-            </Label>
-            <Input
-              type="text"
-              required
-              name="username"
-              id="username"
-              value={user.username || ""}
-              onChange={handleChange}
-              className="custom-input"
-            />
-          </div>
-          <div className="custom-form-input">
-            <Label for="lastName" className="custom-form-input-label">
-              Password
-            </Label>
-            <Input
-              type="password"
-              required
-              name="password"
-              id="password"
-              value={user.password || ""}
-              onChange={handleChange}
-              className="custom-input"
-            />
-          </div>
-          <Label for="authority" className="custom-form-input-label">
-            Authority
-          </Label>
-          <div className="custom-form-input">
-            {user.id ? (
-              <Input
-                type="select"
-                disabled
-                name="authority"
-                id="authority"
-                value={user.authority?.id || ""}
-                onChange={handleChange}
-                className="custom-input"
-              >
-                <option value="">None</option>
-                {authOptions}
-              </Input>
-            ) : (
-              <Input
-                type="select"
-                required
-                name="authority"
-                id="authority"
-                value={user.authority?.id || ""}
-                onChange={handleChange}
-                className="custom-input"
-              >
-                <option value="">None</option>
-                {authOptions}
-              </Input>
-            )}
-          </div>
-          <div className="custom-button-row">
-            <button className="auth-button">Save</button>
-            <Link
-              to={`/users`}
-              className="auth-button"
-              style={{ textDecoration: "none" }}
-            >
-              Cancel
-            </Link>
-          </div>
-        </Form>
-      </div>
+      <Form onSubmit={handleSubmit}>
+        <div className="hero-div">
+        <div className="custom-form-input">
+        <h2>Username:</h2>
+          <Input
+            type="username"
+            required
+            name="username"
+            id="username"
+            value={player.username || ""}
+            onChange={handleChange}
+          />
+        </div>
+        <h2>Nombre:</h2>
+          <Input
+            type="text"
+            required
+            name="firstName"
+            id="firstName"
+            value={player.firstName || ""}
+            onChange={handleChange}
+          />
+        </div>
+        <div className="hero-div">
+        <h2>Apellido:</h2>
+          <Input
+            type="text"
+            required
+            name="lastName"
+            id="lastName"
+            value={player.lastName || ""}
+            onChange={handleChange}
+          />
+        </div>
+        <div className="hero-div">
+        <h2>Email:</h2>
+          <Input
+            type="email"
+            required
+            name="email"
+            id="email"
+            value={player.email || ""}
+            onChange={handleChange}
+          />
+        </div>
+        <Button color="primary" type="submit">
+          Guardar Cambios
+        </Button>
+      </Form>
     </div>
   );
+  
 }

@@ -16,6 +16,7 @@ import SwaggerDocs from "./public/swagger";
 import Tablero from "./components/tablero";
 import ProfileList from "./player/profile/ProfileList"
 import DeveloperList from "./developers";
+import EditProfile from "./player/profile/EditProfile";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -87,6 +88,7 @@ function App() {
           <Route path="/docs" element={<SwaggerDocs />} />
           <Route path="/tablero" element={<Tablero />} />
           <Route path="/profileList" element={<ProfileList />} />
+          <Route path="/editProfile" element={<EditProfile />} />
           {publicRoutes}
           {userRoutes}
           {adminRoutes}
