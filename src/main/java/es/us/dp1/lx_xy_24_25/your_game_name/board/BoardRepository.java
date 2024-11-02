@@ -17,6 +17,6 @@ public interface BoardRepository extends CrudRepository<Board, Integer> {
     @Query("SELECT b FROM Board b WHERE b.game.id = :gameId")
     List<Board> findByGameId(Integer gameId);
 
-    @Query("SELECT b FROM Board b WHERE b.player.id= :playerId AND b.game.id= :gameid")
+    @Query("SELECT b FROM Board b WHERE b.player.id= :playerId AND b.game.id= :gameId")
     Optional<Board> findByGameIdAndPlayerId(Integer gameId, Integer playerId);
 }
