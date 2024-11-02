@@ -10,10 +10,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/board")
 @Tag(name = "Board", description = "The Board management API")
 @CrossOrigin(origins = "http://localhost:3000")
+
 public class BoardRestController {
     
-    private final BoardService boardService;
+    private final BoardService bs;
 
+    public BoardRestController(BoardService bs) {
+        this.bs = bs;
+    }
     
 
 }
