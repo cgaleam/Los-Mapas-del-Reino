@@ -33,8 +33,4 @@ public class Player extends Person {
     @OneToOne
     @JoinColumn(name = "board_id")
     private Board board;
-
-    @OneToMany
-    @JoinColumn(name = "turn_id")
-    private List<Turn> turn;
 }
