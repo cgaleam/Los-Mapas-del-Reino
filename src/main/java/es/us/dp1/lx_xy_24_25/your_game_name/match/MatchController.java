@@ -37,8 +37,9 @@ public class MatchController {
     }
 
     @GetMapping
-    public List<Match> getAllGames(@ParameterObject() @RequestParam(value="name",required = false) String name, @ParameterObject @RequestParam(value="status",required = false) MatchStatus status){
-        return ms.getAllMatchs();
+    public List<Match> getAllGames(@ParameterObject @RequestParam(value="name",required = false) String name, 
+                                    @ParameterObject @RequestParam(value="status",required = false) MatchStatus status){
+        return ms.getAllMatches();
     }
 
     @GetMapping("/{id}")
