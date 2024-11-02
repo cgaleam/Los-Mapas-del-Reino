@@ -37,8 +37,9 @@ public class MatchController {
     }
 
     @GetMapping
-    public List<Match> getAllGames(@ParameterObject() @RequestParam(value="name",required = false) String name, @ParameterObject @RequestParam(value="status",required = false) MatchStatus status){
-        return ms.getAllMatchs();
+    public List<Match> getAllMatches(@ParameterObject @RequestParam(value="name",required = false) String name, 
+                                    @ParameterObject @RequestParam(value="status",required = false) MatchStatus status){
+        return ms.getAllMatches();
     }
 
     @GetMapping("/{id}")
@@ -50,7 +51,7 @@ public class MatchController {
     }
 
     @PostMapping()
-    public ResponseEntity<Match> createGame(@Valid @RequestBody Match m){
+    public ResponseEntity<Match> createMatch(@Valid @RequestBody Match m){
         m=ms.save(m);
         URI location = ServletUriComponentsBuilder
                     .fromCurrentRequest()
@@ -61,7 +62,7 @@ public class MatchController {
     }
 
     @PutMapping(value="/{id}")
-    public ResponseEntity<Void> updateGame(@Valid @RequestBody Match m,@PathVariable("id")Integer id){
+    public ResponseEntity<Void> updateMatch(@Valid @RequestBody Match m,@PathVariable("id")Integer id){
         Match mToUpdate=getMatchById(id);
         BeanUtils.copyProperties(m,mToUpdate, "id");
         ms.save(mToUpdate);
@@ -69,7 +70,7 @@ public class MatchController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteGame(@PathVariable("id")Integer id){
+    public ResponseEntity<Void> deleteMatch(@PathVariable("id")Integer id){
         if(getMatchById(id)!=null)
             ms.delete(id);
         return ResponseEntity.noContent().build();
