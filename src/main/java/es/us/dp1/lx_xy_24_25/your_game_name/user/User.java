@@ -25,6 +25,10 @@ public class User extends BaseEntity {
 	@Column(unique = true)
 	String username;
 
+	String firstName;
+
+	String lastName;
+
 	String password;
 
 	@NotNull
