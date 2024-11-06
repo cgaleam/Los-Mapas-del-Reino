@@ -13,6 +13,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,14 +23,14 @@ import lombok.Setter;
 @Setter
 @Table(name = "board")
 public class Board extends BaseEntity {
-    
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "player_id")
     private Player player;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "game_id")
-    private Match game;
+    @JoinColumn(name = "match_id")
+    private Match match;
     
     @Min(0)
     private Integer score;
@@ -38,14 +39,14 @@ public class Board extends BaseEntity {
     private List<Cell> cell;
 
     @Enumerated(EnumType.STRING)
-    private Criteria criteriaA1;
+    private Criteria criterioA1;
 
     @Enumerated(EnumType.STRING)
-    private Criteria criteriaA2;
+    private Criteria criterioA2;
 
     @Enumerated(EnumType.STRING)
-    private Criteria criteriaB1;
+    private Criteria criterioB1;
 
     @Enumerated(EnumType.STRING)
-    private Criteria criteriaB2;
+    private Criteria criterioB2;
 }

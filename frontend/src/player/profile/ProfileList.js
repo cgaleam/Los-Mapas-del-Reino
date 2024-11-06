@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect} from "react";
 import { Link } from "react-router-dom";
 import { Button } from "reactstrap";
 import tokenService from "../../services/token.service";
@@ -12,13 +12,36 @@ const jwt = tokenService.getLocalAccessToken();
 export default function Profile() {
   const [message, setMessage] = useState(null);
   const [visible, setVisible] = useState(false);
-  const [player, setPlayer] = useFetchState(
-    {},
-    `/api/v1/players/user/${user.id}`,
-    jwt,
-    setMessage,
-    setVisible
-  );
+  const [player, setPlayer] = useFetchState({})
+  
+  useEffect(() => {
+    if (!user || !user.id) return;
+  
+    console.log("User ID:", user.id); // Verifica el ID del usuario
+  
+    const fetchPlayer = async () => {
+      try {
+        const response = await fetch(`/api/v1/players/user/${user.id}`, {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${jwt}`,
+            'Content-Type': 'application/json'
+          }
+        });
+  
+        if (!response.ok) {
+          throw new Error('Error al cargar los datos del jugador');
+        }
+  
+        const data = await response.json();
+        setPlayer(data);
+      } catch (err) {
+        setMessage(err.message);
+        setVisible(true);
+      }
+    };
+    fetchPlayer();
+  }, [user.id, jwt, setMessage, setVisible]);
 
   const modal = getErrorModal(setVisible, visible, message);
 

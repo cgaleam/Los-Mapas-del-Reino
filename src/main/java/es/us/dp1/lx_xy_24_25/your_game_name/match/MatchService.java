@@ -20,20 +20,8 @@ public class MatchService {
     
 
     @Transactional(readOnly=true)
-    public List<Match> getAllMatchs(){
+    public List<Match> getAllMatches(){
     return mr.findAll();
-    }
-
-    @Transactional(readOnly=true)
-    public List<Match> getMatchesByName(String namepatterm){
-        return mr.findAll();
-    }
-
-    
-
-    @Transactional(readOnly=true)
-    public List<Match> getRunningMatches(){
-        return mr.findAll();
     }
 
     @Transactional

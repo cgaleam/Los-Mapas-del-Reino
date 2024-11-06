@@ -20,3 +20,7 @@ INSERT INTO appusers(id,username,password,authority) VALUES (16,'BPV2455','$2a$1
 INSERT INTO appusers(id,username,password,authority) VALUES (17,'MTD8580','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (18,'migsorrod1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (19,'marpadgom1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+
+-- Players
+INSERT INTO players(id,first_name,last_name,email) VALUES (16,'Javier','MA','javier@gmail.com');
+INSERT INTO players(id,first_name,last_name,email) VALUES (4,'Amador','Rivas','kuki@gmail.com');

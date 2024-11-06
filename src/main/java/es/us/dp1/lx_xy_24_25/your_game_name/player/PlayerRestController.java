@@ -1,4 +1,5 @@
 package es.us.dp1.lx_xy_24_25.your_game_name.player;
+import java.net.URISyntaxException;
 import java.util.List;
 
 import org.springframework.beans.BeanUtils;
@@ -35,7 +36,16 @@ public class PlayerRestController {
     public PlayerRestController(PlayerService playerService, UserService userService) {
         this.playerService = playerService;
         this.userService = userService;
+    }
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<Player> findByUserId(@PathVariable Integer userId) {
+        Player player = playerService.findPlayerById(userId);
+        if (player != null) {
+            return ResponseEntity.ok(player);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @GetMapping
@@ -43,23 +53,17 @@ public class PlayerRestController {
         return new ResponseEntity<>((List<Player>) playerService.findAll(), HttpStatus.OK);
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<Player> create(@RequestBody @Valid Player player) {
-        Player newPlayer = new Player();
-        BeanUtils.copyProperties(player, newPlayer, "id");
-        User currentUser = userService.findCurrentUser();
+    @PostMapping()
+	@ResponseStatus(HttpStatus.CREATED)
+	public ResponseEntity<Player> create(@RequestBody @Valid Player player) throws URISyntaxException {
+		Player newPlayer = new Player();
+		BeanUtils.copyProperties(player, newPlayer, "id");
+		User user = userService.findCurrentUser();
+		newPlayer.setUser(user);
+		Player savedPlayer = this.playerService.savePlayer(newPlayer);
 
-        newPlayer.setId(currentUser.getId());
-        newPlayer.setFirstName(currentUser.getFirstName());
-        newPlayer.setLastName(currentUser.getLastName());
-        newPlayer.setEmail(currentUser.getEmail());
-        newPlayer.setPassword(currentUser.getPassword());
-
-        Player savedPlayer = this.playerService.savePlayer(newPlayer);
-
-        return new ResponseEntity<>(savedPlayer, HttpStatus.CREATED);
-    }
+		return new ResponseEntity<>(savedPlayer, HttpStatus.CREATED);
+	}
 
     @PutMapping(value = "{id}")
     @ResponseStatus(HttpStatus.OK)
