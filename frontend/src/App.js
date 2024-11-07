@@ -14,6 +14,7 @@ import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
 import SwaggerDocs from "./public/swagger";
 import Tablero from "./components/tablero";
+import JoinLobby from "./components/Lobby/joinLobby";
 import Lobby from "./components/Lobby/lobby";
 import MatchList from "./match";
 
@@ -87,7 +88,8 @@ function App() {
           <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />
           <Route path="/tablero" element={<Tablero />} />
-          <Route path="/lobby" element={<Lobby />} />
+          <Route path="/lobbies/:lobbyId" element={<Lobby />} />
+          <Route path="/joinLobby" element={<JoinLobby />} />
           {publicRoutes}
           {userRoutes}
           {adminRoutes}
