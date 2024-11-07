@@ -102,7 +102,6 @@ _En esta sección describiremos las decisiones de diseño que se han tomado a lo
 Como grupo encontramos problemas a la hora de diseñar el tablero ya que es un tablero complejo con celdas hexagonales. El tablero debe tener en cuenta la posición de las celdas así como si está o no rellena y en caso afirmativo, el tipo de territorio.
 
 #### Alternativas de solución evaluadas:
-Teníamos 2 opciones:
 
 *Alternativa 1.a*: Diseñar el tablero como un grafo en el que las celdas son nodos.
 
@@ -127,7 +126,6 @@ Debido a la complejidad de diseñar el tablero como un grafo y tras la recomenda
 Como grupo teníamos distintas opiniones acerca de cómo crear una partida y unirse a ella.
 
 #### Alternativas de solución evaluadas:
-Teníamos 2 opciones:
 
 *Alternativa 2.a*: El creador se une directamente a la partida que ha creado y espera a que los demás jugadores se unan a ella.
 
@@ -152,7 +150,6 @@ Debido a las restricciones para jugar una partida, optamos por una mejor organiz
 Como grupo teníamos distintas opiniones acerca de los atributos de Player y User y la relación entre ellas.
 
 #### Alternativas de solución evaluadas:
-Teníamos 2 opciones:
 
 *Alternativa 3.a*: Player hereda todos los atributos de User y la clase no tendría ningún atributo propio.
 
@@ -163,15 +160,17 @@ Teníamos 2 opciones:
 •	Se cuestiona la necesidad de una clase Player en el código.
 • Si se implementase en un futuro una nueva funcionalidad, sería más complicado refactorizar el código.
 
-*Alternativa 2.b*: Player tiene un atributo User y un atributo propio "email".
+*Alternativa 3.b*: Player tiene un atributo User y un atributo propio "email".
 
 *Ventajas:*
-•	Facilidad del creador para organizar la partida.
+•	La clase Player coge importancia y se diferencia de User.
+•	La clase User queda más elemental teniendo los atributos lógicos y necesarios para un usuario.
 *Inconvenientes:*
-•	Mayor dificultad a la hora de desarrollar el código.
+•	Mayor complejidad de implementación del sistema.
+• La integración con el resto de clases tiene una complejidad mayor.
 
 #### Justificación de la solución adoptada
-Debido a las restricciones para jugar una partida, optamos por una mejor organización para iniciar la partida correctamente usando una lobby.
+Pese a la dificultad de implementación de la clase Player, nos hemos decantado por darle atributos propios a Player para que la implementación de posibles nuevos atributos sea más sencilla.
 
 ## Refactorizaciones aplicadas
 
