@@ -30,9 +30,9 @@ public class MatchService {
         return m;
     }
 
-    @Transactional(readOnly=true)
-    public Optional<Match> getMatchById(Integer id) {
-        return mr.findById(id);
+    @Transactional(readOnly = true)
+    public Match findMatchById(int id) {
+        return mr.findById(id).orElse(null);
     }
 
     @Transactional

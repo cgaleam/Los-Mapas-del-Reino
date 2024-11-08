@@ -14,8 +14,8 @@ import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
 import SwaggerDocs from "./public/swagger";
 import Tablero from "./components/tablero";
-import JoinLobby from "./components/Lobby/joinLobby";
-import Lobby from "./components/Lobby/lobby";
+import JoinLobby from "./lobby/JoinLobby";
+import Lobby from "./lobby/Lobby";
 import MatchList from "./match";
 
 

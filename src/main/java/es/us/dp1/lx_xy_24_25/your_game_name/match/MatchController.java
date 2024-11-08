@@ -8,6 +8,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.YamlProcessor.MatchStatus;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -37,21 +39,18 @@ public class MatchController {
     }
 
     @GetMapping
-    public List<Match> getAllGames(@ParameterObject @RequestParam(value="name",required = false) String name, 
+    public List<Match> getAllMatches(@ParameterObject @RequestParam(value="name",required = false) String name, 
                                     @ParameterObject @RequestParam(value="status",required = false) MatchStatus status){
         return ms.getAllMatches();
     }
 
-    @GetMapping("/{id}")
-    public Match getMatchById(@PathVariable("id")Integer id){
-        Optional<Match> m=ms.getMatchById(id);
-        if(!m.isPresent())
-            throw new ResourceNotFoundException("Match", "id", id);
-        return m.get();
+    @GetMapping("{gameId}")
+    public ResponseEntity<Match> findGameById(@PathVariable("id") int id){
+        return new ResponseEntity<>(ms.findMatchById(id), HttpStatus.OK);
     }
 
     @PostMapping()
-    public ResponseEntity<Match> createGame(@Valid @RequestBody Match m){
+    public ResponseEntity<Match> create(@Valid @RequestBody Match m){
         m=ms.save(m);
         URI location = ServletUriComponentsBuilder
                     .fromCurrentRequest()
@@ -62,17 +61,26 @@ public class MatchController {
     }
 
     @PutMapping(value="/{id}")
-    public ResponseEntity<Void> updateGame(@Valid @RequestBody Match m,@PathVariable("id")Integer id){
-        Match mToUpdate=getMatchById(id);
+    public ResponseEntity<Void> update(@Valid @RequestBody Match m,@PathVariable("id")Integer id){
+        Match mToUpdate=ms.findMatchById(id);
         BeanUtils.copyProperties(m,mToUpdate, "id");
         ms.save(mToUpdate);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteGame(@PathVariable("id")Integer id){
-        if(getMatchById(id)!=null)
+    public ResponseEntity<Void> delete(@PathVariable("id")Integer id){
+        if(ms.findMatchById(id)!=null)
             ms.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/start/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Match> startmatch(@PathVariable("id") Integer matchId){
+        Match match = ms.findMatchById(matchId);
+        match.setState(MatchState.STARTED);
+        ms.save(match);
+        return new ResponseEntity<>(match, HttpStatus.OK);
     }
 }

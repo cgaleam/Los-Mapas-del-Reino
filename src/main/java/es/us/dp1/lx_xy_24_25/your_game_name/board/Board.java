@@ -28,8 +28,8 @@ public class Board extends BaseEntity {
     private Player player;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "game_id")
-    private Match game;
+    @JoinColumn(name = "match_id")
+    private Match match;
     
     @Min(0)
     private Integer score;
