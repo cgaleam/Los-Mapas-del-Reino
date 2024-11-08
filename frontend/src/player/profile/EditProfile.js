@@ -90,7 +90,7 @@ export default function EditProfile() {
             required
             name="username"
             id="username"
-            value={player.username || ""}
+            value={user.username || ""}
             onChange={handleChange}
           />
         </div>
