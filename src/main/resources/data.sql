@@ -20,3 +20,12 @@ INSERT INTO appusers(id,username,password,authority) VALUES (16,'BPV2455','$2a$1
 INSERT INTO appusers(id,username,password,authority) VALUES (17,'MTD8580','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (18,'migsorrod1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (19,'marpadgom1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (1, 'Miguel', 'Garcia', 'miguel@gmail.com', 4);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (2, 'Javi', 'Martos', 'javi@gmail.com', 5);
+
+
+INSERT INTO matches(id, state, start_date, finish_date, creator_id, winner_id) 
+                            VALUES (1, 'FINISHED', '2024-11-08 09:00', '2024-11-08 09:10', 1, 1);
+
+INSERT INTO match_players(match_id, players_id) VALUES (1, 1), (1, 2);

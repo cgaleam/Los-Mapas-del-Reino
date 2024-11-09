@@ -20,8 +20,33 @@ public class MatchService {
     
 
     @Transactional(readOnly=true)
-    public List<Match> getAllMatches(){
+    public List<Match> findAllMatches(){
     return mr.findAll();
+    }
+
+    @Transactional(readOnly=true)
+    public Optional<Match> findMatchById(Integer id) {
+        return mr.findById(id);
+    }
+
+    @Transactional(readOnly = true) 
+    public List<Match> findAllMatchesByPlayerId(Integer playerId) {
+        return mr.findAllMatchesByPlayerId(playerId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Match> findCreatedMatches() {
+        return mr.findCreatedMatches();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Match> findStartedMatches() {
+        return mr.findStartedMatches();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Match> findFinishedMatches() {
+        return mr.findFinishedMatches();
     }
 
     @Transactional
@@ -30,14 +55,8 @@ public class MatchService {
         return m;
     }
 
-    @Transactional(readOnly=true)
-    public Optional<Match> getMatchById(Integer id) {
-        return mr.findById(id);
-    }
-
     @Transactional
     public void delete(Integer id) {
         mr.deleteById(id);
     }
-
 }

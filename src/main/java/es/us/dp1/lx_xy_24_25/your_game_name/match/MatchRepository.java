@@ -10,9 +10,6 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
 
     List<Match> findAll();
 
-    @Query("SELECT m FROM Match m JOIN m.players p WHERE p.id = :playerId AND m.state = FINISHED")
-    List<Match> findMatchesByPlayerId(@Param("playerId") int playerId);
-
     @Query("SELECT m FROM Match m WHERE m.state = CREATED")
     List<Match> findCreatedMatches();
 

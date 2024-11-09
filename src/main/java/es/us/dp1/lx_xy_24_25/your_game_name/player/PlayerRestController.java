@@ -44,6 +44,16 @@ public class PlayerRestController {
         return new ResponseEntity<>((List<Player>) playerService.findAll(), HttpStatus.OK);
     }
 
+    @GetMapping(value = "{playerId}")
+    public ResponseEntity<Player> findById(@PathVariable("playerId") int id) {
+        return new ResponseEntity<>(playerService.findPlayerById(id), HttpStatus.OK);
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<Player> findByUserId(@PathVariable("userId") int userId) {
+        return new ResponseEntity<>(playerService.findPlayerByUserId(userId), HttpStatus.OK);
+    }
+
     @PostMapping()
 	@ResponseStatus(HttpStatus.CREATED)
 	public ResponseEntity<Player> create(@RequestBody @Valid Player player) throws URISyntaxException {

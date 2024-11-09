@@ -8,6 +8,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.YamlProcessor.MatchStatus;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,17 +38,36 @@ public class MatchController {
     }
 
     @GetMapping
-    public List<Match> getAllMatches(@ParameterObject @RequestParam(value="name",required = false) String name, 
-                                    @ParameterObject @RequestParam(value="status",required = false) MatchStatus status){
-        return ms.getAllMatches();
+    public ResponseEntity<List<Match>> findAll() {
+        return new ResponseEntity<>((List<Match>) ms.findAllMatches(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
     public Match getMatchById(@PathVariable("id")Integer id){
-        Optional<Match> m=ms.getMatchById(id);
+        Optional<Match> m=ms.findMatchById(id);
         if(!m.isPresent())
             throw new ResourceNotFoundException("Match", "id", id);
         return m.get();
+    }
+
+    @GetMapping("/player/{id}")
+    public ResponseEntity<List<Match>> findMatchesByPlayerId(@PathVariable("id") Integer id){
+        return new ResponseEntity<>(ms.findAllMatchesByPlayerId(id), HttpStatus.OK);
+    }
+
+    @GetMapping("/created")
+    public ResponseEntity<List<Match>> findCreatedMatches(){
+        return new ResponseEntity<>(ms.findCreatedMatches(), HttpStatus.OK);
+    }
+
+    @GetMapping("/started")
+    public ResponseEntity<List<Match>> findStartedMatch(){
+        return new ResponseEntity<>(ms.findStartedMatches(), HttpStatus.OK);
+    }
+
+    @GetMapping("/finished")
+    public ResponseEntity<List<Match>> findFinishedMatch(){
+        return new ResponseEntity<>(ms.findFinishedMatches(), HttpStatus.OK);
     }
 
     @PostMapping()
