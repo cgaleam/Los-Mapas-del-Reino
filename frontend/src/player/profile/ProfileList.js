@@ -1,47 +1,45 @@
-import { useState, useEffect} from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "reactstrap";
 import tokenService from "../../services/token.service";
-import "frontend/src/static/css/player/profile.css";
 import getErrorModal from "../../util/getErrorModal";
-import useFetchState from "../../util/useFetchState";
 
-const user = tokenService.getUser();
-const jwt = tokenService.getLocalAccessToken();
-
-export default function Profile() {
+export default function ProfileList() {
+  const location = useLocation();
+  const [player, setPlayer] = useState(location.state?.playerData || {});
   const [message, setMessage] = useState(null);
   const [visible, setVisible] = useState(false);
-  const [player, setPlayer] = useFetchState({})
-  
+
+  const jwt = tokenService.getLocalAccessToken();
+  const user = tokenService.getUser();
+
   useEffect(() => {
-    if (!user || !user.id) return;
-  
-    console.log("User ID:", user.id); // Verifica el ID del usuario
-  
-    const fetchPlayer = async () => {
-      try {
-        const response = await fetch(`/api/v1/players/user/${user.id}`, {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${jwt}`,
-            'Content-Type': 'application/json'
+    if (!player?.firstName) {
+      const fetchPlayer = async () => {
+        try {
+          const response = await fetch(`/api/v1/players/user/${user.id}`, {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${jwt}`,
+              "Content-Type": "application/json",
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error("Error al cargar los datos del jugador");
           }
-        });
-  
-        if (!response.ok) {
-          throw new Error('Error al cargar los datos del jugador');
+
+          const data = await response.json();
+          setPlayer(data);
+        } catch (err) {
+          setMessage(err.message);
+          setVisible(true);
         }
-  
-        const data = await response.json();
-        setPlayer(data);
-      } catch (err) {
-        setMessage(err.message);
-        setVisible(true);
-      }
-    };
-    fetchPlayer();
-  }, [user.id, jwt, setMessage, setVisible]);
+      };
+
+      fetchPlayer();
+    }
+  }, [player, user.id, jwt]);
 
   const modal = getErrorModal(setVisible, visible, message);
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Form, Input, Button } from "reactstrap";
 import tokenService from "../../services/token.service";
-import "frontend/src/static/css/player/profile.css";
+import "../../static/css/player/profile.css";
 import getErrorModal from "../../util/getErrorModal";
 import useFetchState from "../../util/useFetchState";
 
@@ -10,50 +10,33 @@ const user = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
 
 export default function EditProfile() {
-  const emptyItem = {
-    id: null,
-    username: "",
-    firstName: "",
-    lastName: "",
-    email: "",
-  };
-  
-  const navigate = useNavigate();
   const [message, setMessage] = useState(null);
   const [visible, setVisible] = useState(false);
   const [player, setPlayer] = useFetchState(
-    emptyItem,
+    { username: "", firstName: "", lastName: "", email: "" },
     `/api/v1/players/user/${user.id}`,
     jwt,
     setMessage,
     setVisible
   );
 
-  function validateEmail(email) {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(String(email).toLowerCase());
-  }
+  const navigate = useNavigate();
 
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setPlayer({ ...player, [name]: value });
-  }
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    if (name === "username") {
+      user.username = value;
+    } else {
+      setPlayer((prevPlayer) => ({ ...prevPlayer, [name]: value }));
+    }
+  };
 
   function handleSubmit(event) {
     event.preventDefault();
     setMessage(null);
 
-    if (!validateEmail(player.email)) {
-      setMessage("Correo inválido");
-      return;
-    }
-
-    const body = {
-      username: player.username,
-      lastName: player.lastName,
-      email: player.email,
-      firstName: player.firstName,
-    };
+    const body = { ...player };
 
     fetch(`/api/v1/players/${player.id}`, {
       method: "PUT",
@@ -64,7 +47,7 @@ export default function EditProfile() {
       body: JSON.stringify(body),
     })
       .then((res) => {
-        if (res.status === 200) {
+        if (res.ok) {
           navigate("/profileList");
         } else {
           throw new Error("Error al actualizar el perfil");
@@ -83,18 +66,16 @@ export default function EditProfile() {
       {modal}
       <Form onSubmit={handleSubmit}>
         <div className="hero-div">
-        <div className="custom-form-input">
-        <h2>Username:</h2>
+          <h2>Username:</h2>
           <Input
-            type="username"
+            type="text"
             required
             name="username"
             id="username"
             value={user.username || ""}
             onChange={handleChange}
           />
-        </div>
-        <h2>Nombre:</h2>
+          <h2>Nombre:</h2>
           <Input
             type="text"
             required
@@ -103,9 +84,7 @@ export default function EditProfile() {
             value={player.firstName || ""}
             onChange={handleChange}
           />
-        </div>
-        <div className="hero-div">
-        <h2>Apellido:</h2>
+          <h2>Apellido:</h2>
           <Input
             type="text"
             required
@@ -114,9 +93,7 @@ export default function EditProfile() {
             value={player.lastName || ""}
             onChange={handleChange}
           />
-        </div>
-        <div className="hero-div">
-        <h2>Email:</h2>
+          <h2>Email:</h2>
           <Input
             type="email"
             required
@@ -132,5 +109,4 @@ export default function EditProfile() {
       </Form>
     </div>
   );
-  
 }
