@@ -7,7 +7,6 @@ _Esta es una plantilla que sirve como guía para realizar este entregable. Por f
 Los Mapas Del Reino es un juego de mesa de 2 a 4 jugadores, en el que se juegan con n+1 dados siendo n el número de jugadores. El objetivo de este juego es conseguir el máximo número de puntos a raíz de las combinaciones hechas en el panel de juego, estas combinaciones se reglan por una serie de criterios que se eligen al principio de la partida con una tirada de 4 dados. Hay una serie de poderes en el tablero de la partida que tendrán todos los jugadores cuando pasen por ellos, estos son: +/- 1 y el ?, el primero de ellos te suma 1 o -1 a tu elección en la tirada que quiera, asi puede abarcar más o menos celdas a gusto del jugador, el poder de ? suma todas las combinaciones que hay en el tablero hasta el momento y las cuenta y anota en su casilla correspondiente. La partida termina cuando uno o más jugadores no puedan dibujar territorios en celdas, aunque utilice los poderes de +/- 1. Esto puede suceder cuando dicho jugador o jugadores tengan celdas disponibles, pero no tantas como el número del dado escogido, o el tablero completo. El turno se desarrolla sin que el jugador en cuestión pueda dibujar nada, y al final de éste, la partida finalizará.  
 
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](https://youtu.be/3vbqDzdNn9U)
-
 ## Diagrama(s) UML:
 
 ### Diagrama de Dominio/Diseño
@@ -97,68 +96,93 @@ Describir porqué era interesante aplicar el patrón.
 ## Decisiones de diseño
 _En esta sección describiremos las decisiones de diseño que se han tomado a lo largo del desarrollo de la aplicación que vayan más allá de la mera aplicación de patrones de diseño o arquitectónicos._
 
-### Decisión X
+### Decisión 1
 #### Descripción del problema:*
-
-Describir el problema de diseño que se detectó, o el porqué era necesario plantearse las posibilidades de diseño disponibles para implementar la funcionalidad asociada a esta decisión de diseño.
+Como grupo encontramos problemas a la hora de diseñar el tablero ya que es un tablero complejo con celdas hexagonales. El tablero debe tener en cuenta la posición de las celdas así como si está o no rellena y en caso afirmativo, el tipo de territorio.
 
 #### Alternativas de solución evaluadas:
-Especificar las distintas alternativas que se evaluaron antes de seleccionar el diseño concreto implementado finalmente en el sistema. Si se considera oportuno se pude incluir las ventajas e inconvenientes de cada alternativa
+
+*Alternativa 1.a*: Diseñar el tablero como un grafo en el que las celdas son nodos.
+
+*Ventajas:*
+• La relación de proximidad entre las celdas sería más sencillo de describir.
+*Inconvenientes:*
+•	Difícil implementación.
+•	Difícil manejo del grafo por su extensión.
+
+*Alternativa 1.b*: Diseñar el tablero asignando a las casillas coordenadas X, Y, Z.
+
+*Ventajas:*
+•	Facilidad para dirigirse a una casilla específica a la hora de asignarle un territorio.
+*Inconvenientes:*
+•	Difícil depuración de errores debido a que un error en las coordenadas de una casilla influiría en las demás.
 
 #### Justificación de la solución adoptada
+Debido a la complejidad de diseñar el tablero como un grafo y tras la recomendación de la profesora, decidimos diseñar el tablero mediante celdas con coordenadas.  
 
-Describir porqué se escogió la solución adoptada. Si se considera oportuno puede hacerse en función de qué  ventajas/inconvenientes de cada una de las soluciones consideramos más importantes.
-Os recordamos que la decisión sobre cómo implementar las distintas reglas de negocio, cómo informar de los errores en el frontend, y qué datos devolver u obtener a través de las APIs y cómo personalizar su representación en caso de que sea necesario son decisiones de diseño relevantes.
-
-_Ejemplos de uso de la plantilla con otras decisiones de diseño:_
-
-### Decisión 1: Importación de datos reales para demostración
-#### Descripción del problema:
-
-Como grupo nos gustaría poder hacer pruebas con un conjunto de datos reales suficientes, porque resulta más motivador. El problema es al incluir todos esos datos como parte del script de inicialización de la base de datos, el arranque del sistema para desarrollo y pruebas resulta muy tedioso.
+### Decisión 2
+#### Descripción del problema:*
+Como grupo teníamos distintas opiniones acerca de cómo crear una partida y unirse a ella.
 
 #### Alternativas de solución evaluadas:
 
-*Alternativa 1.a*: Incluir los datos en el propio script de inicialización de la BD (data.sql).
+*Alternativa 2.a*: El creador se une directamente a la partida que ha creado y espera a que los demás jugadores se unan a ella.
 
 *Ventajas:*
-•	Simple, no requiere nada más que escribir el SQL que genere los datos.
+• Más facilidad a la hora de programar.
 *Inconvenientes:*
-•	Ralentiza todo el trabajo con el sistema para el desarrollo. 
-•	Tenemos que buscar nosotros los datos reales
+•	El creador no sabe cuando se han unido los demás jugadores y por tanto cuando iniciar la partida.
+• No es el estilo convencional de los juegos de mesa actuales.
 
-*Alternativa 1.b*: Crear un script con los datos adicionales a incluir (extra-data.sql) y un controlador que se encargue de leerlo y lanzar las consultas a petición cuando queramos tener más datos para mostrar.
-*Ventajas:*
-•	Podemos reutilizar parte de los datos que ya tenemos especificados en (data.sql).
-•	No afecta al trabajo diario de desarrollo y pruebas de la aplicación
-*Inconvenientes:*
-•	Puede suponer saltarnos hasta cierto punto la división en capas si no creamos un servicio de carga de datos. 
-•	Tenemos que buscar nosotros los datos reales adicionales
-
-*Alternativa 1.c*: Crear un controlador que llame a un servicio de importación de datos, que a su vez invoca a un cliente REST de la API de datos oficiales de XXXX para traerse los datos, procesarlos y poder grabarlos desde el servicio de importación.
+*Alternativa 2.b*: El creador de la partida crea una lobby, espera al resto de jugadores y una vez unidos los jugadores comienza la partida.
 
 *Ventajas:*
-•	No necesitamos inventarnos ni buscar nosotros lo datos.
-•	Cumple 100% con la división en capas de la aplicación.
-•	No afecta al trabajo diario de desarrollo y pruebas de la aplicación
+•	Facilidad del creador para organizar la partida.
 *Inconvenientes:*
-•	Supone mucho más trabajo. 
-•	Añade cierta complejidad al proyecto
+•	Mayor dificultad a la hora de desarrollar el código.
 
-*Justificación de la solución adoptada*
-Como consideramos que la división en capas es fundamental y no queremos renunciar a un trabajo ágil durante el desarrollo de la aplicación, seleccionamos la alternativa de diseño 1.c.
+#### Justificación de la solución adoptada
+Debido a las restricciones para jugar una partida, optamos por una mejor organización para iniciar la partida correctamente usando una lobby.
+
+### Decisión 3
+#### Descripción del problema:*
+Como grupo teníamos distintas opiniones acerca de los atributos de Player y User y la relación entre ellas.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa 3.a*: Player hereda todos los atributos de User y la clase no tendría ningún atributo propio.
+
+*Ventajas:*
+• Simplicidad en la estructura del código.
+• Facilidad en la integración con el resto de clases.
+*Inconvenientes:*
+•	Se cuestiona la necesidad de una clase Player en el código.
+• Si se implementase en un futuro una nueva funcionalidad, sería más complicado refactorizar el código.
+
+*Alternativa 3.b*: Player tiene un atributo User y un atributo propio "email".
+
+*Ventajas:*
+•	La clase Player coge importancia y se diferencia de User.
+•	La clase User queda más elemental teniendo los atributos lógicos y necesarios para un usuario.
+*Inconvenientes:*
+•	Mayor complejidad de implementación del sistema.
+• La integración con el resto de clases tiene una complejidad mayor.
+
+#### Justificación de la solución adoptada
+Pese a la dificultad de implementación de la clase Player, nos hemos decantado por darle atributos propios a Player para que la implementación de posibles nuevos atributos sea más sencilla.
 
 ## Refactorizaciones aplicadas
 
-Si ha hecho refactorizaciones en su código, puede documentarlas usando el siguiente formato:
-
-### Refactorización X: 
+### Refactorización 1: 
 En esta refactorización añadimos un mapa de parámtros a la partida para ayudar a personalizar la información precalculada de la que partimos en cada fase del juego.
 #### Estado inicial del código
 ```Java 
 class Animal
 {
 }
+
+
+
 ``` 
 _Puedes añadir información sobre el lenguaje concreto en el que está escrito el código para habilitar el coloreado de sintaxis tal y como se especifica en [este tutorial](https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks)_
 
@@ -171,3 +195,5 @@ código fuente en java, jsx o javascript
 _Ej: Era difícil añadir información para implementar la lógica de negocio en cada una de las fases del juego (en nuestro caso varía bastante)_
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
 _Ej: Ahora podemos añadir arbitrariamente los datos que nos hagan falta al contexto de la partida para que sea más sencillo llevar a cabo los turnos y jugadas_
+
+
