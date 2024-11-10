@@ -174,26 +174,331 @@ Pese a la dificultad de implementación de la clase Player, nos hemos decantado 
 ## Refactorizaciones aplicadas
 
 ### Refactorización 1: 
-En esta refactorización añadimos un mapa de parámtros a la partida para ayudar a personalizar la información precalculada de la que partimos en cada fase del juego.
+En esta refactorización añadimos más funcionalidad al botón "Crear Partida" para ayudar a tener una mejor gestión de los jugadores, utilizando una lobby donde se encuentra el código generado, identifica la partida y permite que los jugadores se unan, ofreciendo un listado de estos.
 #### Estado inicial del código
-```Java 
-class Animal
-{
-}
 
+```JavaScript
 
+    const navigate = useNavigate();
+    const handleCrearPartida = () => {
+        navigate('/tablero'); 
+    };
 
 ``` 
 _Puedes añadir información sobre el lenguaje concreto en el que está escrito el código para habilitar el coloreado de sintaxis tal y como se especifica en [este tutorial](https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks)_
 
 #### Estado del código refactorizado
 
+```JavaScript
+
+    const navigate = useNavigate();
+    const handleCrearPartida = () => {
+        navigate('/lobby'); 
+    };
+
 ```
-código fuente en java, jsx o javascript
+```JavaScript
+export default function Lobby() {
+    const [jugadores, setJugadores] = useState([]);
+    const [lobbyCode, setLobbyCode] = useState('');
+    const [dots, setDots] = useState(''); // Estado para los puntos suspensivos
+    const navigate = useNavigate();
+
+    useEffect(() => {   
+       //falta añadir logica de la peticion al backend
+        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+        setLobbyCode(code);
+    }, []);
+ 
+    useEffect(() => {   //movimiento de los puntos suspensivos
+        const interval = setInterval(() => {
+            setDots(prevDots => (prevDots.length < 3 ? prevDots + '.' : ''));
+        }, 500); // Actualiza los puntos suspensivos cada 500ms
+
+        return () => clearInterval(interval); // Limpia el intervalo cuando el componente se desmonta
+    }, []);
+
+
+    const handleIniciarPartida = () => {
+        navigate('/tablero', { state: { lobbyCode } }); 
+    };
+
+    return (
+        <div className="lobby-container">
+            <h1>Lobby de Espera</h1>
+            <h3>Esperando a que los jugadores se unan{dots}</h3>
+            <p>Código de la lobby: <strong>{lobbyCode}</strong></p>
+
+            <ul>
+                {jugadores.map((jugador, index) => (
+                    <li key={index}>{jugador}</li>
+                ))}
+            </ul>
+
+            <button 
+                onClick={handleIniciarPartida}
+                className="btn-iniciar"
+                disabled={jugadores.length < 0} //Cambiar a 2
+            >
+                Iniciar Partida
+            </button>
+        </div>
+    );
+}
+
 ```
+
 #### Problema que nos hizo realizar la refactorización
-_Ej: Era difícil añadir información para implementar la lógica de negocio en cada una de las fases del juego (en nuestro caso varía bastante)_
+ Era complicado gestionar los jugadores ya con la partida iniciada, además de que podrían unirse directamente a una partida empezada. También era inviable que se pueda empezar una partida con tan solo el creador cuando el juego es de 2-4 jugadores.
+
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
-_Ej: Ahora podemos añadir arbitrariamente los datos que nos hagan falta al contexto de la partida para que sea más sencillo llevar a cabo los turnos y jugadas_
+ La lobby permite que los jugadores se agrupen y visualicen quiénes están listos antes de comenzar, mejorando la coordinación y
+ permitiendo que no se pueda empezar la partida hasta que estén el número de jugadores requerido.
 
 
+### Refactorización 2: 
+Cambios en el diagrama de clases añadiendo la entidad "Lobby", mejorando las clases "Usuario", "Admin" y "Player" mediante redistribucón de atributos y relaciones. Y simplificación de clases como turno y ronda.
+
+#### Problema que nos hizo realizar la refactorización
+ Teniamos dificultad en algunos momentos del desarrollo del proyecto a la hora de establecer algunas funcionalidades y relaciones entre clases que realmente no eran necesarias o complicaban más de lo necesario el desarrollo, encontrando soluciones mejores.
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+ El diagrama nos ayuda a entender mejor como realizar ahora el proyecto y optimiza nuestro enfoque.
+
+
+ ### Refactorización 3:
+ La barra de navegación se ha mejorado para ahora poder ver tu perfil mediante una función en esta. Ahora pinchando en el nombre de usuario puedes ver más datos no simplemente el nombre de usuario. Además se han implementado nuevos apartados para el administrador, los apartados "Users" y "Developers".
+
+#### Estado inicial del código
+
+```JavaScript
+
+   function AppNavbar() {
+    const [roles, setRoles] = useState([]);
+    const [username, setUsername] = useState("");
+    const jwt = tokenService.getLocalAccessToken();
+    const [collapsed, setCollapsed] = useState(true);
+
+    const toggleNavbar = () => setCollapsed(!collapsed);
+
+    useEffect(() => {
+        if (jwt) {
+            setRoles(jwt_decode(jwt).authorities);
+            setUsername(jwt_decode(jwt).sub);
+        }
+    }, [jwt])
+
+    let adminLinks = <></>;
+    let ownerLinks = <></>;
+    let userLinks = <></>;
+    let userLogout = <></>;
+    let publicLinks = <></>;
+
+    roles.forEach((role) => {
+        if (role === "ADMIN") {
+            adminLinks = (
+                <>                    
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/users">Users</NavLink>
+                    </NavItem>
+                </>
+            )
+        }        
+    })
+
+    if (!jwt) {
+        publicLinks = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Pricing Plans</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="register" tag={Link} to="/register">Register</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="login" tag={Link} to="/login">Login</NavLink>
+                </NavItem>
+            </>
+        )
+    } else {
+        userLinks = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} tag={Link} to="/dashboard">Dashboard</NavLink>
+                </NavItem>
+            </>
+        )
+        userLogout = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Pricing Plans</NavLink>
+                </NavItem>
+                <NavbarText style={{ color: "white" }} className="justify-content-end">{username}</NavbarText>
+                <NavItem className="d-flex">
+                    <NavLink style={{ color: "white" }} id="logout" tag={Link} to="/logout">Logout</NavLink>
+                </NavItem>
+            </>
+        )
+
+    }
+
+    return (
+        <div>
+            <Navbar expand="md" dark color="dark">
+                <NavbarBrand href="/">
+                    <img alt="logo" src="/logo1-recortado.png" style={{ height: 40, width: 40 }} />
+                    <span style={{ marginLeft: '10px' }}>Los Mapas Del Reino</span>
+                </NavbarBrand>
+                <NavbarToggler onClick={toggleNavbar} className="ms-2" />
+                <Collapse isOpen={!collapsed} navbar>
+                    <Nav className="me-auto mb-2 mb-lg-0" navbar>
+                        {userLinks}
+                        {adminLinks}
+                        {ownerLinks}
+                    </Nav>
+                    <Nav className="ms-auto mb-2 mb-lg-0" navbar>
+                        {publicLinks}
+                        {userLogout}
+                    </Nav>
+                </Collapse>
+            </Navbar>
+        </div>
+    );
+}
+
+export default AppNavbar;
+``` 
+_Puedes añadir información sobre el lenguaje concreto en el que está escrito el código para habilitar el coloreado de sintaxis tal y como se especifica en [este tutorial](https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks)_
+
+#### Estado del código refactorizado
+
+```JavaScript
+function AppNavbar() {
+    const [roles, setRoles] = useState([]);
+    const [username, setUsername] = useState("");
+    const jwt = tokenService.getLocalAccessToken();
+    const [collapsed, setCollapsed] = useState(true);
+
+    const toggleNavbar = () => setCollapsed(!collapsed);
+
+    useEffect(() => {
+        if (jwt) {
+            setRoles(jwt_decode(jwt).authorities);
+            setUsername(jwt_decode(jwt).sub);
+        }
+    }, [jwt])
+
+    let adminLinks = <></>;
+    let ownerLinks = <></>;
+    let userLinks = <></>;
+    let userLogout = <></>;
+    let publicLinks = <></>;
+
+    roles.forEach((role) => {
+        if (role === "ADMIN") {
+            adminLinks = (
+                <>                    
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/users">Users</NavLink>
+                    </NavItem>
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/developers">Developers</NavLink>
+                    </NavItem> 
+                </>
+            )
+        }  
+        if (role === "PLAYER") { 
+            ownerLinks = ( 
+            <> 
+            </> 
+            ) 
+        }      
+    })
+
+    if (!jwt) {
+        publicLinks = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Pricing Plans</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="register" tag={Link} to="/register">Register</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="login" tag={Link} to="/login">Login</NavLink>
+                </NavItem>
+            </>
+        )
+    } else {
+        userLinks = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} tag={Link} to="/dashboard">Dashboard</NavLink>
+                </NavItem>
+            </>
+        )
+        userLogout = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Pricing Plans</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} tag={Link} to="/profileList">{username}</NavLink>
+                </NavItem>
+                <NavItem className="d-flex">
+                    <NavLink style={{ color: "white" }} id="logout" tag={Link} to="/logout">Logout</NavLink>
+                </NavItem>
+            </>
+        )
+
+    }
+
+    return (
+        <div>
+            <Navbar expand="md" dark color="dark">
+                <NavbarBrand href="/">
+                    <img alt="logo" src="/logo1-recortado.png" style={{ height: 40, width: 40 }} />
+                    <span style={{ marginLeft: '10px' }}>Los Mapas Del Reino</span>
+                </NavbarBrand>
+                <NavbarToggler onClick={toggleNavbar} className="ms-2" />
+                <Collapse isOpen={!collapsed} navbar>
+                    <Nav className="me-auto mb-2 mb-lg-0" navbar>
+                        {userLinks}
+                        {adminLinks}
+                        {ownerLinks}
+                    </Nav>
+                    <Nav className="ms-auto mb-2 mb-lg-0" navbar>
+                        {publicLinks}
+                        {userLogout}
+                    </Nav>
+                </Collapse>
+            </Navbar>
+        </div>
+    );
+}
+
+export default AppNavbar;
+
+```
+
+#### Problema que nos hizo realizar la refactorización
+Al estar logado como usuario tan solo podias ver tu nombre de usuario ya que tus datos solo los registras una vez o sino debes modificar tu perfil.
+Por otro lado la gestión de usuarios y tareas para el desarrollador no estaban al fácil acceso para el administrador-
+
+
+ #### Ventajas que presenta la nueva versión del código respecto de la versión original
+ Mayor control y visibilidad para el usuario que ya no es necesario que vaya a modificar su perfil para consultar sus datos.
+
+ Con los nuevos apartados de Users y Developers, el administrador puede gestionar mejor la plataforma y tener a mano herramientas de administración y desarrollo, optimizando la gestión del sistema.
