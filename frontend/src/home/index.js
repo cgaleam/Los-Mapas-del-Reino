@@ -49,21 +49,13 @@ export default function Home(){
                 </div>
 
                 {isAdmin && (
-                    <div>
+                    <div className='admin-tools'>
+                        <p>Admin tools:</p>
                         <Link to="/matches/started">
                             <button className='start-game-button'>Partidas en curso</button>
                         </Link>
                         <Link to="/matches/finished">
                             <button className='start-game-button'>Partidas terminadas</button>
-                        </Link>
-                    </div>
-                    )
-                }
-
-                {isLoggedIn && (
-                    <div>
-                        <Link to="/playerMatches">
-                            <button className='start-game-button'>Mis Partidas</button>
                         </Link>
                     </div>
                     )

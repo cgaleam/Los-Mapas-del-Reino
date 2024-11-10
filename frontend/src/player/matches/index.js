@@ -55,75 +55,28 @@ export default function PlayerMatches() {
         {playerMatches.length > 0 && (
           <div className="hero-div">
             <div className="scrollable-div">
-              <table
-                style={{
-                  maxWidth: "100%",
-                  margin: "auto",
-                  tableLayout: "fixed",
-                }}
-              >
+              <table className="custom-table" >
                 <thead>
                   <tr>
-                    <th
-                      style={{
-                        paddingRight: "30px",
-                        paddingBottom: "5px",
-                        paddingTop: "5px",
-                        fontSize: "30px",
-                      }}
-                    >
-                      Jugadores
+                    <th className='table-header'>
+                      <h2>Jugadores</h2>
                     </th>
-                    <th
-                      style={{
-                        paddingRight: "30px",
-                        paddingBottom: "5px",
-                        paddingTop: "5px",
-                        fontSize: "30px",
-                      }}
-                    >
-                      Inicio
+                    <th className='table-header'>
+                    <h2>Inicio</h2>
                     </th>
-                    <th
-                      style={{
-                        paddingRight: "30px",
-                        paddingBottom: "5px",
-                        paddingTop: "5px",
-                        fontSize: "30px",
-                      }}
-                    >
-                    Final
+                    <th className='table-header'>
+                    <h2>Final</h2>
                     </th>
-                    <th
-                      style={{
-                        paddingRight: "30px",
-                        paddingBottom: "5px",
-                        paddingTop: "5px",
-                        fontSize: "30px",
-                      }}
-                    >
-                    Creador
+                    <th className='table-header'>
+                    <h2>Creador</h2>
                     </th>
-                    <th
-                      style={{
-                        paddingRight: "30px",
-                        paddingBottom: "5px",
-                        paddingTop: "5px",
-                        fontSize: "30px",
-                      }}
-                    ></th>
                   </tr>
                 </thead>
                 <tbody>
                   {Array.isArray(playerMatches) &&
                     playerMatches.map((match, index) => (
-                        <tr
-                          style={{
-                            borderTop: "2px solid gray",
-                            borderBottom: "2px solid gray",
-                          }}
-                        >
-                          <td style={{ padding: "20px", fontSize: "25px" }}>
+                        <tr className='table-header'>
+                          <td className='table-items'>
                             {Array.isArray(match.players) &&
                               match.players.map(
                                 (player, playerIndex) =>
@@ -134,7 +87,7 @@ export default function PlayerMatches() {
                                   }`
                               )}
                           </td>
-                          <td style={{ padding: "20px", fontSize: "25px" }}>
+                          <td className='table-items'>
                             {new Date(match.startDate).toLocaleTimeString(
                               "es-Es",
                               {
@@ -144,7 +97,7 @@ export default function PlayerMatches() {
                               }
                             )}
                           </td>
-                          <td style={{ padding: "20px", fontSize: "25px" }}>
+                          <td className='table-items'>
                             {new Date(match.finishDate).toLocaleTimeString(
                               "es-Es",
                               {
@@ -154,7 +107,7 @@ export default function PlayerMatches() {
                               }
                             )}
                           </td>
-                          <td style={{ padding: "20px", fontSize: "25px" }}>
+                          <td className='table-items'>
                             {match.creator.firstName}
                           </td>
                         </tr>
@@ -165,7 +118,7 @@ export default function PlayerMatches() {
           </div>
         )}
         <Link to="/">
-          <button className="modal-button">Volver</button>
+          <button className="return-button">Volver</button>
         </Link>
       </div>
     );

@@ -1,3 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=Macondo&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Macondo&family=MedievalSharp&display=swap');
+
 .home-page-container{
     position: absolute;
     top: 0;
@@ -10,6 +13,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    
 }
 
 .hero-div{
@@ -21,6 +25,8 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    font-family: "Macondo", regular;
+    
 }
 
 .hero-div h1{
@@ -29,10 +35,18 @@
     color: #2f324f;
     text-align: center;
     text-transform: uppercase;
+    font-family: "MedievalSharp", regular;
+}
+
+.admin-tools{
+    text-align: center;
+    font-size: 24px;
+    margin-top: 20px;
 }
 
 .hero-div h3{
     text-align: center;
+    font-family: "MedievalSharp", regular;
 }
 
 .buttons-container {
@@ -51,11 +65,13 @@
 .btn-crear {
     background-color: #3d4241;
     color: white;
+    font-family: "Macondo";
 }
 
 .btn-unirme {
     background-color: #3d4241;
     color: white;
+    font-family: "Macondo";
 }
 
 .btn-crear:hover, .btn-unirme:hover {
@@ -74,7 +90,7 @@
     border-radius: 25px;
     cursor: pointer;
     transition: all 0.3s ease;
-    font-family: 'Lakki Reddy';
+    font-family: "Macondo", regular;
     box-shadow: 0 0 0 rgba(0, 0, 0, 0);
     transform: translateY(0);
 }
