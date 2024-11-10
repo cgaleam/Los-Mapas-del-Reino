@@ -1,55 +1,43 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import 'frontend/src/static/css/lobby/joinLobby.css';
+import '../static/css/lobby/joinLobby.css';
+import tokenService from '../services/token.service';
 
-export default function JoinLobby(){
+export default function JoinLobbyPage() {
+    const [lobbyCode, setLobbyCode] = useState('');
+    const [error, setError] = useState('');
     const navigate = useNavigate();
-    const [code, setCode] = useState('');
-    const [playerId, setPlayerId] = useState('');
-    const [lobbyId, setLobbyId] = useState('');
-    const [message, setMessage] = useState('');
+    const user = tokenService.getUser();
 
-    const handleJoin = async (event) => {
-        event.preventDefault();
+    const handleJoinLobby = () => {
+        const lobbies = JSON.parse(localStorage.getItem('lobbies')) || {};
+        const lobby = lobbies[lobbyCode];
 
-        try {
-            const response = await axios.post('/api/v1/lobbies/join', null, {
-                params: { code: code, playerId: playerId, lobbyId: lobbyId }
-            });
-            if (response.data.success) {
-                setMessage('Te has unido a la lobby.');
-                navigate(`/api/v1/lobbies/join/${lobbyId}`);
-            } else {
-                setMessage(response.data.message || 'No se pudo unir a la lobby.');
+        if (lobby) {
+            if (!lobby.players.includes(user.username)) {
+                lobby.players.push(user.username);
+                localStorage.setItem('lobbies', JSON.stringify(lobbies));
             }
-        } catch (error) {
-            console.error('Error al unirse a la lobby:', error);
-            setMessage('Hubo un error al intentar unirse a la lobby.');
+            navigate(`/lobbies/${lobbyCode}`);
+        } else {
+            alert('Lobby no encontrado.');
         }
     };
 
     return (
-        <div className="join-page-container">
-            <div className="join-lobby-container">
-            <h2>Unirse a una Lobby</h2>
-            <form onSubmit={handleJoin}>
-                <label>
-                    Código de la Lobby:
-                    <input
-                        type="text"
-                        value={code}
-                        onChange={(e) => setCode(e.target.value)}
-                        required
-                    />
-                </label>
-                <button type="submit">Unirse</button>
-            </form>
-            {message && <p>{message}</p>}
+        <div className="join-lobby-page-container">
+            <div className="join-lobby-div">
+                <h1>Unirse al Lobby</h1>
+                <h3>Ingresa el código del lobby:</h3>
+                <input
+                    type="text"
+                    value={lobbyCode}
+                    onChange={(e) => setLobbyCode(e.target.value)}
+                    placeholder="Código de Lobby"
+                />
+                {error && <p style={{ color: 'red' }}>{error}</p>}
+                <button onClick={handleJoinLobby}>Unirse</button>
             </div>
-        </div >
+        </div>
     );
 }
-
-
-

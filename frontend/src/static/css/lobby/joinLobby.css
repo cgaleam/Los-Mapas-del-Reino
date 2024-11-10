@@ -1,4 +1,5 @@
-.join-page-container{
+/* Fondo del join lobby */
+.join-lobby-page-container {
     position: absolute;
     top: 0;
     left: 0;
@@ -12,60 +13,63 @@
     align-items: center;
 }
 
-.join-lobby-container {
-    max-width: 400px;
-    margin: 50px auto;
-    padding: 20px;
-    border-radius: 8px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+/* Contenedor del formulario de join lobby */
+.join-lobby-div {
     background-color: rgba(255, 255, 255, 0.3);
-    font-family: Arial, sans-serif;
+    padding: 2rem;
+    border-radius: 25px;
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    max-width: 600px;
+    width: 90%;
+}
+
+/* Títulos */
+.join-lobby-div h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #2f324f;
     text-align: center;
 }
 
-.join-lobby-container h2 {
-    margin-bottom: 20px;
-    font-size: 24px;
-    color: #333;
+.join-lobby-div h3 {
+    font-size: 1.5rem;
+    text-align: center;
+    color: #555;
 }
 
-.join-lobby-container label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 8px;
-    color: #333;
-}
-
-.join-lobby-container input[type="text"] {
-    width: 100%;
+/* Input y botón de unirse */
+.join-lobby-div input {
     padding: 10px;
+    font-size: 1rem;
     margin-bottom: 15px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    box-sizing: border-box;
-    font-size: 16px;
-}
-
-.join-lobby-container button {
     width: 100%;
-    padding: 10px;
-    font-size: 16px;
-    font-weight: bold;
-    color: #fff;
-    background-color: #3d4241;
+    max-width: 300px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    background-color: #f5f5f5;
+    outline: none;
+}
+
+.join-lobby-div input:focus {
+    border-color: #3d4241;
+}
+
+.join-lobby-div button {
+    padding: 10px 20px;
+    font-size: 18px;
+    margin-top: 10px;
+    border-radius: 5px;
     border: none;
-    border-radius: 4px;
     cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-.join-lobby-container button:hover {
     background-color: #3d4241;
+    color: white;
+    transition: opacity 0.3s ease;
 }
 
-.join-lobby-container p {
-    margin-top: 15px;
-    font-size: 14px;
-    color: #d9534f;
+.join-lobby-div button:hover {
+    opacity: 0.8;
 }

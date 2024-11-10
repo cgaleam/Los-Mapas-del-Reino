@@ -87,7 +87,7 @@ function App() {
           <Route path="/" exact={true} element={<Home />} />
           <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />
-          <Route path="/tablero" element={<Tablero />} />
+          <Route path="/tablero/:lobbyId" element={<Tablero />} />
           <Route path="/lobbies/:lobbyId" element={<Lobby />} />
           <Route path="/joinLobby" element={<JoinLobby />} />
           {publicRoutes}
