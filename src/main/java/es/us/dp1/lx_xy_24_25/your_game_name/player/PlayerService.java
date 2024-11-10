@@ -25,6 +25,12 @@ public class PlayerService {
     }
 
     @Transactional(readOnly = true)
+    public Player findPlayerByUserId(Integer userId) {
+        return playerRepository.findByUserId(userId);
+
+    }
+
+    @Transactional(readOnly = true)
     public Player savePlayer(Player player) throws DataAccessException {
         playerRepository.save(player);
         return player;

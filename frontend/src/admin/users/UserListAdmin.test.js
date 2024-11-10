@@ -1,5 +1,5 @@
-import { render, screen, testRenderList } from "../../test-utils";
 import userEvent from "@testing-library/user-event";
+import { render, screen, testRenderList } from "../../test-utils";
 import UserListAdmin from "./UserListAdmin";
 
 describe('UserListAdmin', () => {

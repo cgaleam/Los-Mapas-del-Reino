@@ -1,21 +1,24 @@
-import React from "react";
-import { Route, Routes } from "react-router-dom";
 import jwt_decode from "jwt-decode";
+import React from "react";
 import { ErrorBoundary } from "react-error-boundary";
+import { Route, Routes } from "react-router-dom";
+import FinishedMatchesList from "./admin/users/matches/FinishedMatchesList";
+import StartedMatchesList from "./admin/users/matches/StartedMatchesList";
+import UserEditAdmin from "./admin/users/UserEditAdmin";
+import UserListAdmin from "./admin/users/UserListAdmin";
 import AppNavbar from "./AppNavbar";
-import Home from "./home";
-import PrivateRoute from "./privateRoute";
-import Register from "./auth/register";
 import Login from "./auth/login";
 import Logout from "./auth/logout";
-import PlanList from "./public/plan";
-import tokenService from "./services/token.service";
-import UserListAdmin from "./admin/users/UserListAdmin";
-import UserEditAdmin from "./admin/users/UserEditAdmin";
-import SwaggerDocs from "./public/swagger";
-import Tablero from "./components/tablero";
+import Register from "./auth/register";
 import Lobby from "./components/Lobby/lobby";
+import Tablero from "./components/tablero";
+import Home from "./home";
 import MatchList from "./match";
+import PrivateRoute from "./privateRoute";
+import PlanList from "./public/plan";
+import SwaggerDocs from "./public/swagger";
+import tokenService from "./services/token.service";
+import PlayerMatches from "./player/matches";
 
 
 function ErrorFallback({ error, resetErrorBoundary }) {
@@ -40,7 +43,7 @@ function App() {
   }
 
   let adminRoutes = <></>;
-  let ownerRoutes = <></>;
+  let playerRoutes = <></>;
   let userRoutes = <></>;
   let vetRoutes = <></>;
   let publicRoutes = <></>;
@@ -50,13 +53,39 @@ function App() {
       adminRoutes = (
         <>
           <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
-          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />          
+          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />   
+          <Route
+            path="/matches/finished"
+            exact={true}
+            element={
+              <PrivateRoute>
+                <FinishedMatchesList />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/matches/started"
+            exact={true}
+            element={
+              <PrivateRoute>
+                <StartedMatchesList />
+              </PrivateRoute>
+            }
+          />
         </>)
     }
     if (role === "PLAYER") {
-      ownerRoutes = (
+      playerRoutes = (
         <>
-          
+         <Route
+            path="/playerMatches"
+            exact={true}
+            element={
+              <PrivateRoute>
+                <PlayerMatches/>
+              </PrivateRoute>
+            }
+          />
         </>)
     }    
   })
@@ -69,8 +98,7 @@ function App() {
     )
   } else {
     userRoutes = (
-      <>
-        {/* <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} /> */}        
+      <>  
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
         <Route path="/matches" element={<PrivateRoute><MatchList/></PrivateRoute>} />
@@ -88,10 +116,12 @@ function App() {
           <Route path="/docs" element={<SwaggerDocs />} />
           <Route path="/tablero" element={<Tablero />} />
           <Route path="/lobby" element={<Lobby />} />
+          <Route path="/matches/started" element={<StartedMatchesList/>}/>
+          <Route path="/matches/finished" element={<FinishedMatchesList/>}/>
           {publicRoutes}
           {userRoutes}
           {adminRoutes}
-          {ownerRoutes}
+          {playerRoutes}
           {vetRoutes}
         </Routes>
       </ErrorBoundary>

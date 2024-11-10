@@ -13,7 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-
+import jakarta.validation.constraints.Email;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -23,12 +23,15 @@ import lombok.Setter;
 @Table(name = "players")
 public class Player extends Person {
 
+    String firstName;
+
+    String lastName;
+
+    @Email
+    String email;
+
     @OneToOne(cascade= {CascadeType.DETACH,CascadeType.REFRESH, CascadeType.PERSIST})
     @JoinColumn(name = "user_id", referencedColumnName = "id")
     @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;
-
-    @OneToOne
-    @JoinColumn(name = "board_id")
-    private Board board;
 }
