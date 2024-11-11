@@ -1,7 +1,5 @@
 # Documento de diseño del sistema
 
-_Esta es una plantilla que sirve como guía para realizar este entregable. Por favor, mantén las mismas secciones y los contenidos que se indican para poder hacer su revisión más ágil._ 
-
 ## Introducción
 
 Los Mapas Del Reino es un juego de mesa de 2 a 4 jugadores, en el que se juegan con n+1 dados siendo n el número de jugadores. El objetivo de este juego es conseguir el máximo número de puntos a raíz de las combinaciones hechas en el panel de juego, estas combinaciones se reglan por una serie de criterios que se eligen al principio de la partida con una tirada de 4 dados. Hay una serie de poderes en el tablero de la partida que tendrán todos los jugadores cuando pasen por ellos, estos son: +/- 1 y el ?, el primero de ellos te suma 1 o -1 a tu elección en la tirada que quiera, asi puede abarcar más o menos celdas a gusto del jugador, el poder de ? suma todas las combinaciones que hay en el tablero hasta el momento y las cuenta y anota en su casilla correspondiente. La partida termina cuando uno o más jugadores no puedan dibujar territorios en celdas, aunque utilice los poderes de +/- 1. Esto puede suceder cuando dicho jugador o jugadores tengan celdas disponibles, pero no tantas como el número del dado escogido, o el tablero completo. El turno se desarrolla sin que el jugador en cuestión pueda dibujar nada, y al final de éste, la partida finalizará.  
@@ -10,48 +8,14 @@ Los Mapas Del Reino es un juego de mesa de 2 a 4 jugadores, en el que se juegan 
 ## Diagrama(s) UML:
 
 ### Diagrama de Dominio/Diseño
+En esta sección se incluye un diagrama UML de dominio que describe las clases así como sus relaciones(direccionalidad, cardinalidad) y herencias.
 
-_En esta sección debe proporcionar un diagrama UML de clases que describa el modelo de dominio, recuerda que debe estar basado en el diagrama conceptual del documento de análisis de requisitos del sistema pero que debe:_
-•	_Especificar la direccionalidad de las relaciones (a no ser que sean bidireccionales)_
-•	_Especificar la cardinalidad de las relaciones_
-•	_Especificar el tipo de los atributos_
-•	_Especificar las restricciones simples aplicadas a cada atributo de cada clase de domino_
-•	_Incluir las clases específicas de la tecnología usada, como por ejemplo BaseEntity, NamedEntity, etc._
-•	_Incluir los validadores específicos creados para las distintas clases de dominio (indicando en su caso una relación de uso con el estereotipo <<validates>>._
-
-_Un ejemplo de diagrama para los ejercicios planteados en los boletines de laboratorio sería (hemos omitido las generalizaciones hacia BaseEntity para simplificar el diagrama):_
-
-
-_Ej:_
-
-```mermaid
-classDiagram
-    note "From Duck till Zebra"
-    Animal <|-- Duck
-    note for Duck "can fly\ncan swim\ncan dive\ncan help in debugging"
-    Animal <|-- Fish
-    Animal <|-- Zebra
-    Animal : age
-    Animal : gender
-    class Duck{
-        beakColor        
-    }
-    class Fish{
-       sizeInFeet
-    }
-    class Zebra{
-        is_wild
-        
-    }
-```
-_En este caso hemos vuelto a usar mermaid para crear el diagrama de dominio/diseño, pero recuerda que puedes usar cualquier otra herramienta que consideres oportuno para crear tus diagramas e inclurlos en este document como imagen tal y como se explica en [este tutorial](https://www.baeldung.com/ops/github-readme-insert-image)_
+![Diagrama de Dominio/Diseño](images/dp1_uml_dominio.png)
 
 ### Diagrama de Capas (incluyendo Controladores, Servicios y Repositorios)
 En esta sección se proporciona un diagrama UML de clases que describe el conjunto de controladores, servicios y repositorios implementados.
 
 ![Diagrama de Capas](images/DiagramaDeCapas.png)
-
-_En este caso, como mermaid no soporta la definición de paquetes, hemos usado una [herramienta muy similar llamada plantUML}(https://www.plantuml.com/). Esta otra herramienta tiene un formulario para visualizar los diagramas previamente disponible en [https://www.plantuml.com/plantuml/uml/}(https://www.plantuml.com/plantuml/uml/). Lo que hemos hecho es preparar el diagrama en ese formulario, y una vez teníamos el diagrama lista, grabarlo en un fichero aparte dentro del propio repositorio, y enlazarlo con el formulario para que éste nos genera la imagen del diagrama usando una funcionalizad que nos permite especificar el código del diagrama a partir de una url. Por ejemplo, si accedes a esta url verás el editor con el código cargado a partir del fichero del repositorio original: [http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml)._
 
 ## Descomposición del mockups del tablero de juego en componentes
 
@@ -184,8 +148,7 @@ En esta refactorización añadimos más funcionalidad al botón "Crear Partida" 
         navigate('/tablero'); 
     };
 
-``` 
-_Puedes añadir información sobre el lenguaje concreto en el que está escrito el código para habilitar el coloreado de sintaxis tal y como se especifica en [este tutorial](https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks)_
+```
 
 #### Estado del código refactorizado
 
@@ -257,7 +220,7 @@ export default function Lobby() {
 
 
 ### Refactorización 2: 
-Cambios en el diagrama de clases añadiendo la entidad "Lobby", mejorando las clases "Usuario", "Admin" y "Player" mediante redistribucón de atributos y relaciones. Y simplificación de clases como turno y ronda.
+Cambios en el diagrama de clases, mejorando las clases "Usuario", "Admin" y "Player" mediante redistribucón de atributos y relaciones. Y simplificación de clases como turno y ronda.
 
 #### Problema que nos hizo realizar la refactorización
  Teniamos dificultad en algunos momentos del desarrollo del proyecto a la hora de establecer algunas funcionalidades y relaciones entre clases que realmente no eran necesarias o complicaban más de lo necesario el desarrollo, encontrando soluciones mejores.
@@ -374,7 +337,6 @@ Cambios en el diagrama de clases añadiendo la entidad "Lobby", mejorando las cl
 
 export default AppNavbar;
 ``` 
-_Puedes añadir información sobre el lenguaje concreto en el que está escrito el código para habilitar el coloreado de sintaxis tal y como se especifica en [este tutorial](https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks)_
 
 #### Estado del código refactorizado
 
@@ -502,3 +464,115 @@ Por otro lado la gestión de usuarios y tareas para el desarrollador no estaban 
  Mayor control y visibilidad para el usuario que ya no es necesario que vaya a modificar su perfil para consultar sus datos.
 
  Con los nuevos apartados de Users y Developers, el administrador puede gestionar mejor la plataforma y tener a mano herramientas de administración y desarrollo, optimizando la gestión del sistema.
+
+ ### Refactorización 4:
+Se ha modificado la clase Player añadiendo los atributos email, firstName y lastName que se encontraban en la clase User. De esta forma un Player tiene asociado un email, nombre y apellido mientras que un usuario tiene asociado un nombre de usuario y una contraseña.
+
+#### Estado inicial del código
+```JavaScript
+@Entity
+@Getter
+@Setter
+@Table(name = "players")
+public class Player extends Person {
+
+    @OneToOne(cascade= {CascadeType.DETACH,CascadeType.REFRESH, CascadeType.PERSIST})
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private User user;
+}
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "appusers")
+public class User extends BaseEntity {
+
+	@Email
+	String email;
+	@Column(unique = true)
+	String username;
+
+	String firstName;
+	String lastName;
+	String password;
+
+	@NotNull
+	@ManyToOne(optional = false)
+	@JoinColumn(name = "authority")
+	Authorities authority;
+
+	public Boolean hasAuthority(String auth) {
+		return authority.getAuthority().equals(auth);
+	}
+
+	public Boolean hasAnyAuthority(String... authorities) {
+		Boolean cond = false;
+		for (String auth : authorities) {
+			if (auth.equals(authority.getAuthority()))
+				cond = true;
+		}
+		return cond;
+	}
+
+}
+``` 
+
+#### Estado del código refactorizado
+
+```JavaScript
+@Entity
+@Getter
+@Setter
+@Table(name = "players")
+public class Player extends Person {
+
+    String firstName;
+    String lastName;
+    @Email
+    String email;
+    @OneToOne(cascade= {CascadeType.DETACH,CascadeType.REFRESH, CascadeType.PERSIST})
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private User user;
+}
+
+@Getter
+@Setter
+@Entity
+@Table(name = "appusers")
+public class User extends BaseEntity {
+
+	@Column(unique = true)
+	String username;
+
+	String password;
+
+	@NotNull
+	@ManyToOne(optional = false)
+	@JoinColumn(name = "authority")
+	Authorities authority;
+
+	public Boolean hasAuthority(String auth) {
+		return authority.getAuthority().equals(auth);
+	}
+
+	public Boolean hasAnyAuthority(String... authorities) {
+		Boolean cond = false;
+		for (String auth : authorities) {
+			if (auth.equals(authority.getAuthority()))
+				cond = true;
+		}
+		return cond;
+	}
+
+}
+```
+
+#### Problema que nos hizo realizar la refactorización
+La clase User tenía atributos innecesarios como email, nombre o apellido mientras que la clase Player únicamente tenía la propiedad user. 
+Además encontramos problemas y dificultades para referenciar los atributos en user.
+
+ #### Ventajas que presenta la nueva versión del código respecto de la versión original
+ Ahora que Player contiene los atributos email, nombre y apellido es más sencillo referenciarlos y creemos que es más lógico que Player contenga estos atributos y no User. Por otro lado, la clase User ha quedado simplificada con lo esencial que debe tener un usuario (nombre de usuario y contraseña) aumentando así la cohesión de las clases. 

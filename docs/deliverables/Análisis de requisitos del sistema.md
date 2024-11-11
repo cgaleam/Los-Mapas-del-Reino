@@ -342,7 +342,7 @@ Como jugador, quiero poder visualizar los logros que he obtenido en partidas ind
 ## Diagrama conceptual del sistema
 
 Se deja un diagrama UML de clases que deja ilustrado de forma más clara las relaciones y atributos de cada clase.
-![Diagrama de clases](images/DiagramaDeClaseDP1.drawio.png)
+![Diagrama de clases](images/dp1_uml_clases.png)
 
 ## Reglas de Negocio
 
