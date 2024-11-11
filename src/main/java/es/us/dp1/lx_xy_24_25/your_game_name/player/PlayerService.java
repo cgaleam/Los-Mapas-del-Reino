@@ -10,7 +10,6 @@ import es.us.dp1.lx_xy_24_25.your_game_name.exceptions.ResourceNotFoundException
 
 @Service
 public class PlayerService {
-
     @Autowired
     private PlayerRepository playerRepository;
 
@@ -36,7 +35,7 @@ public class PlayerService {
         return player;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Player updatePlayer(Player player, int id) throws DataAccessException {
         Player toUpdate = findPlayerById(id);
         BeanUtils.copyProperties(player, toUpdate, "id", "user");

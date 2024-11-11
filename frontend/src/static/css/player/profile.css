@@ -1,0 +1,56 @@
+.perfil-page-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('frontend/src/static/images/home_background.png');
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.perfil-page-container h1 {
+    text-align: center;
+    font-size: 5em;
+}
+
+.hero-div{
+    background-color: rgba(255, 255, 255, 0.3);
+    padding: 2rem;
+    border-radius: 25px;
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.hero-div h2{
+    font-size: 2rem;
+    font-weight: 700;
+    color: #000000;
+    text-align: center;
+    font-family: 'Lakki Reddy';
+}
+
+.hero-div h3{
+    text-align: center;
+    font-family: 'Lakki Reddy';
+}
+
+.input-wrapper input {
+    width: 100%;
+    /* Ajusta esto para cambiar el ancho del input */
+    padding: 10px;
+    /* Añade espacio alrededor del texto en el input */
+    border-radius: 20px;
+    /* Añade bordes redondeados al input */
+    border: 1px solid #ccc;
+    /* Añade un borde al input */
+    font-size: 1.2em;
+    /* Ajusta esto para cambiar el tamaño del texto en el input */
+}

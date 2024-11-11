@@ -32,3 +32,4 @@ INSERT INTO matches(id, state, start_date, finish_date, creator_id, winner_id)
                             VALUES (1, 'FINISHED', '2024-11-08 09:00', '2024-11-08 09:10', 1, 1);
 
 INSERT INTO match_players(match_id, player_id) VALUES (1, 1), (1, 2);
+

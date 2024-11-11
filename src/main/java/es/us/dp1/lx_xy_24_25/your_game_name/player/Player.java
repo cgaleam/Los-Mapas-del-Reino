@@ -1,9 +1,7 @@
 package es.us.dp1.lx_xy_24_25.your_game_name.player;
 
-
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
-
 import es.us.dp1.lx_xy_24_25.your_game_name.model.Person;
 import es.us.dp1.lx_xy_24_25.your_game_name.user.User;
 import jakarta.persistence.CascadeType;

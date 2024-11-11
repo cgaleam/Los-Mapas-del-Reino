@@ -36,7 +36,16 @@ public class PlayerRestController {
     public PlayerRestController(PlayerService playerService, UserService userService) {
         this.playerService = playerService;
         this.userService = userService;
+    }
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<Player> findByUserId(@PathVariable Integer userId) {
+        Player player = playerService.findPlayerById(userId);
+        if (player != null) {
+            return ResponseEntity.ok(player);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @GetMapping
@@ -71,7 +80,7 @@ public class PlayerRestController {
     public ResponseEntity<Player> update(@PathVariable("id") int id, @RequestBody @Valid Player player) {
         Player playerUpdated = playerService.updatePlayer(player, id);
         return new ResponseEntity<>(playerUpdated, HttpStatus.OK);
-    }
+    }     
 
     @DeleteMapping(value = "{id}")
     @ResponseStatus(HttpStatus.OK)

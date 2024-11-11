@@ -18,7 +18,6 @@ public class MatchService {
         this.mr=mr;
     }
 
-
     @Transactional(readOnly=true)
     public List<Match> findAllMatches(){
     return mr.findAll();
