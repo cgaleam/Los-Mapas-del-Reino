@@ -17,7 +17,7 @@ public class MatchService {
     public MatchService(MatchRepository mr){
         this.mr=mr;
     }
-    
+
 
     @Transactional(readOnly=true)
     public List<Match> findAllMatches(){

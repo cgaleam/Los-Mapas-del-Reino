@@ -4,14 +4,11 @@ import { ErrorBoundary } from "react-error-boundary";
 import { Route, Routes } from "react-router-dom";
 import FinishedMatchesList from "./admin/users/matches/FinishedMatchesList";
 import StartedMatchesList from "./admin/users/matches/StartedMatchesList";
-import UserEditAdmin from "./admin/users/UserEditAdmin";
-import UserListAdmin from "./admin/users/UserListAdmin";
 import AppNavbar from "./AppNavbar";
 import Login from "./auth/login";
 import Logout from "./auth/logout";
 import Register from "./auth/register";
 import Home from "./home";
-import PlanList from "./public/plan";
 import tokenService from "./services/token.service";
 import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
@@ -20,10 +17,9 @@ import JoinLobby from "./lobby/JoinLobby";
 import MatchList from "./match";
 import PrivateRoute from "./privateRoute";
 import PlanList from "./public/plan";
-import SwaggerDocs from "./public/swagger";
-import tokenService from "./services/token.service";
 import PlayerMatches from "./player/matches";
-
+import Tablero from "./components/tablero";
+import Lobby from "./lobby/Lobby"
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (

@@ -10,14 +10,14 @@ import es.us.dp1.lx_xy_24_25.your_game_name.exceptions.ResourceNotFoundException
 
 @Service
 public class PlayerService {
-    
+
     @Autowired
     private PlayerRepository playerRepository;
 
     @Transactional(readOnly = true)
-	public Iterable<Player> findAll() throws DataAccessException {
-		return playerRepository.findAll();
-	}
+    public Iterable<Player> findAll() throws DataAccessException {
+        return playerRepository.findAll();
+    }
 
     @Transactional(readOnly = true)
     public Player findPlayerById(int id) throws DataAccessException {

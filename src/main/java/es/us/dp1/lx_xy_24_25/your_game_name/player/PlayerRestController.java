@@ -1,4 +1,5 @@
 package es.us.dp1.lx_xy_24_25.your_game_name.player;
+
 import java.net.URISyntaxException;
 import java.util.List;
 
@@ -27,10 +28,9 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/v1/players")
 @SecurityRequirement(name = "bearerAuth")
 public class PlayerRestController {
-    
+
     private final PlayerService playerService;
     private final UserService userService;
-
 
     @Autowired
     public PlayerRestController(PlayerService playerService, UserService userService) {
@@ -55,29 +55,29 @@ public class PlayerRestController {
     }
 
     @PostMapping()
-	@ResponseStatus(HttpStatus.CREATED)
-	public ResponseEntity<Player> create(@RequestBody @Valid Player player) throws URISyntaxException {
-		Player newPlayer = new Player();
-		BeanUtils.copyProperties(player, newPlayer, "id");
-		User user = userService.findCurrentUser();
-		newPlayer.setUser(user);
-		Player savedPlayer = this.playerService.savePlayer(newPlayer);
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Player> create(@RequestBody @Valid Player player) throws URISyntaxException {
+        Player newPlayer = new Player();
+        BeanUtils.copyProperties(player, newPlayer, "id");
+        User user = userService.findCurrentUser();
+        newPlayer.setUser(user);
+        Player savedPlayer = this.playerService.savePlayer(newPlayer);
 
-		return new ResponseEntity<>(savedPlayer, HttpStatus.CREATED);
-	}
+        return new ResponseEntity<>(savedPlayer, HttpStatus.CREATED);
+    }
 
     @PutMapping(value = "{id}")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Player> update(@PathVariable("id") int id, @RequestBody @Valid Player player){
+    public ResponseEntity<Player> update(@PathVariable("id") int id, @RequestBody @Valid Player player) {
         Player playerUpdated = playerService.updatePlayer(player, id);
         return new ResponseEntity<>(playerUpdated, HttpStatus.OK);
     }
 
     @DeleteMapping(value = "{id}")
-	@ResponseStatus(HttpStatus.OK)
-	public ResponseEntity<MessageResponse> delete(@PathVariable("id") int id) {
-		RestPreconditions.checkNotNull(playerService.findPlayerById(id), "Player", "ID", id);
-		playerService.deletePlayer(id);
-		return new ResponseEntity<>(new MessageResponse("Player deleted!"), HttpStatus.OK);
-	}
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<MessageResponse> delete(@PathVariable("id") int id) {
+        RestPreconditions.checkNotNull(playerService.findPlayerById(id), "Player", "ID", id);
+        playerService.deletePlayer(id);
+        return new ResponseEntity<>(new MessageResponse("Player deleted!"), HttpStatus.OK);
+    }
 }
