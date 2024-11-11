@@ -466,7 +466,7 @@ Por otro lado la gestión de usuarios y tareas para el desarrollador no estaban 
  Con los nuevos apartados de Users y Developers, el administrador puede gestionar mejor la plataforma y tener a mano herramientas de administración y desarrollo, optimizando la gestión del sistema.
 
  ### Refactorización 4:
-Se ha modificado la clase Player añadiendo los atributos email, firstName y lastName que se encontraban en la clase User. De esta forma un Player tiene asociado un email, nombre y apellido mientras que un usuario tiene asociado un nombre de usuario y una contraseña.
+Se ha modificado la clase Player añadiendo el email que se encontraban en la clase User. De esta forma un Player tiene asociado un email, nombre y apellido (ya que extiende a Person) mientras que un usuario tiene asociado un nombre de usuario y una contraseña.
 
 #### Estado inicial del código
 ```JavaScript
@@ -528,8 +528,6 @@ public class User extends BaseEntity {
 @Table(name = "players")
 public class Player extends Person {
 
-    String firstName;
-    String lastName;
     @Email
     String email;
     @OneToOne(cascade= {CascadeType.DETACH,CascadeType.REFRESH, CascadeType.PERSIST})
@@ -575,4 +573,4 @@ La clase User tenía atributos innecesarios como email, nombre o apellido mientr
 Además encontramos problemas y dificultades para referenciar los atributos en user.
 
  #### Ventajas que presenta la nueva versión del código respecto de la versión original
- Ahora que Player contiene los atributos email, nombre y apellido es más sencillo referenciarlos y creemos que es más lógico que Player contenga estos atributos y no User. Por otro lado, la clase User ha quedado simplificada con lo esencial que debe tener un usuario (nombre de usuario y contraseña) aumentando así la cohesión de las clases. 
+ Ahora que Player contiene los atributos email, nombre y apellido  (extendidos de Person) es más sencillo referenciarlos y creemos que es más lógico que Player contenga estos atributos y no User. Por otro lado, la clase User ha quedado simplificada con lo esencial que debe tener un usuario (nombre de usuario y contraseña) aumentando así la cohesión de las clases. 
