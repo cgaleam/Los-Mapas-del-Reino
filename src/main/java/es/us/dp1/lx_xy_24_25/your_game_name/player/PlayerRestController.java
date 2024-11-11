@@ -38,16 +38,6 @@ public class PlayerRestController {
         this.userService = userService;
     }
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<Player> findByUserId(@PathVariable Integer userId) {
-        Player player = playerService.findPlayerById(userId);
-        if (player != null) {
-            return ResponseEntity.ok(player);
-        } else {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
     @GetMapping
     public ResponseEntity<List<Player>> findAll() {
         return new ResponseEntity<>((List<Player>) playerService.findAll(), HttpStatus.OK);

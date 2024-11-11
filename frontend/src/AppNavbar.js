@@ -69,7 +69,7 @@ function AppNavbar() {
     } else {
         userLogout = (
             <>
-                <NavbarText style={{ color: "white" }} className="justify-content-end">{username}</NavbarText>
+                <NavbarText style={{ color: "white" }} tag={Link} to = "/profileList">{username}</NavbarText>
                 <NavItem className="d-flex">
                     <NavLink style={{ color: "white" }} id="logout" tag={Link} to="/logout">Cerrar sesión</NavLink>
                 </NavItem>

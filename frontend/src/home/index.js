@@ -30,7 +30,6 @@ export default function Home() {
 
         navigate(`/lobbies/${newLobbyId}`);
     };
-    const jwt = JSON.parse(window.localStorage.getItem("jwt"));
 
 
     useEffect(() => {
@@ -49,7 +48,7 @@ export default function Home() {
     };
 
     useEffect(() => {
-        if(isLoggedIn && user.roles[0] == "ADMIN"){
+        if(isLoggedIn && user.roles[0] === "ADMIN"){
             setIsAdmin(true);
         }
     }, [user]);

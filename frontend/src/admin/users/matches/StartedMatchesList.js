@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import tokenService from '../../../services/token.service';
 import '../../../App.css';
 import '../../../static/css/matchList/matchList.css';
@@ -7,7 +7,6 @@ import '../../../static/css/matchList/matchList.css';
 export default function StartedMatchesList() {
 
     const [startedMatches, setStartedMatches] = useState([]);
-    const navigation = useNavigate();
     
     useEffect(() => {
         async function fetchMatches() {

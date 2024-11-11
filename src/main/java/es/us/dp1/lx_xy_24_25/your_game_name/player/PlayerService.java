@@ -26,7 +26,6 @@ public class PlayerService {
     @Transactional(readOnly = true)
     public Player findPlayerByUserId(Integer userId) {
         return playerRepository.findByUserId(userId);
-
     }
 
     @Transactional(readOnly = true)
