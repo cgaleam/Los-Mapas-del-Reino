@@ -6,17 +6,18 @@ _Esta es una plantilla que sirve como guía para realizar este entregable. Por f
 
 # Los Mapas del Reino
 
-Los Mapas Del Reino es un juego de mesa de 1 a 4 jugadores, en el que se juegan con n+1 dados siendo n el número de jugadores. El objetivo de este juego es conseguir el máximo número de puntos a raíz de las combinaciones hechas en el panel de juego, estas combinaciones se reglan por una serie de criterios que se eligen al principio de la partida con una tirada de 4 dados. Hay una serie de poderes en el tablero de la partida que tendrán todos los jugadores cuando pasen por ellos, estos son: +/- 1 y el ?, el primero de ellos te suma 1 o -1 a tu elección en la tirada que quiera, asi puede abarcar más o menos celdas a gusto del jugador, el poder de ? suma todas las combinaciones que hay en el tablero hasta el momento y las cuenta y anota en su casilla correspondiente. La partida termina cuando uno o más jugadores no puedan dibujar territorios en celdas, aunque utilice los poderes de +/- 1. Esto puede suceder cuando dicho jugador o jugadores tengan celdas disponibles, pero no tantas como el número del dado escogido, o el tablero completo. El turno se desarrolla sin que el jugador en cuestión pueda dibujar nada, y al final de éste, la partida finalizará.  
+Los Mapas Del Reino es un juego de mesa de 2 a 4 jugadores, en el que se juegan con n+1 dados siendo n el número de jugadores. El objetivo de este juego es conseguir el máximo número de puntos a raíz de las combinaciones hechas en el panel de juego, estas combinaciones se reglan por una serie de criterios que se eligen al principio de la partida con una tirada de 4 dados. Hay una serie de poderes en el tablero de la partida que tendrán todos los jugadores cuando pasen por ellos, estos son: +/- 1 y el ?, el primero de ellos te suma 1 o -1 a tu elección en la tirada que quiera, asi puede abarcar más o menos celdas a gusto del jugador, el poder de ? suma todas las combinaciones que hay en el tablero hasta el momento y las cuenta y anota en su casilla correspondiente. La partida termina cuando uno o más jugadores no puedan dibujar territorios en celdas, aunque utilice los poderes de +/- 1. Esto puede suceder cuando dicho jugador o jugadores tengan celdas disponibles, pero no tantas como el número del dado escogido, o el tablero completo. El turno se desarrolla sin que el jugador en cuestión pueda dibujar nada, y al final de éste, la partida finalizará.  
 
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](https://youtu.be/3vbqDzdNn9U)
 
 ## Historial de versiones
 
 | Fecha      | Versión | Descripción                                                                |
-| ---------- | ------- | -------------------------------------------------------------------------- |
+| ---------- | ------- | -------------------------------------------------------------------------- 
 | XX/XX/2024 | 0.1.0   | Primera versión del documento
 | XX/XX/2024 | 0.2.0   | Primera versión del documento
-| 07/10/2024 | 0.2.1   | Revisión de historia de usuario y mockups   
+| 07/10/2024 | 0.2.1   | Revisión de historia de usuario y mockups 
+| 07/10/2024 | 0.3.0   | Añadidas historias de usuarios y reglas de negocio
 
 ## Tipos de Usuarios / Roles
 
@@ -122,60 +123,243 @@ Como jugador, quiero que el sistema me permita crear una partida para poder juga
 
 ![H10](./images/H10.jpg)
 
-### H10+E1: Crear partida correctamente
-Como jugador, al pulsar sobre el botón de crear partida, aparece un formulario en el que puedo introducir el nombre de la partida y se me redirige al lobby del juego donde se me mostrará como lider de la partida y podré realizar diferentes acciones como comenzar la partida, abandonarla y eliminarla.
+#### H10+E1: Crear partida correctamente
+Como jugador, al pulsar sobre el botón de crear partida, aparece un formulario en el que se genera aleatoriamente el código de la partida y me redirige al lobby del juego donde se me mostrará como lider de la partida y podré realizar diferentes acciones como comenzar la partida, abandonarla y eliminarla.
 
-### H11-(ISSUE#50): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
-Como jugador, quiero que el sistema me permita generar un código para que otros usuarios puedan unirse a mi partida.
+### H11-(ISSUE#): Visualizar mis partidas []
+Como jugador, quiero poder visualizar las partidas que he jugado anteriormente para poder llevar el recuento de cuantas partidas he jugado y con quien las he jugado.
 
 ![H11](./images/H11.jpg)
 
-#### H11+E1: Generar código correctamente
-Como jugador, cuando le de al boton de crear partida quiero que me aparezca un código en pantalla que pueda pasarle a la persona con la que quiero jugar.
+#### H11+E1: Visualizar partidas correctamente
+Como jugador, al pulsar sobre el botón de mis partidas se me redirige a una pantalla en la que se me muestran todas las partidas que he jugado anteriormente con los jugadores y la fecha de finalización.
 
-### H12-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
-Como jugador, quiero que el sistema me permita acceder a una partida a partir del código generado para esa partida.
+### H12-(ISSUE#50): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
+Como jugador, quiero que el sistema me permita generar un código para que otros usuarios puedan unirse a mi partida.
 
 ![H12](./images/H12.jpg)
 
-#### H12+E1: Acceder a la partida correctamente
-Como jugador, quiero que al poner el código de la partida que quiera jugar me añada a la partida que va a comenzar.
+#### H12+E1: Generar código correctamente
+Como jugador, cuando le de al boton de crear partida quiero que me aparezca un código en pantalla que pueda pasarle a la persona con la que quiero jugar.
 
-### H13-(ISSUE#56): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/56]
-Como administrador quiero que el sistema me permita visualizar todas las partidas creadas por los jugadores.
+### H13-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
+Como jugador, quiero que el sistema me permita acceder a una partida a partir del código generado para esa partida.
 
 ![H13](./images/H13.jpg)
 
-### H13+E1: Visualizar partidas creadas correctamente
+#### H13+E1: Acceder a la partida correctamente
+Como jugador, quiero que al poner el código de la partida que quiera jugar me añada a la partida que va a comenzar.
+
+### H14-(ISSUE#56): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/56]
+Como administrador quiero que el sistema me permita visualizar todas las partidas creadas por los jugadores.
+
+![H14](./images/H14.jpg)
+
+### H14+E1: Visualizar partidas creadas correctamente
 Como administrador, al pulsar sobre el botón de partidas creadas se me redirige a una pantalla en la que se me muestran todas las partidas que se han creado con los jugadores y la fecha de creación.
 
-### H14-(ISSUE#57): Visualizar jugadores registrados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/57]
+### H15-(ISSUE#57): Visualizar jugadores registrados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/57]
 Como administrador quiero que el sistema me permita visualizar todos los jugadores que se han registrado en el juego.
 
-### H15-(ISSUE#58): Dibujar casilla [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/58]
-Como jugador quiero que el sistema me permita dibujar en las casillas para así completar el mapa ganar y puntos.
+![H15](./images/H15.jpg)
 
-### H16-(ISSUE#59): Dibujar primera casilla del primer turno[https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/59]
-Como jugador quiero que el sistema me permita dibujar en cualquier casilla si voy a dibujar la primera casilla del primer turno.
+### H16-(ISSUE#58): Colocar casillas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/58]
+Como jugador, quiero poder colocar casillas para completar el mapa y con estas conseguir el mayor número de puntos posibles.
 
-### H17-(ISSUE#ID): Dibujar primera casilla del resto de turnos [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
-Como jugador quiero que el sistema solo me permita dibujar en casillas adyacentes a las colocadas previamente si voy a dibujar la primera casilla del resto de turnos.
+![H16](./images/H16.jpg)
 
-### H20-(ISSUE#ID): Dibujar resto de casillas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
-Como jugador quiero que el sistema solo me permita dibujar en casillas adyacentes a las colocadas previamente en ese mismo turno.
+#### H16+E1: Colocar primera casilla de la primera ronda
+Como jugador, al colocar la primera casilla de la primera ronda, se me permite colocarla correctamente en cualquier casilla del mapa, actualizando el mismo en la base de datos.
 
-### H21-(ISSUE#ID): Dibujar primera casilla incorrecta [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
-Como jugador quiero que el sistema no me permita dibujar en una casilla que no sea adyacente a otra colocada en otro turno si se trata de la primera casilla del turno. 
+#### H16+E2: Colocar primera casilla del resto de rondas
+Como jugador, al colocar la primera loseta del resto de rondas adyacente a alguna de las casillas colocadas previamente, se me permite colocarla correctamente y se actualiza el mapa en la base de datos.
 
-### H22-(ISSUE#ID): Dibujar resto casillas incorrectas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
-Como jugador quiero que el sistema no me permita dibujar en casillas que no son adyacentes a las colocadas previamente en el mismo turno.
+#### H16+E3: Colocar resto de casillas de cada ronda
+Como jugador al colocar el resto de casillas de cada ronda adyacente únicamente a alguna de las casillas previamente colocadas en la misma ronda, se me permite colocarla correctamente y se actualiza el mapa en la base de datos.
 
-### H23-(ISSUE#ID): Dibujar número de casillas incorrecto [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/39]
-Como jugador quiero que el sistema no me permita dibujar más casillas de las indicadas por el dado que he seleccionado.
+#### H16-E1: Colocación de casillas incorrecta durante la partida
+Como jugador, al colocar una casilla que no es la primera de la primera ronda sin que sea adyacente a alguna otra casilla, se me mostrará un mensaje de error y no se me permitirá colocarla.
+
+#### H16-E2: Colocación de casilla sobre otra casilla
+Como jugador, al colocar una casilla sobre otra casilla, se me mostrará un mensaje de error y no se me permitirá colocarla.
+
+#### H16+E3: Colocación de cantidad de casillas inviable
+Como jugador, en el momento en el que el mapa está lo suficientemente lleno para que sea imposible colocar el número de casillas indicado con anterioridad, no se me permite colocar ni una casilla.
+
+### H17-(ISSUE#): Tirar dados []
+Como jugador, quiero poder tirar los dados para tomar decisiones durante la partida.
+
+#### H17.1: Determinación de objetivos de partida
+Como jugador, quiero poder tirar los dados para determinar cuales van a ser los objetivos de la partida.
+
+![H17-1](./images/H31.jpg)
+
+#### H17.1+E1: Determinación correcta de los objetivos
+Como jugador, al tirar 4 dados se determinan los 4 criterior de la partida, dos del sector A y dos del sector B, y se actualizan en la base de datos.
+
+#### H17.2: Determinar número de casillas
+Como jugador, quiero poder tirar los dados para determinar el número de casillas que voy a jugar en mi turno.
+
+![H17-2](./images/H19.jpg)
+
+#### H17.2+E1: Determinacion correcta del número de casillas
+Como jugador activo, una vez iniciada la partida, al tirar tantos dados como jugadores haya en la partida más uno, determino con el valor de los dados las opciones de cuantas casillas puedo colocar en mi turno.
+
+### H18-(ISSUE#): Elegir dados []
+Como jugador, quiero poder elegir, una vez se han tirado los dados, el que más me convenga para poder construir casillas en el mapa.
+
+![H18](./images/H18.jpg)
+
+#### H18+E1: Elección de dados correcta (jugador activo)
+Como jugador, si en ese turno soy el jugador activo, puedo elegir cualquiera de los dados de la mesa, y ese es el número de casillas que se me permite colocar.
+
+#### H18+E2: Elección de dados correcta (jugador pasivo)
+Como jugador, si en ese turno soy el jugador pasivo, puedo elegir entre cualquiera de los dados restantes, y ese será el número de casillas que se me permite colocar.
+
+#### H18+E3: Descarte de dado (jugador activo)
+Como jugador, si soy el jugador activo y ya he elegido un dado, dicho dado no aparece como opción a elegir para los jugadores pasivos.
+
+#### H18+E4: Descarte de dado (jugador pasivo)
+Como jugador, si soy jugador pasivo y otro jugador ya ha elegido el dado que he elegido, no habrá problema, y ese será el número de casillas que pueda colocar en ese turno.
+
+### H19-(ISSUE#): Elegir el tipo de casilla []
+Como jugador, quiero poder elegir, una vez tirados los dados, el tipo de loseta que quiero colocar en el mapa.
+
+![H19](./images/H19.jpg)
+
+#### H19+E1: Elección de casilla correcta
+Como jugador activo, al seleccionar el tipo de casilla que quiero colocar en el mapa en esa ronda, todas las casillas que coloque en esa ronda serán de ese tipo concreto.
+
+#### H19+E2: Límite alcanzado de tipo de casilla
+Como jugador, si he alcanzado la cantidad posible de casillas que puedo elegir colocar al ser jugador activo, no se me da la opción de volver a elegirla en las rondas que falten de la partida.
+
+### H20-(ISSUE#): Casillas especiales []
+Como jugador, quiero poder hacer uso de casillas especiales para disfrutar de ventajas que puedan ayudar a ganar la partida.
+
+![H20](./images/H20.jpg)
+
+#### H20+E1: Casilla de interrogación
+Como jugador, al colocar una loseta en la casilla de interrogación, se me permite elegir uno de los criterios de puntuación y calcular al momento mi puntuación actual en base a uno de los criterios de la partida y dicha puntuación se sumará a mi puntuación final.
+
+![H20-1](./images/H20-1.jpg)
+
+#### H20+E2: Casilla de +1/-1
+Como jugador, al colocar una casilla en la loseta de +1/-1, se me permite acumular la opción de añadir o quitar 1 al dado que elija en cualquier turno.
+
+![H20-2](./images/H20-1 .jpg)
+
+#### H20-E1: Sobrepasar el límite inferior
+Como jugador, si intento hacer uso de uno o varios poderes para poder colocar menos de una casilla, el juego no me permite realizar dicha acción, limitando el número de losetas a 1.
+
+### H21-(ISSUE#): Pantalla de inicio []
+Como usuario, quiero poder visualizar una pantalla de inicio para poder acceder a las diferentes opciones y que me sirva de guía para saber qué puedo hacer en el juego.
+
+![H21](./images/H21.jpg)
+
+#### H21+E1: Pantalla de inicio completa
+Como usuario, quiero que al acceder a la pantalla de inicio se muestren opciones de inicio de sesión y registro.
 
 
+### H22-(ISSUE#): Salir de partida []
+Como jugador, quiero poder salirme de una partida que aún no haya comenzado para poder unirme a otra o simplemente no jugar.
 
+![H22](./images/H22.jpg)
 
+#### H22+E1: Salir de partida no iniciada
+Como jugador quiero que si pulso sobre el botón de abandonar partida se me permita abandonar la partida y se me redirija a la pantalla de inicio, quedando eliminado de la lista de jugadores de la partida.
+
+### H23-(ISSUE#): Eliminar partida []
+Como jugador, quiero poder eliminar una partida que no se vaya a jugar para no tener partidas innecesarias en la lista.
+
+![H23](./images/H23.jpg)
+
+#### H23+E1: Eliminar partida correctamente
+Como jugador, al pulsar sobre el botón de eliminar partida se elimina correctamente la partida de la base de datos y se redirige a todos los jugadores la pantalla de inicio.
+
+### H24-(ISSUE#): Crear tablero []
+Como jugador, quiero poder crear y ver un tablero único para poder jugar una partida.
+
+![H24](./images/H24.jpg)
+
+#### H24+E1: Crear tablero correctamente
+Como jugador líder, al tirar los dados que determinan los criterios, puedo crear correctamente mi tablero personal y dar la orden al resto de jugadores para que creen el suyo.
+
+### H25-(ISSUE#): Anunciar casilla []
+Como jugador, quiero poder anunciar una casilla para que el resto de jugadores sepan cual es la que se tiene que colocar en esa ronda.
+
+![H25](./images/H25.jpg)
+
+#### H25+E1: Casilla anunciada establecida
+Como jugador, una vez se ha anunciado la casilla, los demás jugadores saben que casilla es la determinada para colocar en dicho turno.
+
+### H26-(ISSUE#): Terminar turno []
+Como jugador, quiero poder terminar mi turno una vez que haya colocado todas las casillas que me corresponden en esa ronda.
+
+![H26](./images/H26.jpg)
+
+#### H26+E1: Turno finalizado correctamente
+Como jugador, al colocar todas las casillas que me corresponden en una ronda se me impide colocar más casillas y se me da la opción de terminar mi turno.
+
+### H27-(ISSUE#): Avanzar de ronda []
+Como jugador, quiero poder avanzar de ronda una vez que todos los jugadores hayan terminado su turno.
+
+![H27](./images/H27.jpg)
+
+#### H27+E1: Ronda avanzada correctamente
+Como jugador, al colocar todas las casillas que me corresponden en una ronda se me impide colocar más casillas y se me da la opción de terminar mi turno.
+
+### H28-(ISSUE#): Finalizar partida []
+Como jugador, quiero poder finalizar la partida una vez que se hayan cumplido las condiciones de finalización de la partida.
+
+![H28](./images/H28.jpg)
+
+#### H28+E1: Finalización de partida
+Como jugador, si soy el líder, hay uno o varios jugadores que no han podido colocar las losetas seleccionadas y los demás jugadores que si podían ya han terminado su turno, se me permite finalizar la partida.
+
+### H29-(ISSUE#): Visualizar casillas restantes []
+Como jugador, quiero poder visualizar las casillas restantes para saber cuantas quedan por colocar en mi turno.
+
+![H29](./images/H29.jpg)
+
+#### H29+E1: Visualización correcta de casillas restantes
+Como jugador, al momento de colocar las casillas, me aparece un contador con las casillas restantes por colocar.
+
+### H30-(ISSUE#): Advertencias durante el juego []
+Como jugador, quiero poder recibir advertencias durante el juego para saber si estoy haciendo algo incorrecto.
+
+![H30](./images/H30.jpg)
+
+#### H302+E1: Aparición de advertencias
+Como jugador, si he realizado una acción incorrecta, el sistema me avisa mediante una advertencia.
+
+### H31-(ISSUE#): Visualizar partidas en curso []
+Como administrador, quiero poder visualizar las partidas en curso para llevar un seguimiento de las partidas que se están jugando. Incluyendo el creador de la misma y los jugadores que están participando.
+
+![H31](./images/H31.jpg)
+
+#### H31+E1: Visualizar partidas en curso correctamente
+Como administrador, al pulsar sobre el botón de partidas en curso se me redirige a una pantalla en la que se me muestran todas las partidas que se están jugando actualmente con los jugadores que están participando.
+
+### H32-(ISSUE#): Visualizar puntuaciones []
+Como jugador, quiero poder visualizar las puntuaciones de cada uno de los jugadores al terminar la partida para saber quien ha ganado.
+
+![H32](./images/H32-33-34.jpg)
+
+#### H32+E1: Visualización de puntuaciones correcta
+Como jugador, al finalizar la partida se me muestra un resumen con las puntuaciones de cada jugador y se me indica quien ha ganado.
+
+### H33-(ISSUE#): Cálculo de puntuaciones []
+Como jugador, quiero que se calculen automáticamente mis puntuaciones al final de la partida y en base a los criterios establecidos previamente.
+
+![H33](./images/H32-33-34.jpg)
+
+#### H33+E1: Puntuaciones calculadas
+Como jugador, una vez terminada la partida, el juego ha hecho el cálculo pertinente de las puntuaciones según los criterios seleccionados al principio de la partida y las losetas colocadas en el mapa.
+
+### H34-(ISSUE#): Logros Individuales []
+Como jugador, quiero poder visualizar los logros que he obtenido en partidas individuales.
+
+![H34](./images/H32-33-34.jpg)
 
 
 
@@ -197,31 +381,8 @@ Como jugador quiero que el sistema no me permita dibujar más casillas de las in
 
 ## Diagrama conceptual del sistema
 
-En este diagrama se anotará los datos a gestionar por la aplicación con restricciones simples.
-
-```mermaid
-classDiagram
-    class Juego {
-        + IdJuego: int {unique, obligatorio}
-        + Estado: String {obligatorio}
-    }
-
-    class Jugador {
-        + IdJugador: int {unique, obligatorio}
-        + Nombre: String {obligatorio}
-    }
-
-    class Poder {
-        + Tipo: String {obligatorio}
-        + Efecto: String
-    }
-
-    class Tablero {
-        + celdas: int {min=1}
-    }
-```
-A continuación se deja un diagrama UML de clases que deja ilustrado de forma más clara las relaciones y atributos de cada clase.
-![Diagrama UML](<images/Diagrama UML.png>)
+Se deja un diagrama UML de clases que deja ilustrado de forma más clara las relaciones y atributos de cada clase.
+![Diagrama de clases](images/dp1_uml_clases.png)
 
 ## Reglas de Negocio
 
@@ -229,91 +390,132 @@ A continuación se deja un diagrama UML de clases que deja ilustrado de forma m�
 Para comenzar a jugar una partida el jugador o jugadores deben iniciar sesión en el sistema.
 
 ### R2 - Número de jugadores
-El número de jugadores debe ser entre 1 a 4.
+El número de jugadores debe ser entre 2 a 4.
 
 ### R3 - Número de dados
 El número de dados utilizados será el número de jugadores + 1.
 
-### R4 - Establecer dibujo
-Antes de comenzar la partida cada jugador debe establecer con qué dibujo va a representar a cada uno de los tipos de territorio.
-
-### R5 - Usos para cada tipo de territorio
+### R4 - Usos para cada tipo de territorio
 De acuerdo al número de jugadores, cada uno dispone de una cantidad limitada de usos para cada tipo de territorio (3/2/1 para 2/3/4 jugadores).
 
-### R3 - Criterios repetidos
+### R5 - Elección de criterios al inicio
+Para poder empezar la partida, es necesario que se elijan los criterios que los jugadores deberán seguir para obtener la mayor cantidad de puntos posible. Esta acción se realizará de manera aleatoria mediante un lanzamiento de dados. No es posible empezar a jugar hasta que los cuatro criterios hayan sido determinados.
+
+### R6 - Criterios repetidos
 Si en la elección de criterios de una sección, sale un resultado de dado repetido, se tirará el dado otra vez para elegir un criterio diferente.
 
-### R4 – Criterio 1 Sección A
+### R7 - Posibilidad de lanzar los dados para la elección de criterios
+Solo el líder tiene la posibilidad de lanzar los dados para la selección de criterios. Esto es, los demás jugadores no tendrán la opción de llevar a cabo la acción de lanzamiento de dados para obtener los criterios.
+
+### R8 – Criterio 1 Sección A
 El criterio 1 de la sección A otorgará 2 PV por cada castillo rodeada por seis territorios cualesquiera.
 
-### R5 – Criterio 2 Sección A
+### R9 – Criterio 2 Sección A
 El criterio 2 de la sección A otorgará 3 PV por cada pradera que conecte con una montaña y un río y 1 PV extra si también conecta con un bosque.
 
-### R6 – Criterio 3 Sección A
+### R10 – Criterio 3 Sección A
 El criterio 3 de la sección A otorgará 2 PV por cada bosque que haya en el grupo más pequeño de bosques, siempre que haya al menos dos grupos.
 
-### R7 – Criterio 4 Sección A
+### R11 – Criterio 4 Sección A
 El criterio 4 de la sección A otorgará 2 PV por cada línea donde aparezcan pradera y río entendiendo como líneas las filas horizontales y las diagonales.
 
-### R8 – Criterio 5 Sección A
+### R12 – Criterio 5 Sección A
 El criterio 5 de la sección A otorgará 5 PV por cada grupo pueblos considerándose un solo pueblo también un grupo.
 
-### R9 – Criterio 6 Sección A
+### R13 – Criterio 6 Sección A
 El criterio 6 de la sección A otorgará 1 PV por cada montaña en los bordes del mapa.
 
-### R10 – Criterio 1 Sección B
+### R14 – Criterio 1 Sección B
 El criterio 1 de la sección B otorgará 1 PV por cada montaña contenida en el grupo más grande de montañas, siempre que haya al menos dos grupos de montañas.
 
-### R11 – Criterio 2 Sección B
+### R15 – Criterio 2 Sección B
 El criterio 2 de la sección B otorgará 1 PV por cada pradera que conecte al menos con un pueblo y 3 PV extra si también conecta con dos castillos, entendiéndose conectar como estar en celdas colindantes.
 
-### R12 – Criterio 3 Sección B
+### R16 – Criterio 3 Sección B
 El criterio 3 de la sección B otorgará 10 PV por conectar dos caras opuestas del mapa mediante bosques.
 
-### R13 – Criterio 4 Sección B
+### R17 – Criterio 4 Sección B
 El criterio 4 de la sección B otorgará 12 PV por cada castillo que conecte con un territorio de cada tipo.
 
-### R14 – Criterio 5 Sección B
+### R18 – Criterio 5 Sección B
 El criterio 5 de la sección B otorgará 2 PV por cada río que conecte con al menos dos bosques.
 
-### R15 – Criterio 6 Sección B
+### R19 – Criterio 6 Sección B
 El criterio 6 de la sección B otorgará 8 PV por cada pueblo que conecte con un río, un bosque y una montaña, y no conecte con ningún otro pueblo. 
 
-### R16 – Elección del primer jugador activo
-El jugador que saque un resultado más alto de la tirada de un dado, comenzará a jugar. Si dos o más jugadores sacan el mismo resultado máximo, volverán a tirar un dado cada uno hasta desempatar.
+### R20 – Número de dados para la elección de casillas a colocar
+El número de dados que se lanzarán para determinar el número de casillas que se colocan en cada turno será el del número de jugadores más uno. Es decir, si hay cuatro jugadores en la partida, habrá cinco dados en juego.
 
-### R17 - Elección del territorio a dibujar
-Una vez lanzados los dados por el jugador activo, este debe escoger un tipo de territorio el cuál será común a todos los jugadores y en dicho turno solo se podrá dibujar este tipo de territorio.
+### R21 – Posibilidad de lanzamiento de dados al principio de ronda
+Al principio de cada ronda, se lanzan los dados disponibles en la mesa (según el número de jugadores) para determinar cuantos territorios se pueden construir. Solo el jugador activo puede realizar esta acción inicial, por lo que los jugadores pasivos tendrán que esperar a que se lancen los dados.
 
-### R18 - Selección de dado 
+### R22 - Elección del territorio a construir
+Una vez el jugador activo ha lanzado los dados, debe escoger uno de los territorios a construir, que será común a todos los jugadores. Por lo tanto, en ese turno solo se podrán colocar casillas del territorio elegido, sin excepciones.
+
+### R23 - Selección de dado 
 Una vez lanzados los dados por el jugador activo, este debe elegir uno de ellos y quedarse con él durante toda la ronda. El número de dicho dado será el número de casillas que puede dibujar el jugador activo. Tras esto, los jugadores pasivos deben elegir uno de los dados restantes (quitando el dado elegido por el jugador activo) y dibujar el número de casillas correspondientes al dado elegido. Los jugadores pasivos pueden elegir dados distintos y no deben quedarse con ellos.
 
-### R19 - Número de dados restantes y fin de ronda
-Como en cada turno el jugador activo se queda con uno de los dados de la tirada, el número de dados lanzados se va reduciendo en uno en cada turno. 
+### R24 - Paso de turno
+Para pasar al siguiente turno, todos los jugadores deben haber colocado sus casillas en su tablero correspondiente.
 
-### R20 - Rotación del jugador activo
-Al finalizar cada turno, el siguiente jugador activo será el siguiente jugador en sentido horario de los que aparezcan en la interfaz de la partida.
+### R25 - Paso de jugador activo
+Una vez se ha pasado un turno, el jugador activo pasa al siguiente jugador de la lista de jugadores de la partida.
 
-### R21 - Fin de ronda
+### R26 - Retiro de dados por cada turno
+En cada ronda, una vez se termina un turno dentro de la misma, se debe eliminar uno de los dados para que en el siguiente turno haya uno menos, hasta llegar a un solo dado. Por ejemplo, en una partida de dos personas, al principio de cada ronda hay tres dados y, una vez se acaba el turno inicial, el rango de jugador activo pasa de un jugador al otro, y este último solo podrá lanzar dos dados, en vez de los tres dados iniciales.
+
+### R27 - Fin de ronda
 La ronda terminará cuando un jugador termina su turno y solo queda un dado en juego. En este momento se acaba la ronda y se empieza una nueva con todos los dados de nuevo.
 
-### R22 - Número de usos de territorios
-Al elegir un tipo de territorio (cuando le toca decidir en su turno), el jugador activo debe gastar un uso en su casilla de territorio. Si un jugador no dispone de usos para un tipo de territorio ya no puede elegirlo cuando sea jugador activo.
+### R28 - Número de casillas colocadas errónea
+Si un jugador decidió colocar un número de casillas concreto, no se le da la posibilidad de colocar un número de casillas distinto, a no ser que haga uso de un poder “+1/-1”. Es decir, si un jugador decide colocar 4 casillas, no podrá terminar el turno hasta que este no haya colocado esas 4 casillas.
 
-### R23 - Colocación de territorios
-El primer territorio de cada turno debe dibujarse conectando con al menos un territorio dibujado previamente (excepto en el primer turno ya que el mapa está en blanco), el resto deben dibujarse agrupados (esto significa que deben conectar siempre con al menos uno dibujado ese mismo turno). Un jugador siempre está obligado a dibujar la cantidad de territorios completa, no es posible dividirlos en grupos ni dibujar menos.
+### R29 - Momento de uso del poder “+1/-1”
+Este poder otorga la posibilidad del jugador que lo utiliza de sumar o restar una unidad a la cantidad seleccionada de casillas a colocar. El jugador tendrá la opción de decidir si quiere usar el poder o no justo antes de que deba colocar las losetas, y no en ningún otro momento. Es decir, si el jugador decidió elegir que quería colocar 6 losetas, y ya ha colocado una en el mapa, la opción de usar el poder de desactiva: si, por el contrario, aun no ha realizado ninguna colocación, podrá usar uno o varios poderes
 
-### R24 - Momento de uso del poder "+/- 1"
-El poder "+/- 1" solo se podrá usar justo después de elegir el número de un dado tirado, en cualquier turno. Se pueden usar todos los poderes "+/- 1" a disposición del jugador.
+### R30 - Limitaciones del poder “?”
+Este poder otorga la posibilidad al jugador de elegir uno de los criterios de puntuación y calcular al momento su puntuación actual en base a uno de los criterios de la partida. El jugador usa este poder con efecto inmediato. No es posible activar este poder si no se han colocado casillas en la casilla "?".
 
-### R25 - Momento de uso del poder "?"
-El poder “?” se usa obligatoriamente al final del turno en el que el jugador dibuja un territorio en el casillero indicado.
+### R31 - Posibilidad de colocar casillas con tablero en blanco
+Si el tablero está en blanco, el jugador activo puede colocar la casilla en cualquier lugar del tablero.
 
-### R26 - Fin del juego 
+### R32 - Posibilidad de colocar casillas con tablero no en blanco
+Si el tablero contiene casillas ya colocadas, el jugador activo debe colocar la casilla adyacente a alguna de las casillas ya colocadas. Si es la primera casilla de cualquier ronda que no sea la primera, se debe colocar adyacente a alguna de las casillas ya colocadas en la ronda actual. Si no es la primera casilla y tampoco es la primera ronda se debe colocar la casilla adyancente a alguna de las casillas ya colocadas en la ronda actual.
+
+### R33 - Fin del juego 
 El juego finaliza cuando uno o más jugadores no pueden dibujar la cantidad de territorios requerida. En ese caso el jugador no dibuja nada y al final de ese turno el juego termina (la ronda no se juega por completo), los jugadores que si puedan dibujar lo hacen.
 
-### R27 - Elección del ganador
-Se contabiliza los puntos otorgados por cada criterio de puntuación y el que sume más puntos será el ganador. En caso de empate se comparte la victoria.
+### R34 - Número de anuncios
+Cada vez que un jugador sea activo, tiene que anunciar un tipo de casilla a colocar. Los jugadores pueden anunciar cada tipo de casilla en base al número de jugadores en la partida. Si hay 1 o dos jugadores, se puede anunciar cada casilla un máximo de 3 veces, si hay 3 jugadores, un máximo de 2 veces y si hay 4 jugadores, un máximo de 1 vez.
 
-### R28 - Modo "en solitario"
-En modo "en solitario", el juego trascurre de la misma forma que de 2 jugadores. La única diferencia es que el jugador siempre es el jugador activo en todos los turnos.
+### R35 - Ganador
+El ganador es el jugador que cuando finalice la partida tenga más puntos que el resto de jugadores.
+
+
+### R36 - Victoria compartida
+En caso de empate, los jugadores empatados serán ambos los ganadores de la partida.
+
+### R37 - Contabilización de puntos
+El recuento de puntos en una partida se lleva a cabo según los criterios establecidos al principio de la partida, y nada más que esos.
+
+### R38 - Posibilidad de jugar partidas distintas a la vez
+Si un jugador está en una partida ya comenzada, podrá unirse a otra sin problemas.
+
+### R39 - Eliminacion de usuarios por admin
+Solo aquellos usuarios con el rol de administrador pueden eliminar usuarios de la base de datos. Los usuarios eliminados no podrán volver a acceder a la aplicación.
+
+### R40 - Acumulación del poder "+1/-1"
+Los jugadores pueden acumular los poderes "+1/-1" para sumar o restar más de una unidad a los dados en una misma ronda.
+
+### R41 - Limite inferior del poder "+1/-1"
+No es posible rebasar el límite inferior, esto quiere decir que, si el jugador escogió un dado de valor 1, no puede usar el poder para colocar cero o incluso casillas negativas.
+
+### R42 - Limite superior del poder "+1/-1"
+Al contrario que con el límite inferior, el jugador si que puede utilizar los poderes para colocar mas de 6 casillas en un mismo turno.
+
+### R43 - Limite de usos del poder "+1/-1"
+Los jugadores pueden hacer uso de cada poder "+1/-1" una sola vez en toda la partida.
+
+### R44 - Número de casillas del tablero
+El tablero siempre tiene 61 casillas que irán cambiando en cada ronda.
+
