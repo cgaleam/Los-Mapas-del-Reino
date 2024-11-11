@@ -24,12 +24,17 @@ INSERT INTO appusers(id,username,password,authority) VALUES (19,'marpadgom1','$2
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (1, 'Miguel', 'Garcia', 'miguel@gmail.com', 15);
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (2, 'Javi', 'Martos', 'javi@gmail.com', 16);
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (3, 'Kiko', 'Garcia', 'ertrdf@gmail.com', 4);
-INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (4, 'Josele', 'Martos', 'jfjtrt@gmail.com', 14);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (4, 'Josele', 'Cegri', 'jfjtrt@gmail.com', 14);
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (5, 'Coquelin', 'Garcia', 'dfdgd@gmail.com', 5);
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (6, 'Carlos', 'Galesa', 'asdfas@gmail.com', 17);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (7, '', '', '', 1);
 
 INSERT INTO matches(id, state, start_date, finish_date, creator_id, winner_id) 
-                            VALUES (1, 'FINISHED', '2024-11-08 09:00', '2024-11-08 09:10', 1, 1);
+                            VALUES (1, 'FINISHED', '2024-11-08 09:00', '2024-11-08 09:10', 1, 1),
+                             (2, 'STARTED', '2024-11-08 09:00', '2024-11-08 09:10', 3, 2),
+                             (3, 'CREATED', '2024-11-08 09:00', '2024-11-08 09:10', 6, 6),
+                             (4, 'FINISHED', '2024-11-08 09:00', '2024-11-08 09:10', 1, 3);
 
-INSERT INTO match_players(match_id, player_id) VALUES (1, 1), (1, 2);
+
+INSERT INTO match_players(match_id, player_id) VALUES (1, 1), (1, 2), (2, 3), (2, 2), (3, 6), (3, 5), (4, 1), (4, 3);
 
