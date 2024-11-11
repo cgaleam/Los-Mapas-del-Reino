@@ -7,7 +7,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 
 public interface MatchRepository extends CrudRepository<Match, Integer> {
-
+    
     List<Match> findAll();
 
     @Query("SELECT m FROM Match m WHERE m.state = CREATED")
@@ -22,4 +22,3 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     @Query("SELECT m FROM Match m JOIN m.players p WHERE p.id = :playerId")
     List<Match> findAllMatchesByPlayerId(@Param("playerId") int playerId);
 }
-

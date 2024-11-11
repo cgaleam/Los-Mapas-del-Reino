@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -94,5 +95,14 @@ public class MatchController {
         if(getMatchById(id)!=null)
             ms.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/start/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Match> startmatch(@PathVariable("id") Integer matchId){
+        Match match = ms.findMatchById(matchId).get();
+        match.setState(MatchState.STARTED);
+        ms.save(match);
+        return new ResponseEntity<>(match, HttpStatus.OK);
     }
 }

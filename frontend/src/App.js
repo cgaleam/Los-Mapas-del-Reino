@@ -10,9 +10,13 @@ import AppNavbar from "./AppNavbar";
 import Login from "./auth/login";
 import Logout from "./auth/logout";
 import Register from "./auth/register";
-import Lobby from "./components/Lobby/lobby";
-import Tablero from "./components/tablero";
 import Home from "./home";
+import PlanList from "./public/plan";
+import tokenService from "./services/token.service";
+import UserListAdmin from "./admin/users/UserListAdmin";
+import UserEditAdmin from "./admin/users/UserEditAdmin";
+import SwaggerDocs from "./public/swagger";
+import JoinLobby from "./lobby/JoinLobby";
 import MatchList from "./match";
 import PrivateRoute from "./privateRoute";
 import PlanList from "./public/plan";
@@ -114,10 +118,11 @@ function App() {
           <Route path="/" exact={true} element={<Home />} />
           <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />
-          <Route path="/tablero" element={<Tablero />} />
-          <Route path="/lobby" element={<Lobby />} />
           <Route path="/matches/started" element={<StartedMatchesList/>}/>
           <Route path="/matches/finished" element={<FinishedMatchesList/>}/>
+          <Route path="/tablero/:lobbyId" element={<Tablero />} />
+          <Route path="/lobbies/:lobbyId" element={<Lobby />} />
+          <Route path="/joinLobby" element={<JoinLobby />} />
           {publicRoutes}
           {userRoutes}
           {adminRoutes}

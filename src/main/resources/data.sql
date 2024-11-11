@@ -21,11 +21,26 @@ INSERT INTO appusers(id,username,password,authority) VALUES (17,'MTD8580','$2a$1
 INSERT INTO appusers(id,username,password,authority) VALUES (18,'migsorrod1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (19,'marpadgom1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 
-INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (1, 'Miguel', 'Garcia', 'miguel@gmail.com', 4);
-INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (2, 'Javi', 'Martos', 'javi@gmail.com', 5);
+INSERT INTO	players(id, first_name, last_name, email) VALUES (16, 'MC', 'Teteu','teteu@gmail.com');
+INSERT INTO	players(id, first_name, last_name, email) VALUES (14, 'Manito', 'Camela','tete@gmail.com');
+INSERT INTO	players(id, first_name, last_name, email) VALUES (15, 'su', 'madre','tet@gmail.com');
+INSERT INTO	players(id, first_name, last_name, email) VALUES (17, 'Manito', 'to','te@gmail.com');
 
+-- añadimos partidas
 
-INSERT INTO matches(id, state, start_date, finish_date, creator_id, winner_id) 
-                            VALUES (1, 'FINISHED', '2024-11-08 09:00', '2024-11-08 09:10', 1, 1);
+INSERT INTO matches(id, state, start_date, finish_date, creator_id, winner_id) VALUES 
+    (1, 'FINISHED','2023-01-04 17:32', '2023-01-04 17:32',16,16),
+    (2, 'FINISHED','2023-01-04 17:32', '2023-01-04 17:32',16,16),
+    (3, 'FINISHED','2023-01-04 17:32', '2023-01-04 17:32',16,16);
+    
 
-INSERT INTO match_players(match_id, players_id) VALUES (1, 1), (1, 2);
+-- asociamos jugadores con partidas
+
+INSERT INTO match_players(match_id, player_id) VALUES 
+    (1, 16),
+    (2, 16),
+    (3, 16),
+    (1, 15),
+    (2, 15),
+    (2, 14),
+    (2, 17);

@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 
 @Entity
 public class Cell extends BaseEntity{
+
     
     private Integer q ,r ,s;
 
