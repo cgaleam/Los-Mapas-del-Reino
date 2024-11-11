@@ -124,7 +124,7 @@ Como jugador, quiero que el sistema me permita crear una partida para poder juga
 ![H10](./images/H10.jpg)
 
 #### H10+E1: Crear partida correctamente
-Como jugador, al pulsar sobre el botón de crear partida, aparece un formulario en el que puedo introducir el nombre de la partida y se me redirige al lobby del juego donde se me mostrará como lider de la partida y podré realizar diferentes acciones como comenzar la partida, abandonarla y eliminarla.
+Como jugador, al pulsar sobre el botón de crear partida, aparece un formulario en el que se genera aleatoriamente el código de la partida y me redirige al lobby del juego donde se me mostrará como lider de la partida y podré realizar diferentes acciones como comenzar la partida, abandonarla y eliminarla.
 
 ### H11-(ISSUE#): Visualizar mis partidas []
 Como jugador, quiero poder visualizar las partidas que he jugado anteriormente para poder llevar el recuento de cuantas partidas he jugado y con quien las he jugado.

@@ -11,7 +11,7 @@ El alcance de este plan de pruebas incluye:
 - Pruebas unitarias.
   - Pruebas unitarias de backend incluyendo pruebas servicios o repositorios
   - Pruebas unitarias de frontend: pruebas de las funciones javascript creadas en frontend.
-  - Pruebas unitarias de interfaz de usuario. Usan la interfaz de  usuario de nuestros componentes frontend.
+  - Pruebas unitarias de interfaz de usuario. Usan la interfaz de usuario de nuestros componentes frontend.
 - Pruebas de integración.  En nuestro caso principalmente son pruebas de controladores.
 
 ## 3. Estrategia de Pruebas
@@ -19,7 +19,7 @@ El alcance de este plan de pruebas incluye:
 ### 3.1 Tipos de Pruebas
 
 #### 3.1.1 Pruebas Unitarias
-Las pruebas unitarias se realizarán para verificar el correcto funcionamiento de los componentes individuales del software. Se utilizarán herramientas de automatización de pruebas como **JUnit** en background y .
+Las pruebas unitarias se realizarán para verificar el correcto funcionamiento de los componentes individuales del software. Se utilizarán herramientas de automatización de pruebas como **JUnit** en background.
 
 #### 3.1.2 Pruebas de Integración
 Las pruebas de integración se enfocarán en evaluar la interacción entre los distintos módulos o componentes del sistema, nosotros las realizaremos a nivel de API, probando nuestros controladores Spring.
@@ -47,19 +47,26 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 
 | Historia de Usuario | Prueba | Descripción | Estado |Tipo |
 |---------------------|--------|-------------|--------|--------|
-| HU-01: Iniciar sesión | [UTB-1:TestLogin](./src/test/java/com/proyecto/tests/TestLogin.java) | Verifica que un usuario puede iniciar sesión con credenciales válidas. | Implementada | Unitaria en backend |
-| HU-02: Registrar usuario | [UTB-2:TestRegister](./src/test/java/com/proyecto/tests/TestRegister.java) | Verifica que un nuevo usuario puede registrarse en el sistema. | Implementada |Unitaria en backend |
-| HU-03: Realizar pedido | [UTB-3:TestOrder](./src/test/java/com/proyecto/tests/TestOrder.java) | Asegura que un usuario puede realizar un pedido correctamente. | Implementada | Unitaria en backend |
-| HU-04: Cancelar pedido | [UTB-4:TestCancelOrder](./src/test/java/com/proyecto/tests/TestCancelOrder.java) | Verifica que un usuario puede cancelar un pedido antes de ser procesado. | Implementada |Unitaria en backend |
+| H15: Visualizar jugadores registrados | [TestFindAllPlayers](./src/test/java/player/PlayerServiceTest.java) | Verifica que un administrador pueda visualizar todos los jugadores que se han registrado en el juego. | Implementada | Unitaria en backend |
+| H8: Actualizar usuarios | [TestUpdatePlayer](./src/test/java/player/PlayerServiceTest.java) | Verifica que un administrador pueda actualizar usuarios para mantener la información de la cuenta actualizada y reflejar cambios relevantes en los roles, permisos o datos personales de los usuarios. | Implementada |Unitaria en backend |
+| H9: Eliminar usuario | [TestDeletePlayer](./src/test/java/player/PlayerServiceTest.java) | Asegura que un administrador pueda eliminar usuarios para que pueda mantener la integridad y seguridad de la plataforma. | Implementada | Unitaria en backend |
+| H11: Visualizar partidas| [TestFindAllMatches](./src/test/java/match/MatchServiceTest.java) | Verifica que un jugador, al pulsar sobre el botón de 'mis partidas', redirige a una pantalla en la que se me muestran todas las partidas que ha jugado anteriormente con los jugadores y la fecha de finalización. | Implementada |Unitaria en backend |
+| H14: Visualizar partidas creadas| [TestFindCreatedMatches](./src/test/java/match/MatchServiceTest.java) | Verifica que un administrador pueda visualizar todas las partidas creadas por los jugadores. | Implementada |Unitaria en backend |
+| H23: Eliminar partida| [TestDeleteMatches](./src/test/java/match/MatchServiceTest.java) | Verifica que un jugador pueda eliminar una partida que no se vaya a jugar para no tener partidas innecesarias en la lista. | Implementada |Unitaria en backend |
+| H30: Verificar partidas en curso| [TestFindStartedMatches](./src/test/java/match/MatchServiceTest.java) | Verifica que un administrador, al pulsar sobre el botón de partidas en curso, redirige a una pantalla en la que se me muestran todas las partidas que se están jugando actualmente con los jugadores que están participando. | Implementada |Unitaria en backend |
 
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
 
-| Prueba             | HU-01 | HU-02 | HU-03 | HU-04 |
-|--------------------|-------|-------|-------|-------|
-| UTB-1:TestLogin          |   X   |       |       |       |
-| UTB-2:TestRegister       |       |   X   |       |       |
-| UTB-3:TestOrder          |       |       |   X   |       |
-| UTB-4:TestCancelOrder    |       |       |       |   X   |
+| Prueba                   |  H15   |  H8   |  H9   |  H14  |  H23  |  H11  |  H30  |
+|--------------------------|--------|-------|-------|-------|-------|-------|-------|
+| TestFindAllPlayers       |   X    |       |       |       |       |       |       |
+| TestUpdatePlayer         |        |   X   |       |       |       |       |       |
+| TestDeletePlayer         |        |       |   X   |       |       |       |       |
+| TestFindAllMatches       |        |       |       |   X   |       |       |       |
+| TestDeleteMatches        |        |       |       |       |   X   |       |       |
+| TestFindAllMatches       |        |       |       |       |       |   X   |       | 
+| TestFindStartedMatches   |        |       |       |       |       |       |   X   |
+
 
 ## 6. Criterios de Aceptación
 
