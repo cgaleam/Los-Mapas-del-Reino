@@ -129,13 +129,15 @@ Como jugador, al pulsar sobre el botón de crear partida, aparece un formulario 
 ### H11-(ISSUE#): Visualizar mis partidas []
 Como jugador, quiero poder visualizar las partidas que he jugado anteriormente para poder llevar el recuento de cuantas partidas he jugado y con quien las he jugado.
 
+![H11](./images/H11.jpg)
+
 #### H11+E1: Visualizar partidas correctamente
 Como jugador, al pulsar sobre el botón de mis partidas se me redirige a una pantalla en la que se me muestran todas las partidas que he jugado anteriormente con los jugadores y la fecha de finalización.
 
 ### H12-(ISSUE#50): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
 Como jugador, quiero que el sistema me permita generar un código para que otros usuarios puedan unirse a mi partida.
 
-![H11](./images/H11.jpg)
+![H12](./images/H12.jpg)
 
 #### H12+E1: Generar código correctamente
 Como jugador, cuando le de al boton de crear partida quiero que me aparezca un código en pantalla que pueda pasarle a la persona con la que quiero jugar.
@@ -143,7 +145,7 @@ Como jugador, cuando le de al boton de crear partida quiero que me aparezca un c
 ### H13-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
 Como jugador, quiero que el sistema me permita acceder a una partida a partir del código generado para esa partida.
 
-![H12](./images/H12.jpg)
+![H13](./images/H13.jpg)
 
 #### H13+E1: Acceder a la partida correctamente
 Como jugador, quiero que al poner el código de la partida que quiera jugar me añada a la partida que va a comenzar.
@@ -151,7 +153,7 @@ Como jugador, quiero que al poner el código de la partida que quiera jugar me a
 ### H14-(ISSUE#56): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/56]
 Como administrador quiero que el sistema me permita visualizar todas las partidas creadas por los jugadores.
 
-![H13](./images/H13.jpg)
+![H14](./images/H14.jpg)
 
 ### H14+E1: Visualizar partidas creadas correctamente
 Como administrador, al pulsar sobre el botón de partidas creadas se me redirige a una pantalla en la que se me muestran todas las partidas que se han creado con los jugadores y la fecha de creación.
@@ -159,8 +161,12 @@ Como administrador, al pulsar sobre el botón de partidas creadas se me redirige
 ### H15-(ISSUE#57): Visualizar jugadores registrados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/57]
 Como administrador quiero que el sistema me permita visualizar todos los jugadores que se han registrado en el juego.
 
+![H15](./images/H15.jpg)
+
 ### H16-(ISSUE#58): Colocar casillas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/58]
 Como jugador, quiero poder colocar casillas para completar el mapa y con estas conseguir el mayor número de puntos posibles.
+
+![H16](./images/H16.jpg)
 
 #### H16+E1: Colocar primera casilla de la primera ronda
 Como jugador, al colocar la primera casilla de la primera ronda, se me permite colocarla correctamente en cualquier casilla del mapa, actualizando el mismo en la base de datos.
@@ -186,17 +192,23 @@ Como jugador, quiero poder tirar los dados para tomar decisiones durante la part
 #### H17.1: Determinación de objetivos de partida
 Como jugador, quiero poder tirar los dados para determinar cuales van a ser los objetivos de la partida.
 
+![H17-1](./images/H31.jpg)
+
 #### H17.1+E1: Determinación correcta de los objetivos
 Como jugador, al tirar 4 dados se determinan los 4 criterior de la partida, dos del sector A y dos del sector B, y se actualizan en la base de datos.
 
 #### H17.2: Determinar número de casillas
 Como jugador, quiero poder tirar los dados para determinar el número de casillas que voy a jugar en mi turno.
 
+![H17-2](./images/H19.jpg)
+
 #### H17.2+E1: Determinacion correcta del número de casillas
 Como jugador activo, una vez iniciada la partida, al tirar tantos dados como jugadores haya en la partida más uno, determino con el valor de los dados las opciones de cuantas casillas puedo colocar en mi turno.
 
 ### H18-(ISSUE#): Elegir dados []
 Como jugador, quiero poder elegir, una vez se han tirado los dados, el que más me convenga para poder construir casillas en el mapa.
+
+![H18](./images/H18.jpg)
 
 #### H18+E1: Elección de dados correcta (jugador activo)
 Como jugador, si en ese turno soy el jugador activo, puedo elegir cualquiera de los dados de la mesa, y ese es el número de casillas que se me permite colocar.
@@ -213,6 +225,8 @@ Como jugador, si soy jugador pasivo y otro jugador ya ha elegido el dado que he 
 ### H19-(ISSUE#): Elegir el tipo de casilla []
 Como jugador, quiero poder elegir, una vez tirados los dados, el tipo de loseta que quiero colocar en el mapa.
 
+![H19](./images/H19.jpg)
+
 #### H19+E1: Elección de casilla correcta
 Como jugador activo, al seleccionar el tipo de casilla que quiero colocar en el mapa en esa ronda, todas las casillas que coloque en esa ronda serán de ese tipo concreto.
 
@@ -222,11 +236,17 @@ Como jugador, si he alcanzado la cantidad posible de casillas que puedo elegir c
 ### H20-(ISSUE#): Casillas especiales []
 Como jugador, quiero poder hacer uso de casillas especiales para disfrutar de ventajas que puedan ayudar a ganar la partida.
 
+![H20](./images/H20.jpg)
+
 #### H20+E1: Casilla de interrogación
 Como jugador, al colocar una loseta en la casilla de interrogación, se me permite elegir uno de los criterios de puntuación y calcular al momento mi puntuación actual en base a uno de los criterios de la partida y dicha puntuación se sumará a mi puntuación final.
 
+![H20-1](./images/H20-1.jpg)
+
 #### H20+E2: Casilla de +1/-1
 Como jugador, al colocar una casilla en la loseta de +1/-1, se me permite acumular la opción de añadir o quitar 1 al dado que elija en cualquier turno.
+
+![H20-2](./images/H20-1 .jpg)
 
 #### H20-E1: Sobrepasar el límite inferior
 Como jugador, si intento hacer uso de uno o varios poderes para poder colocar menos de una casilla, el juego no me permite realizar dicha acción, limitando el número de losetas a 1.
@@ -234,20 +254,16 @@ Como jugador, si intento hacer uso de uno o varios poderes para poder colocar me
 ### H21-(ISSUE#): Pantalla de inicio []
 Como usuario, quiero poder visualizar una pantalla de inicio para poder acceder a las diferentes opciones y que me sirva de guía para saber qué puedo hacer en el juego.
 
+![H21](./images/H21.jpg)
+
 #### H21+E1: Pantalla de inicio completa
 Como usuario, quiero que al acceder a la pantalla de inicio se muestren opciones de inicio de sesión y registro.
 
-### H21-(ISSUE#): Unirse a partida []
-Como jugador, quiero poder unirme a las partidas creadas por otros jugadores para poder jugar con ellos.
-
-#### H21+E1: Unión a partida válida
-Como jugador, si intento acceder a una partida y esta no está iniciada y el número de jugadores es menor que 4, el sistema me permite unirme a dicha partida, accediendo al lobby.
-
-#### H21-E1: Unión a partida con límite de jugadores alcanzado
-Como jugador, si una partida aún no ha comenzado pero ya hay 4 jugadores en el lobby, el juego no me permite acceder a esta.
 
 ### H22-(ISSUE#): Salir de partida []
 Como jugador, quiero poder salirme de una partida que aún no haya comenzado para poder unirme a otra o simplemente no jugar.
+
+![H22](./images/H22.jpg)
 
 #### H22+E1: Salir de partida no iniciada
 Como jugador quiero que si pulso sobre el botón de abandonar partida se me permita abandonar la partida y se me redirija a la pantalla de inicio, quedando eliminado de la lista de jugadores de la partida.
@@ -255,11 +271,15 @@ Como jugador quiero que si pulso sobre el botón de abandonar partida se me perm
 ### H23-(ISSUE#): Eliminar partida []
 Como jugador, quiero poder eliminar una partida que no se vaya a jugar para no tener partidas innecesarias en la lista.
 
+![H23](./images/H23.jpg)
+
 #### H23+E1: Eliminar partida correctamente
 Como jugador, al pulsar sobre el botón de eliminar partida se elimina correctamente la partida de la base de datos y se redirige a todos los jugadores la pantalla de inicio.
 
 ### H24-(ISSUE#): Crear tablero []
 Como jugador, quiero poder crear y ver un tablero único para poder jugar una partida.
+
+![H24](./images/H24.jpg)
 
 #### H24+E1: Crear tablero correctamente
 Como jugador líder, al tirar los dados que determinan los criterios, puedo crear correctamente mi tablero personal y dar la orden al resto de jugadores para que creen el suyo.
@@ -267,59 +287,79 @@ Como jugador líder, al tirar los dados que determinan los criterios, puedo crea
 ### H25-(ISSUE#): Anunciar casilla []
 Como jugador, quiero poder anunciar una casilla para que el resto de jugadores sepan cual es la que se tiene que colocar en esa ronda.
 
+![H25](./images/H25.jpg)
+
 #### H25+E1: Casilla anunciada establecida
 Como jugador, una vez se ha anunciado la casilla, los demás jugadores saben que casilla es la determinada para colocar en dicho turno.
 
 ### H26-(ISSUE#): Terminar turno []
 Como jugador, quiero poder terminar mi turno una vez que haya colocado todas las casillas que me corresponden en esa ronda.
 
+![H26](./images/H26.jpg)
+
 #### H26+E1: Turno finalizado correctamente
 Como jugador, al colocar todas las casillas que me corresponden en una ronda se me impide colocar más casillas y se me da la opción de terminar mi turno.
 
-### H26-(ISSUE#): Avanzar de ronda []
+### H27-(ISSUE#): Avanzar de ronda []
 Como jugador, quiero poder avanzar de ronda una vez que todos los jugadores hayan terminado su turno.
 
-#### H26+E1: Ronda avanzada correctamente
+![H27](./images/H27.jpg)
+
+#### H27+E1: Ronda avanzada correctamente
 Como jugador, al colocar todas las casillas que me corresponden en una ronda se me impide colocar más casillas y se me da la opción de terminar mi turno.
 
-### H27-(ISSUE#): Finalizar partida []
+### H28-(ISSUE#): Finalizar partida []
 Como jugador, quiero poder finalizar la partida una vez que se hayan cumplido las condiciones de finalización de la partida.
 
-#### H27+E1: Finalización de partida
+![H28](./images/H28.jpg)
+
+#### H28+E1: Finalización de partida
 Como jugador, si soy el líder, hay uno o varios jugadores que no han podido colocar las losetas seleccionadas y los demás jugadores que si podían ya han terminado su turno, se me permite finalizar la partida.
 
-### H28-(ISSUE#): Visualizar casillas restantes []
+### H29-(ISSUE#): Visualizar casillas restantes []
 Como jugador, quiero poder visualizar las casillas restantes para saber cuantas quedan por colocar en mi turno.
 
-#### H28+E1: Visualización correcta de casillas restantes
+![H29](./images/H29.jpg)
+
+#### H29+E1: Visualización correcta de casillas restantes
 Como jugador, al momento de colocar las casillas, me aparece un contador con las casillas restantes por colocar.
 
-### H29-(ISSUE#): Advertencias durante el juego []
+### H30-(ISSUE#): Advertencias durante el juego []
 Como jugador, quiero poder recibir advertencias durante el juego para saber si estoy haciendo algo incorrecto.
 
-#### H29+E1: Aparición de advertencias
+![H30](./images/H30.jpg)
+
+#### H302+E1: Aparición de advertencias
 Como jugador, si he realizado una acción incorrecta, el sistema me avisa mediante una advertencia.
 
-### H30-(ISSUE#): Visualizar partidas en curso []
+### H31-(ISSUE#): Visualizar partidas en curso []
 Como administrador, quiero poder visualizar las partidas en curso para llevar un seguimiento de las partidas que se están jugando. Incluyendo el creador de la misma y los jugadores que están participando.
 
-#### H30+E1: Visualizar partidas en curso correctamente
+![H31](./images/H31.jpg)
+
+#### H31+E1: Visualizar partidas en curso correctamente
 Como administrador, al pulsar sobre el botón de partidas en curso se me redirige a una pantalla en la que se me muestran todas las partidas que se están jugando actualmente con los jugadores que están participando.
 
-### H31-(ISSUE#): Visualizar puntuaciones []
+### H32-(ISSUE#): Visualizar puntuaciones []
 Como jugador, quiero poder visualizar las puntuaciones de cada uno de los jugadores al terminar la partida para saber quien ha ganado.
 
-#### H31+E1: Visualización de puntuaciones correcta
+![H32](./images/H32-33-34.jpg)
+
+#### H32+E1: Visualización de puntuaciones correcta
 Como jugador, al finalizar la partida se me muestra un resumen con las puntuaciones de cada jugador y se me indica quien ha ganado.
 
-### H32-(ISSUE#): Cálculo de puntuaciones []
+### H33-(ISSUE#): Cálculo de puntuaciones []
 Como jugador, quiero que se calculen automáticamente mis puntuaciones al final de la partida y en base a los criterios establecidos previamente.
 
-#### H32+E1: Puntuaciones calculadas
+![H33](./images/H32-33-34.jpg)
+
+#### H33+E1: Puntuaciones calculadas
 Como jugador, una vez terminada la partida, el juego ha hecho el cálculo pertinente de las puntuaciones según los criterios seleccionados al principio de la partida y las losetas colocadas en el mapa.
 
-### H33-(ISSUE#): Logros Individuales []
+### H34-(ISSUE#): Logros Individuales []
 Como jugador, quiero poder visualizar los logros que he obtenido en partidas individuales.
+
+![H34](./images/H32-33-34.jpg)
 
 
 
