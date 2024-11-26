@@ -80,7 +80,7 @@ export default function PlayerMatches() {
                             {Array.isArray(match.players) &&
                               match.players.map(
                                 (player, playerIndex) =>
-                                  `${player.firstName} ${player.lastName}${
+                                  `${player.user.username}${
                                     playerIndex < match.players.length - 1
                                       ? ", "
                                       : ""
@@ -108,7 +108,7 @@ export default function PlayerMatches() {
                             )}
                           </td>
                           <td className='table-items'>
-                            {match.creator.firstName}
+                            {match.creator.user.username}
                           </td>
                         </tr>
                     ))}

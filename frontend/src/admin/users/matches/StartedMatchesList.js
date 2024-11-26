@@ -53,10 +53,10 @@ export default function StartedMatchesList() {
                                         <td style={{ padding: '20px', fontSize: '25px' }}>{match.name}</td>
                                         <td style={{ padding: '20px', fontSize: '25px' }}>
                                             {Array.isArray(match.players) && match.players.map((player, playerIndex) => (
-                                                `${player.firstName} ${player.lastName}${playerIndex < match.players.length - 1 ? ', ' : ''}`
+                                                `${player.user.username} ${playerIndex < match.players.length - 1 ? ', ' : ''}`
                                             ))}
                                         </td>
-                                        <td style={{ padding: '20px', fontSize: '25px' }}>{match.creator.firstName} {match.creator.lastName}</td>
+                                        <td style={{ padding: '20px', fontSize: '25px' }}>{match.creator.user.username} </td>
                                         <td style={{ padding: '20px', fontSize: '25px' }}>
                                         
                                         </td>
