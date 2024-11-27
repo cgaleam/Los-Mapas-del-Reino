@@ -31,7 +31,7 @@ public class AuthService {
 		this.encoder = encoder;
 		this.authoritiesService = authoritiesService;
 		this.userService = userService;
-		//this.playerService = ownerService;		
+		//this.playerService = ownerService;
 	}
 
 	@Transactional

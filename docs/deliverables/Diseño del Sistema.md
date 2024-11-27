@@ -1,61 +1,21 @@
 # Documento de diseño del sistema
 
-_Esta es una plantilla que sirve como guía para realizar este entregable. Por favor, mantén las mismas secciones y los contenidos que se indican para poder hacer su revisión más ágil._ 
-
 ## Introducción
 
-_En esta sección debes describir de manera general cual es la funcionalidad del proyecto a rasgos generales. ¿Qué valor puede aportar? ¿Qué objetivos pretendemos alcanzar con su implementación? ¿Cuántos jugadores pueden intervenir en una partida como máximo y como mínimo? ¿Cómo se desarrolla normalmente una partida?¿Cuánto suelen durar?¿Cuando termina la partida?¿Cuantos puntos gana cada jugador o cual es el criterio para elegir al vencedor?_
+Los Mapas Del Reino es un juego de mesa de 2 a 4 jugadores, en el que se juegan con n+1 dados siendo n el número de jugadores. El objetivo de este juego es conseguir el máximo número de puntos a raíz de las combinaciones hechas en el panel de juego, estas combinaciones se reglan por una serie de criterios que se eligen al principio de la partida con una tirada de 4 dados. Hay una serie de poderes en el tablero de la partida que tendrán todos los jugadores cuando pasen por ellos, estos son: +/- 1 y el ?, el primero de ellos te suma 1 o -1 a tu elección en la tirada que quiera, asi puede abarcar más o menos celdas a gusto del jugador, el poder de ? suma todas las combinaciones que hay en el tablero hasta el momento y las cuenta y anota en su casilla correspondiente. La partida termina cuando uno o más jugadores no puedan dibujar territorios en celdas, aunque utilice los poderes de +/- 1. Esto puede suceder cuando dicho jugador o jugadores tengan celdas disponibles, pero no tantas como el número del dado escogido, o el tablero completo. El turno se desarrolla sin que el jugador en cuestión pueda dibujar nada, y al final de éste, la partida finalizará.  
 
-[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
-
+[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](https://youtu.be/3vbqDzdNn9U)
 ## Diagrama(s) UML:
 
 ### Diagrama de Dominio/Diseño
+En esta sección se incluye un diagrama UML de dominio que describe las clases así como sus relaciones(direccionalidad, cardinalidad) y herencias.
 
-_En esta sección debe proporcionar un diagrama UML de clases que describa el modelo de dominio, recuerda que debe estar basado en el diagrama conceptual del documento de análisis de requisitos del sistema pero que debe:_
-•	_Especificar la direccionalidad de las relaciones (a no ser que sean bidireccionales)_
-•	_Especificar la cardinalidad de las relaciones_
-•	_Especificar el tipo de los atributos_
-•	_Especificar las restricciones simples aplicadas a cada atributo de cada clase de domino_
-•	_Incluir las clases específicas de la tecnología usada, como por ejemplo BaseEntity, NamedEntity, etc._
-•	_Incluir los validadores específicos creados para las distintas clases de dominio (indicando en su caso una relación de uso con el estereotipo <<validates>>._
-
-_Un ejemplo de diagrama para los ejercicios planteados en los boletines de laboratorio sería (hemos omitido las generalizaciones hacia BaseEntity para simplificar el diagrama):_
-
-
-_Ej:_
-
-```mermaid
-classDiagram
-    note "From Duck till Zebra"
-    Animal <|-- Duck
-    note for Duck "can fly\ncan swim\ncan dive\ncan help in debugging"
-    Animal <|-- Fish
-    Animal <|-- Zebra
-    Animal : age
-    Animal : gender
-    class Duck{
-        beakColor        
-    }
-    class Fish{
-       sizeInFeet
-    }
-    class Zebra{
-        is_wild
-        
-    }
-```
-_En este caso hemos vuelto a usar mermaid para crear el diagrama de dominio/diseño, pero recuerda que puedes usar cualquier otra herramienta que consideres oportuno para crear tus diagramas e inclurlos en este document como imagen tal y como se explica en [este tutorial](https://www.baeldung.com/ops/github-readme-insert-image)_
+![Diagrama de Dominio/Diseño](images/dp1_uml_dominio.png)
 
 ### Diagrama de Capas (incluyendo Controladores, Servicios y Repositorios)
-_En esta sección debe proporcionar un diagrama UML de clases que describa el conjunto de controladores, servicios, y repositorios implementados, incluya la división en capas del sistema como paquetes horizontales tal y como se muestra en el siguiente ejemplo:_
+En esta sección se proporciona un diagrama UML de clases que describe el conjunto de controladores, servicios y repositorios implementados.
 
-![your-UML-diagram-name](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml)
-
-_El diagrama debe especificar además las relaciones de uso entre controladores y servicios, entre servicios y servicios, y entre servicios y repositorios._
-_Tal y como se muestra en el diagrama de ejemplo, para el caso de los repositorios se deben especificar las consultas personalizadas creadas (usando la signatura de su método asociado)._
-
-_En este caso, como mermaid no soporta la definición de paquetes, hemos usado una [herramienta muy similar llamada plantUML}(https://www.plantuml.com/). Esta otra herramienta tiene un formulario para visualizar los diagramas previamente disponible en [https://www.plantuml.com/plantuml/uml/}(https://www.plantuml.com/plantuml/uml/). Lo que hemos hecho es preparar el diagrama en ese formulario, y una vez teníamos el diagrama lista, grabarlo en un fichero aparte dentro del propio repositorio, y enlazarlo con el formulario para que éste nos genera la imagen del diagrama usando una funcionalizad que nos permite especificar el código del diagrama a partir de una url. Por ejemplo, si accedes a esta url verás el editor con el código cargado a partir del fichero del repositorio original: [http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml)._
+![Diagrama de Capas](images/DiagramaDeCapas.png)
 
 ## Descomposición del mockups del tablero de juego en componentes
 
@@ -100,77 +60,517 @@ Describir porqué era interesante aplicar el patrón.
 ## Decisiones de diseño
 _En esta sección describiremos las decisiones de diseño que se han tomado a lo largo del desarrollo de la aplicación que vayan más allá de la mera aplicación de patrones de diseño o arquitectónicos._
 
-### Decisión X
+### Decisión 1
 #### Descripción del problema:*
-
-Describir el problema de diseño que se detectó, o el porqué era necesario plantearse las posibilidades de diseño disponibles para implementar la funcionalidad asociada a esta decisión de diseño.
+Como grupo encontramos problemas a la hora de diseñar el tablero ya que es un tablero complejo con celdas hexagonales. El tablero debe tener en cuenta la posición de las celdas así como si está o no rellena y en caso afirmativo, el tipo de territorio.
 
 #### Alternativas de solución evaluadas:
-Especificar las distintas alternativas que se evaluaron antes de seleccionar el diseño concreto implementado finalmente en el sistema. Si se considera oportuno se pude incluir las ventajas e inconvenientes de cada alternativa
+
+*Alternativa 1.a*: Diseñar el tablero como un grafo en el que las celdas son nodos.
+
+*Ventajas:*
+• La relación de proximidad entre las celdas sería más sencillo de describir.
+*Inconvenientes:*
+•	Difícil implementación.
+•	Difícil manejo del grafo por su extensión.
+
+*Alternativa 1.b*: Diseñar el tablero asignando a las casillas coordenadas X, Y, Z.
+
+*Ventajas:*
+•	Facilidad para dirigirse a una casilla específica a la hora de asignarle un territorio.
+*Inconvenientes:*
+•	Difícil depuración de errores debido a que un error en las coordenadas de una casilla influiría en las demás.
 
 #### Justificación de la solución adoptada
+Debido a la complejidad de diseñar el tablero como un grafo y tras la recomendación de la profesora, decidimos diseñar el tablero mediante celdas con coordenadas.  
 
-Describir porqué se escogió la solución adoptada. Si se considera oportuno puede hacerse en función de qué  ventajas/inconvenientes de cada una de las soluciones consideramos más importantes.
-Os recordamos que la decisión sobre cómo implementar las distintas reglas de negocio, cómo informar de los errores en el frontend, y qué datos devolver u obtener a través de las APIs y cómo personalizar su representación en caso de que sea necesario son decisiones de diseño relevantes.
-
-_Ejemplos de uso de la plantilla con otras decisiones de diseño:_
-
-### Decisión 1: Importación de datos reales para demostración
-#### Descripción del problema:
-
-Como grupo nos gustaría poder hacer pruebas con un conjunto de datos reales suficientes, porque resulta más motivador. El problema es al incluir todos esos datos como parte del script de inicialización de la base de datos, el arranque del sistema para desarrollo y pruebas resulta muy tedioso.
+### Decisión 2
+#### Descripción del problema:*
+Como grupo teníamos distintas opiniones acerca de cómo crear una partida y unirse a ella.
 
 #### Alternativas de solución evaluadas:
 
-*Alternativa 1.a*: Incluir los datos en el propio script de inicialización de la BD (data.sql).
+*Alternativa 2.a*: El creador se une directamente a la partida que ha creado y espera a que los demás jugadores se unan a ella.
 
 *Ventajas:*
-•	Simple, no requiere nada más que escribir el SQL que genere los datos.
+• Más facilidad a la hora de programar.
 *Inconvenientes:*
-•	Ralentiza todo el trabajo con el sistema para el desarrollo. 
-•	Tenemos que buscar nosotros los datos reales
+•	El creador no sabe cuando se han unido los demás jugadores y por tanto cuando iniciar la partida.
+• No es el estilo convencional de los juegos de mesa actuales.
 
-*Alternativa 1.b*: Crear un script con los datos adicionales a incluir (extra-data.sql) y un controlador que se encargue de leerlo y lanzar las consultas a petición cuando queramos tener más datos para mostrar.
-*Ventajas:*
-•	Podemos reutilizar parte de los datos que ya tenemos especificados en (data.sql).
-•	No afecta al trabajo diario de desarrollo y pruebas de la aplicación
-*Inconvenientes:*
-•	Puede suponer saltarnos hasta cierto punto la división en capas si no creamos un servicio de carga de datos. 
-•	Tenemos que buscar nosotros los datos reales adicionales
-
-*Alternativa 1.c*: Crear un controlador que llame a un servicio de importación de datos, que a su vez invoca a un cliente REST de la API de datos oficiales de XXXX para traerse los datos, procesarlos y poder grabarlos desde el servicio de importación.
+*Alternativa 2.b*: El creador de la partida crea una lobby, espera al resto de jugadores y una vez unidos los jugadores comienza la partida.
 
 *Ventajas:*
-•	No necesitamos inventarnos ni buscar nosotros lo datos.
-•	Cumple 100% con la división en capas de la aplicación.
-•	No afecta al trabajo diario de desarrollo y pruebas de la aplicación
+•	Facilidad del creador para organizar la partida.
 *Inconvenientes:*
-•	Supone mucho más trabajo. 
-•	Añade cierta complejidad al proyecto
+•	Mayor dificultad a la hora de desarrollar el código.
 
-*Justificación de la solución adoptada*
-Como consideramos que la división en capas es fundamental y no queremos renunciar a un trabajo ágil durante el desarrollo de la aplicación, seleccionamos la alternativa de diseño 1.c.
+#### Justificación de la solución adoptada
+Debido a las restricciones para jugar una partida, optamos por una mejor organización para iniciar la partida correctamente usando una lobby.
+
+### Decisión 3
+#### Descripción del problema:*
+Como grupo teníamos distintas opiniones acerca de los atributos de Player y User y la relación entre ellas.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa 3.a*: Player hereda todos los atributos de User y la clase no tendría ningún atributo propio.
+
+*Ventajas:*
+• Simplicidad en la estructura del código.
+• Facilidad en la integración con el resto de clases.
+*Inconvenientes:*
+•	Se cuestiona la necesidad de una clase Player en el código.
+• Si se implementase en un futuro una nueva funcionalidad, sería más complicado refactorizar el código.
+
+*Alternativa 3.b*: Player tiene un atributo User y un atributo propio "email".
+
+*Ventajas:*
+•	La clase Player coge importancia y se diferencia de User.
+•	La clase User queda más elemental teniendo los atributos lógicos y necesarios para un usuario.
+*Inconvenientes:*
+•	Mayor complejidad de implementación del sistema.
+• La integración con el resto de clases tiene una complejidad mayor.
+
+#### Justificación de la solución adoptada
+Pese a la dificultad de implementación de la clase Player, nos hemos decantado por darle atributos propios a Player para que la implementación de posibles nuevos atributos sea más sencilla.
 
 ## Refactorizaciones aplicadas
 
-Si ha hecho refactorizaciones en su código, puede documentarlas usando el siguiente formato:
-
-### Refactorización X: 
-En esta refactorización añadimos un mapa de parámtros a la partida para ayudar a personalizar la información precalculada de la que partimos en cada fase del juego.
+### Refactorización 1: 
+En esta refactorización añadimos más funcionalidad al botón "Crear Partida" para ayudar a tener una mejor gestión de los jugadores, utilizando una lobby donde se encuentra el código generado, identifica la partida y permite que los jugadores se unan, ofreciendo un listado de estos.
 #### Estado inicial del código
-```Java 
-class Animal
-{
-}
-``` 
-_Puedes añadir información sobre el lenguaje concreto en el que está escrito el código para habilitar el coloreado de sintaxis tal y como se especifica en [este tutorial](https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks)_
+
+```JavaScript
+
+    const navigate = useNavigate();
+    const handleCrearPartida = () => {
+        navigate('/tablero'); 
+    };
+
+```
 
 #### Estado del código refactorizado
 
+```JavaScript
+
+    const navigate = useNavigate();
+    const handleCrearPartida = () => {
+        navigate('/lobby'); 
+    };
+
 ```
-código fuente en java, jsx o javascript
+```JavaScript
+export default function Lobby() {
+    const [jugadores, setJugadores] = useState([]);
+    const [lobbyCode, setLobbyCode] = useState('');
+    const [dots, setDots] = useState(''); // Estado para los puntos suspensivos
+    const navigate = useNavigate();
+
+    useEffect(() => {   
+       //falta añadir logica de la peticion al backend
+        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+        setLobbyCode(code);
+    }, []);
+ 
+    useEffect(() => {   //movimiento de los puntos suspensivos
+        const interval = setInterval(() => {
+            setDots(prevDots => (prevDots.length < 3 ? prevDots + '.' : ''));
+        }, 500); // Actualiza los puntos suspensivos cada 500ms
+
+        return () => clearInterval(interval); // Limpia el intervalo cuando el componente se desmonta
+    }, []);
+
+
+    const handleIniciarPartida = () => {
+        navigate('/tablero', { state: { lobbyCode } }); 
+    };
+
+    return (
+        <div className="lobby-container">
+            <h1>Lobby de Espera</h1>
+            <h3>Esperando a que los jugadores se unan{dots}</h3>
+            <p>Código de la lobby: <strong>{lobbyCode}</strong></p>
+
+            <ul>
+                {jugadores.map((jugador, index) => (
+                    <li key={index}>{jugador}</li>
+                ))}
+            </ul>
+
+            <button 
+                onClick={handleIniciarPartida}
+                className="btn-iniciar"
+                disabled={jugadores.length < 0} //Cambiar a 2
+            >
+                Iniciar Partida
+            </button>
+        </div>
+    );
+}
+
 ```
+
 #### Problema que nos hizo realizar la refactorización
-_Ej: Era difícil añadir información para implementar la lógica de negocio en cada una de las fases del juego (en nuestro caso varía bastante)_
+ Era complicado gestionar los jugadores ya con la partida iniciada, además de que podrían unirse directamente a una partida empezada. También era inviable que se pueda empezar una partida con tan solo el creador cuando el juego es de 2-4 jugadores.
+
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
-_Ej: Ahora podemos añadir arbitrariamente los datos que nos hagan falta al contexto de la partida para que sea más sencillo llevar a cabo los turnos y jugadas_
+ La lobby permite que los jugadores se agrupen y visualicen quiénes están listos antes de comenzar, mejorando la coordinación y
+ permitiendo que no se pueda empezar la partida hasta que estén el número de jugadores requerido.
+
+
+### Refactorización 2: 
+Cambios en el diagrama de clases, mejorando las clases "Usuario", "Admin" y "Player" mediante redistribucón de atributos y relaciones. Y simplificación de clases como turno y ronda.
+
+#### Problema que nos hizo realizar la refactorización
+ Teniamos dificultad en algunos momentos del desarrollo del proyecto a la hora de establecer algunas funcionalidades y relaciones entre clases que realmente no eran necesarias o complicaban más de lo necesario el desarrollo, encontrando soluciones mejores.
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+ El diagrama nos ayuda a entender mejor como realizar ahora el proyecto y optimiza nuestro enfoque.
+
+
+ ### Refactorización 3:
+ La barra de navegación se ha mejorado para ahora poder ver tu perfil mediante una función en esta. Ahora pinchando en el nombre de usuario puedes ver más datos no simplemente el nombre de usuario. Además se han implementado nuevos apartados para el administrador, los apartados "Users" y "Developers".
+
+#### Estado inicial del código
+
+```JavaScript
+
+   function AppNavbar() {
+    const [roles, setRoles] = useState([]);
+    const [username, setUsername] = useState("");
+    const jwt = tokenService.getLocalAccessToken();
+    const [collapsed, setCollapsed] = useState(true);
+
+    const toggleNavbar = () => setCollapsed(!collapsed);
+
+    useEffect(() => {
+        if (jwt) {
+            setRoles(jwt_decode(jwt).authorities);
+            setUsername(jwt_decode(jwt).sub);
+        }
+    }, [jwt])
+
+    let adminLinks = <></>;
+    let ownerLinks = <></>;
+    let userLinks = <></>;
+    let userLogout = <></>;
+    let publicLinks = <></>;
+
+    roles.forEach((role) => {
+        if (role === "ADMIN") {
+            adminLinks = (
+                <>                    
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/users">Users</NavLink>
+                    </NavItem>
+                </>
+            )
+        }        
+    })
+
+    if (!jwt) {
+        publicLinks = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Pricing Plans</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="register" tag={Link} to="/register">Register</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="login" tag={Link} to="/login">Login</NavLink>
+                </NavItem>
+            </>
+        )
+    } else {
+        userLinks = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} tag={Link} to="/dashboard">Dashboard</NavLink>
+                </NavItem>
+            </>
+        )
+        userLogout = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Pricing Plans</NavLink>
+                </NavItem>
+                <NavbarText style={{ color: "white" }} className="justify-content-end">{username}</NavbarText>
+                <NavItem className="d-flex">
+                    <NavLink style={{ color: "white" }} id="logout" tag={Link} to="/logout">Logout</NavLink>
+                </NavItem>
+            </>
+        )
+
+    }
+
+    return (
+        <div>
+            <Navbar expand="md" dark color="dark">
+                <NavbarBrand href="/">
+                    <img alt="logo" src="/logo1-recortado.png" style={{ height: 40, width: 40 }} />
+                    <span style={{ marginLeft: '10px' }}>Los Mapas Del Reino</span>
+                </NavbarBrand>
+                <NavbarToggler onClick={toggleNavbar} className="ms-2" />
+                <Collapse isOpen={!collapsed} navbar>
+                    <Nav className="me-auto mb-2 mb-lg-0" navbar>
+                        {userLinks}
+                        {adminLinks}
+                        {ownerLinks}
+                    </Nav>
+                    <Nav className="ms-auto mb-2 mb-lg-0" navbar>
+                        {publicLinks}
+                        {userLogout}
+                    </Nav>
+                </Collapse>
+            </Navbar>
+        </div>
+    );
+}
+
+export default AppNavbar;
+``` 
+
+#### Estado del código refactorizado
+
+```JavaScript
+function AppNavbar() {
+    const [roles, setRoles] = useState([]);
+    const [username, setUsername] = useState("");
+    const jwt = tokenService.getLocalAccessToken();
+    const [collapsed, setCollapsed] = useState(true);
+
+    const toggleNavbar = () => setCollapsed(!collapsed);
+
+    useEffect(() => {
+        if (jwt) {
+            setRoles(jwt_decode(jwt).authorities);
+            setUsername(jwt_decode(jwt).sub);
+        }
+    }, [jwt])
+
+    let adminLinks = <></>;
+    let ownerLinks = <></>;
+    let userLinks = <></>;
+    let userLogout = <></>;
+    let publicLinks = <></>;
+
+    roles.forEach((role) => {
+        if (role === "ADMIN") {
+            adminLinks = (
+                <>                    
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/users">Users</NavLink>
+                    </NavItem>
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/developers">Developers</NavLink>
+                    </NavItem> 
+                </>
+            )
+        }  
+        if (role === "PLAYER") { 
+            ownerLinks = ( 
+            <> 
+            </> 
+            ) 
+        }      
+    })
+
+    if (!jwt) {
+        publicLinks = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Pricing Plans</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="register" tag={Link} to="/register">Register</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="login" tag={Link} to="/login">Login</NavLink>
+                </NavItem>
+            </>
+        )
+    } else {
+        userLinks = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} tag={Link} to="/dashboard">Dashboard</NavLink>
+                </NavItem>
+            </>
+        )
+        userLogout = (
+            <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Pricing Plans</NavLink>
+                </NavItem>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} tag={Link} to="/profileList">{username}</NavLink>
+                </NavItem>
+                <NavItem className="d-flex">
+                    <NavLink style={{ color: "white" }} id="logout" tag={Link} to="/logout">Logout</NavLink>
+                </NavItem>
+            </>
+        )
+
+    }
+
+    return (
+        <div>
+            <Navbar expand="md" dark color="dark">
+                <NavbarBrand href="/">
+                    <img alt="logo" src="/logo1-recortado.png" style={{ height: 40, width: 40 }} />
+                    <span style={{ marginLeft: '10px' }}>Los Mapas Del Reino</span>
+                </NavbarBrand>
+                <NavbarToggler onClick={toggleNavbar} className="ms-2" />
+                <Collapse isOpen={!collapsed} navbar>
+                    <Nav className="me-auto mb-2 mb-lg-0" navbar>
+                        {userLinks}
+                        {adminLinks}
+                        {ownerLinks}
+                    </Nav>
+                    <Nav className="ms-auto mb-2 mb-lg-0" navbar>
+                        {publicLinks}
+                        {userLogout}
+                    </Nav>
+                </Collapse>
+            </Navbar>
+        </div>
+    );
+}
+
+export default AppNavbar;
+
+```
+
+#### Problema que nos hizo realizar la refactorización
+Al estar logado como usuario tan solo podias ver tu nombre de usuario ya que tus datos solo los registras una vez o sino debes modificar tu perfil.
+Por otro lado la gestión de usuarios y tareas para el desarrollador no estaban al fácil acceso para el administrador-
+
+
+ #### Ventajas que presenta la nueva versión del código respecto de la versión original
+ Mayor control y visibilidad para el usuario que ya no es necesario que vaya a modificar su perfil para consultar sus datos.
+
+ Con los nuevos apartados de Users y Developers, el administrador puede gestionar mejor la plataforma y tener a mano herramientas de administración y desarrollo, optimizando la gestión del sistema.
+
+ ### Refactorización 4:
+Se ha modificado la clase Player añadiendo el email que se encontraban en la clase User. De esta forma un Player tiene asociado un email, nombre y apellido (ya que extiende a Person) mientras que un usuario tiene asociado un nombre de usuario y una contraseña.
+
+#### Estado inicial del código
+```JavaScript
+@Entity
+@Getter
+@Setter
+@Table(name = "players")
+public class Player extends Person {
+
+    @OneToOne(cascade= {CascadeType.DETACH,CascadeType.REFRESH, CascadeType.PERSIST})
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private User user;
+}
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "appusers")
+public class User extends BaseEntity {
+
+	@Email
+	String email;
+	@Column(unique = true)
+	String username;
+
+	String firstName;
+	String lastName;
+	String password;
+
+	@NotNull
+	@ManyToOne(optional = false)
+	@JoinColumn(name = "authority")
+	Authorities authority;
+
+	public Boolean hasAuthority(String auth) {
+		return authority.getAuthority().equals(auth);
+	}
+
+	public Boolean hasAnyAuthority(String... authorities) {
+		Boolean cond = false;
+		for (String auth : authorities) {
+			if (auth.equals(authority.getAuthority()))
+				cond = true;
+		}
+		return cond;
+	}
+
+}
+``` 
+
+#### Estado del código refactorizado
+
+```JavaScript
+@Entity
+@Getter
+@Setter
+@Table(name = "players")
+public class Player extends Person {
+
+    @Email
+    String email;
+    @OneToOne(cascade= {CascadeType.DETACH,CascadeType.REFRESH, CascadeType.PERSIST})
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private User user;
+}
+
+@Getter
+@Setter
+@Entity
+@Table(name = "appusers")
+public class User extends BaseEntity {
+
+	@Column(unique = true)
+	String username;
+
+	String password;
+
+	@NotNull
+	@ManyToOne(optional = false)
+	@JoinColumn(name = "authority")
+	Authorities authority;
+
+	public Boolean hasAuthority(String auth) {
+		return authority.getAuthority().equals(auth);
+	}
+
+	public Boolean hasAnyAuthority(String... authorities) {
+		Boolean cond = false;
+		for (String auth : authorities) {
+			if (auth.equals(authority.getAuthority()))
+				cond = true;
+		}
+		return cond;
+	}
+
+}
+```
+
+#### Problema que nos hizo realizar la refactorización
+La clase User tenía atributos innecesarios como email, nombre o apellido mientras que la clase Player únicamente tenía la propiedad user. 
+Además encontramos problemas y dificultades para referenciar los atributos en user.
+
+ #### Ventajas que presenta la nueva versión del código respecto de la versión original
+ Ahora que Player contiene los atributos email, nombre y apellido  (extendidos de Person) es más sencillo referenciarlos y creemos que es más lógico que Player contenga estos atributos y no User. Por otro lado, la clase User ha quedado simplificada con lo esencial que debe tener un usuario (nombre de usuario y contraseña) aumentando así la cohesión de las clases. 
