@@ -1,4 +1,4 @@
-.tablero-container {
+.board-container {
     position: absolute;
     top: 0;
     left: 0;
@@ -12,3 +12,14 @@
     align-items: center;
     flex-direction: column;
   }
+
+  .hexagon {
+    fill: rgba(180, 180, 180, 0.2); 
+    stroke: #000;
+    stroke-width: 0.8;
+}
+
+.hexagon-hover {
+  stroke: #d8d8d8; 
+  filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.8));
+}
