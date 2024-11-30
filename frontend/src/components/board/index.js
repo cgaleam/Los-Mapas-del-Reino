@@ -1,9 +1,14 @@
 
 import React, {useState, useEffect} from 'react';
-import '../App.css';
+import '../../App.css';
 import { useParams } from 'react-router-dom';
 import { HexGrid, Layout, Hexagon, Text, Pattern } from "react-hexgrid";
-import '../static/css/board/board.css';
+import '../../static/css/board/board.css';
+import {
+  calculaPoderInterrogacion,
+  calculaPoderMasMenos,
+} from "./utils/specialCells";
+
 
 export default function Tablero() {
   
@@ -12,6 +17,8 @@ export default function Tablero() {
     const [casillas, setCasillas] = useState([]);
     const [adyacencias, setAdyacencias] = useState([]);
     const [hoveredHex, setHoveredHex] = useState(null);
+    const [poderInterrogacion, setPoderInterrogacion] = useState(false);
+    const [poderMasMenos, setPoderMasMenos] = useState(0);
     
 
     useEffect(() => {
@@ -61,7 +68,22 @@ export default function Tablero() {
                   onMouseEnter={() => setHoveredHex(i)}
                   onMouseLeave={() => setHoveredHex(null)}
                   onClick={() =>handleHexClick(casilla.q, casilla.r, casilla.s)}
-                />
+                >
+                  <Pattern
+                          id={casilla.tipoCasilla}
+                          size={{ x: 8, y: 6.5 }}
+                        />
+                        {casilla.tipoCasilla === "POWER_PLUSMINUS" && (
+                          <Text className="hexagon-text">+1 / -1</Text>
+                        )}
+                        {casilla.tipoCasilla === "POWER_INTERROGATION" && (
+                          <Text className="hexagon-text">❓</Text>
+                        )}
+                        {casilla.tipoCasilla !== "POWER_INTERROGATION" &&
+                          casilla.tipoCasilla !== "POWER_PLUSMINUS" && (
+                            <Text className="hexagon-text-invisible">O</Text>
+                          )}
+                  </Hexagon>
               ))}
           </Layout>
         </HexGrid>

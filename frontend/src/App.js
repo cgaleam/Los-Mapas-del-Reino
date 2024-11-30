@@ -18,7 +18,7 @@ import MatchList from "./match";
 import PrivateRoute from "./privateRoute";
 import PlanList from "./public/plan";
 import PlayerMatches from "./player/matches";
-import Tablero from "./components/board";
+import Tablero from "./components/board/index";
 import Lobby from "./lobby/Lobby"
 import ProfileList from "./player/profile/ProfileList"
 import DeveloperList from "./developers";
