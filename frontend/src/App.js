@@ -14,7 +14,7 @@ import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
 import SwaggerDocs from "./public/swagger";
 import JoinLobby from "./lobby/JoinLobby";
-import MatchList from "./match";
+import MatchList from "./player/matches/MatchList";
 import PrivateRoute from "./privateRoute";
 import PlanList from "./public/plan";
 import PlayerMatches from "./player/matches";
@@ -106,7 +106,6 @@ function App() {
       <>  
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/matches" element={<PrivateRoute><MatchList/></PrivateRoute>} />
       </>
     )
   }
@@ -126,6 +125,7 @@ function App() {
           <Route path="/joinLobby" element={<JoinLobby />} />
           <Route path="/profileList" element={<ProfileList />} />
           <Route path="/editProfile" element={<EditProfile />} />
+          <Route path="/matchList" element={<MatchList />} />
           {publicRoutes}
           {userRoutes}
           {adminRoutes}

@@ -104,3 +104,20 @@
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.19), 0 6px 6px rgba(0, 0, 0, 0.763);
     transform: translateY(-5px);
 }
+
+.start-match-button, .return-button {
+    padding: 10px 20px;
+    font-size: 18px;
+    color: white;
+    background-color: #3d4241;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: "MedievalSharp";
+    margin: 10px;
+}
+
+.start-match-button:hover, .return-button:hover {
+    opacity: 0.8;
+}
