@@ -574,3 +574,437 @@ Además encontramos problemas y dificultades para referenciar los atributos en u
 
  #### Ventajas que presenta la nueva versión del código respecto de la versión original
  Ahora que Player contiene los atributos email, nombre y apellido  (extendidos de Person) es más sencillo referenciarlos y creemos que es más lógico que Player contenga estos atributos y no User. Por otro lado, la clase User ha quedado simplificada con lo esencial que debe tener un usuario (nombre de usuario y contraseña) aumentando así la cohesión de las clases. 
+
+### Refactorización 5: 
+En esta refactorización, hemos modificado la forma de acceder a una partida desde la página principal. Anteriormente, se utilizaba un código generado que se almacenaba de forma local para acceder al lobby de la partida. Ahora hemos integrado el backend con el frontend, lo que permite que las partidas sean visibles para otros usuarios en diferentes dispositivos. De esta manera, eliminamos la dependencia del almacenamiento local. En lugar de acceder mediante un código, ahora los usuarios pueden seleccionar una partida de una lista disponible, siempre que se cumplan ciertas condiciones: que la partida no esté llena, que el usuario no esté ya en la misma, entre otras.
+
+#### Estado inicial del código
+En el código, solo se incluyen las funciones que han sido modificadas, añadidas o eliminadas.
+
+```JavaScript en el Home
+    const generateLobbyId = () => {
+        return Math.random().toString(36).substr(2, 6).toUpperCase();
+    };
+    // Crear lobby simulando un backend con localStorage
+    const crearLobby = () => {
+        if (!user.username) {
+            alert('Por favor, ingresa tu nombre de usuario.');
+            return;
+        }
+        const newLobbyId = generateLobbyId();
+        const lobbies = JSON.parse(localStorage.getItem('lobbies')) || {};
+        lobbies[newLobbyId] = { players: [user.username] };
+        localStorage.setItem('lobbies', JSON.stringify(lobbies));
+        navigate(`/lobbies/${newLobbyId}`);
+    };
+    const handleUnirmePartida = () => {
+        if (!user.username) {
+            alert('Por favor, ingresa tu nombre de usuario.');
+            return;
+        }
+        navigate('/joinLobby');
+    };
+    return(
+        <div className="home-page-container">
+            <div className="hero-div">
+                <h1>Bienvenido a</h1>
+                <img src={logo} alt="Logo del juego" />
+                <h3>¡A por la Victoria!</h3>
+                <div className="buttons-container">
+                    <button onClick={crearLobby} className="btn-crear">
+                        Crear Partida
+                    </button>
+                    <button onClick={handleUnirmePartida} className="btn-unirme">
+                        Unirme a Partida
+                    </button>
+                    </div>
+
+                {isAdmin && (
+                    <div className='admin-tools'>
+                        <p>Admin tools:</p>
+                        <Link to="/matches/started">
+                            <button className='start-game-button'>Partidas en curso</button>
+                        </Link>
+                        <Link to="/matches/finished">
+                            <button className='start-game-button'>Partidas terminadas</button>
+                        </Link>
+                    </div>
+                    )
+                }
+                </div>
+        </div>
+    );
+```
+
+```JavaScript en el Lobby
+const { lobbyId } = useParams();
+const [players, setPlayers] = useState([]);
+const navigate = useNavigate();
+
+useEffect(() => {
+        const lobbies = JSON.parse(localStorage.getItem('lobbies')) || {};
+        const lobby = lobbies[lobbyId];
+
+        if (lobby) {
+            setPlayers(lobby.players);
+        } else {
+            alert('Lobby no encontrado.');
+            navigate('/');
+         }
+    }, [lobbyId, navigate]);
+
+const leaveLobby = () => {
+        const savedLobbies = JSON.parse(localStorage.getItem('lobbies')) || {};
+        const lobby = savedLobbies[lobbyId];
+        if (lobby) {
+            // Eliminar al jugador de la lista
+            const updatedPlayers = lobby.players.filter(player => player !== user.username);
+            lobby.players = updatedPlayers;
+            savedLobbies[lobbyId] = lobby;
+            localStorage.setItem('lobbies', JSON.stringify(savedLobbies));
+            setPlayers(updatedPlayers);
+            navigate('/');
+        }
+};
+
+const handleStartGame = () => {
+        if (players.length < 2) {
+            alert('Necesitas al menos 2 jugadores para empezar la partida.');
+        } else {
+            alert('La partida va a comenzar.');
+            navigate(`/tablero/${lobbyId}`);
+        }
+};
+
+return (
+        <div className="lobby-page-container">
+            <div className="lobby-div">
+                <h1>Lobby Code: {lobbyId}</h1>
+                <h3>Jugadores:</h3>
+                <ul>
+                    {players.length > 0 ? (
+                        players.map((player, index) => (
+                            <li key={index}>{player}</li>
+                        ))
+                    ) : (
+                        <p>No hay jugadores en el lobby.</p>
+                    )}
+                </ul>
+                <div className="buttons-container">
+                    <button className="btn-iniciar" onClick={handleStartGame}>
+                        Iniciar Partida
+                    </button>
+                    <button className="btn-salir" onClick={leaveLobby}>
+                        Salir del lobby
+                    </button>
+                </div>
+            </div>
+        </div>
+);
+```
+
+#### Estado del código refactorizado
+
+```JavaScript en el Home
+const jwt = tokenService.getLocalAccessToken();
+const [isInMatch, setIsInMatch] = useState(false);
+const [matchId, setMatchId] = useState(null);
+
+const checkIfInMatch = async () => {
+        if (!jwt || !user || !user.id) {
+            console.log("No hay token o usuario no autenticado.");
+            return;
+        }
+        const createdMatchesResponse = await fetch(`/api/v1/matches/created`, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${jwt}`,
+                "Content-Type": "application/json",
+            },
+        });
+        const createdMatches = await createdMatchesResponse.json();
+        const startedMatchesResponse = await fetch(`/api/v1/matches/started`, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${jwt}`,
+                "Content-Type": "application/json",
+            },
+        });
+        const startedMatches = await startedMatchesResponse.json();
+        const allMatches = [...createdMatches, ...startedMatches];
+        const activeMatch = allMatches.find((match) =>
+            match.players.some((player) => player.user.id === user.id)
+        );
+        if (activeMatch) {
+            setIsInMatch(true); 
+            setMatchId(activeMatch.id); 
+            console.log(`Usuario en partida activa con ID: ${activeMatch.id}`);
+        } else {
+            setIsInMatch(false);
+            console.log("Usuario no está en ninguna partida activa.");
+        }
+    };
+    
+
+    const crearLobby = async () => {
+        if (!user.username) {
+            alert('Por favor, ingresa tu nombre de usuario.');
+            return;
+        }
+        if (!jwt) {
+            alert('No estás autenticado. Por favor, inicia sesión.');
+            return;
+        }
+    
+            const response = await fetch(`/api/v1/matches`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+            
+    
+            if (!response.ok) {
+                throw new Error('Error al crear la partida');
+            }
+    
+            const matchData = await response.json();
+            const matchId = matchData.id; 
+    
+            navigate(`/lobbies/${matchId}`);
+        
+    };
+     const handleUnirmePartida = () => {
+        if (!user.username) {
+            alert('Por favor, ingresa tu nombre de usuario.');
+            return;
+        }
+               
+        navigate('/matchList');
+    };
+    return (
+        <div className="home-page-container">
+            <div className="hero-div">
+                <h1>Bienvenido a</h1>
+                <img src={logo} alt="Logo del juego" />
+                <h3>¡A por la Victoria!</h3>
+                <div className="buttons-container">
+                    {isInMatch ? (
+                        <div>
+                            <p>Ya estás en una partida</p>
+                            <button onClick={() => navigate(`/lobbies/${matchId}`)} className="start-match-button">
+                                Ir al Lobby
+                            </button>
+                        </div>
+                    ) : (
+                        <>
+                            <button onClick={crearLobby} className="btn-crear">
+                                Crear Partida
+                            </button>
+                            <button onClick={handleUnirmePartida} className="btn-unirme">
+                                Unirme a Partida
+                            </button>
+                        </>
+                    )}
+                </div>
+
+                {isAdmin && (
+                    <div className='admin-tools'>
+                        <p>Admin tools:</p>
+                        <Link to="/matches/started">
+                            <button className='start-match-button'>Partidas en curso</button>
+                        </Link>
+                        <Link to="/matches/finished">
+                            <button className='start-match-button'>Partidas terminadas</button>
+                        </Link>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+```
+
+```JavaScript en el Lobby
+    const navigation = useNavigate();
+    const welcome = `¡Bienvenido a la sala, ${user.username}!`;
+    const jwt = tokenService.getLocalAccessToken();
+    const matchId = getIdFromUrl(2);
+    const [players, setPlayers] = useState([]);
+    const [match, setMatch] = useState(null);
+    const [playerId, setPlayerId] = useState(null);
+    const [creatorId, setCreatorId] = useState(null);
+    const [creatorCondition, setCreatorCondition] = useState(false);
+    const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [selectedMatch, setSelectedMatch] = useState(null);
+
+    useEffect(() => {
+        const interval = setInterval(fetchMatch, 5000);
+        fetchMatch();
+        return () => clearInterval(interval);
+    }, [matchId]);
+
+    useEffect(() => {
+        async function fetchPlayer() {
+            const playerResponse = await fetch(`/api/v1/players/user/${user.id}`, {
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+            const playerData = await playerResponse.json();
+            if (playerData) {
+                setPlayerId(playerData.id);
+            }
+        }
+        fetchPlayer();
+    }, []);
+
+    async function fetchMatch() {
+        try {
+            const matchResponse = await fetch(`/api/v1/matches/${matchId}`, {
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+            const matchData = await matchResponse.json();
+            if (matchData) {
+                setMatch(matchData);
+                if (Array.isArray(matchData.players)) {
+                    setPlayers(matchData.players);
+                    if (matchData.players.length === 0) {
+                        await deleteMatch(matchId);
+                    }
+                    if (matchData.state === 'STARTED') {
+                        navigation(`/matches/${matchId}`); 
+                    }
+                } else {
+                    setPlayers([]);
+                }
+                setCreatorId(matchData.creatorId);
+            }
+        } catch (error) {
+            console.error("Error fetching match:", error);
+            navigation(`/`, { state: { matchDeleted: true } });
+        }
+    }
+
+    useEffect(() => {
+        if (match && match.creator.id === playerId) {
+            setCreatorCondition(true);
+        }
+    }, [match, playerId]);
+
+    async function startMatch() {
+        try {
+            const startMatchResponse = await fetch(`/api/v1/matches/start/${matchId}`, {
+                method: 'PUT',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+    
+            const startMatchData = await startMatchResponse.json();
+    
+            if (startMatchData && startMatchData.state === "STARTED") {
+                setMatch(startMatchData);
+    
+                startMatchData.players.forEach(player => {
+                    if (player.id !== creatorId) {
+                        navigation(`/matches/${matchId}`);
+                    }
+                });
+    
+                navigation(`/matches/${matchId}`);
+            }
+        } catch (error) {
+            console.error("Error starting match:", error);
+        }
+    }
+
+    async function leaveMatch(matchId) {
+        try {
+            const leaveMatchResponse = await fetch(`/api/v1/matches/leave/${matchId}`, {
+                method: 'PUT',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+            const leaveMatchData = await leaveMatchResponse.json();
+            if (leaveMatchData) {
+                navigation(`/matchList`);
+            }
+        } catch (error) {
+            console.error("Error leaving match:", error);
+        }
+    }
+
+    async function deleteMatch(matchId) {
+        try {
+            const deleteMatchResponse = await fetch(`/api/v1/matches/${matchId}`, {
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+            if (deleteMatchResponse.ok) {
+                navigation(`/`);
+            }
+        } catch (error) {
+            console.error("Error deleting match:", error);
+        }
+    }
+
+    return (
+        <div className="lobby-page-container">
+            <div className="lobby-div">
+            <h1>{welcome}</h1>
+                <div className="players-list">
+                    <h3>Jugadores en la sala:</h3>
+                    <ul>
+                        {players.length === 0 ? (
+                            <li>No hay jugadores en la sala</li>
+                        ) : (
+                            players.map((player, index) => (
+                                <li key={index}>
+                                    {`${player.user.username} ${player.id === creatorId ? ' ✦' : ''}`}
+                                </li>
+                            ))
+                        )}
+                    </ul>
+                </div>
+                <div className="buttons-container">
+                    {creatorCondition && (
+                        <button className="btn-iniciar" onClick={() => deleteMatch(matchId)}>Eliminar partida</button>
+                    )}
+                    {creatorCondition && players.length > 1 && (
+                        <button className="btn-iniciar" onClick={() => startMatch(matchId)}>Comenzar partida</button>
+                    )}
+                    <button className="btn-salir" onClick={() => leaveMatch(matchId)}>Abandonar partida</button>
+                </div>
+            </div>
+            <Modal
+                isModalOpen={isLeaveModalOpen}
+                toggleModal={() => setIsLeaveModalOpen(!isLeaveModalOpen)}
+                onConfirm={() => leaveMatch(selectedMatch)}
+            />
+            <Modal
+                isModalOpen={isDeleteModalOpen}
+                toggleModal={() => setIsDeleteModalOpen(!isDeleteModalOpen)}
+                onConfirm={() => deleteMatch(selectedMatch)}
+            />
+        </div>
+    );
+```
+
+
+#### Problema que nos hizo realizar la refactorización
+Nos dimos cuenta de que, con la forma en que se gestionaban los lobbies de las distintas partidas, estos no se almacenaban si cerrábamos el navegador. Por ello, decidimos replantear su implementación para resolver este problema.
+
+ #### Ventajas que presenta la nueva versión del código respecto de la versión original
+El nuevo sistema implementado nos permite visualizar las distintas partidas desde otros dispositivos, sin depender del mismo navegador, lo cual resulta mucho más lógico. Además, facilita el proceso de unirse a las partidas, ya que los jugadores no necesitan preocuparse por ingresar un código; simplemente pueden seleccionar la partida que desean jugar directamente desde un listado.
