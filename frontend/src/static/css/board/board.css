@@ -20,6 +20,20 @@
 }
 
 .hexagon-hover {
-  stroke: #d8d8d8; 
-  filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.8));
+  stroke: #ff5722;
+  stroke-width: 2px;
+  fill-opacity: 0.5;
 }
+
+.hexagon-text {
+  font-family: Arial, sans-serif; /* Fuente simple y clara */
+  font-size: 0.18em; /* Escala relativa al tamaño del hexágono */
+  font-weight: 400; /* Peso de línea más delgada */
+  text-anchor: middle; /* Centrar horizontalmente */
+  dominant-baseline: central; /* Centrar verticalmente */
+  pointer-events: none; /* Evitar interferencias con eventos de clic */
+  fill: #000000; /* Sin relleno dentro de los números */
+  stroke: #000000; /* Color del contorno del texto */
+  stroke-width: 0.2; /* Grosor de la línea del texto */
+}
+
