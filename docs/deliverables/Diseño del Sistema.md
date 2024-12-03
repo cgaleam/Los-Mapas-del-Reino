@@ -1008,3 +1008,131 @@ Nos dimos cuenta de que, con la forma en que se gestionaban los lobbies de las d
 
  #### Ventajas que presenta la nueva versión del código respecto de la versión original
 El nuevo sistema implementado nos permite visualizar las distintas partidas desde otros dispositivos, sin depender del mismo navegador, lo cual resulta mucho más lógico. Además, facilita el proceso de unirse a las partidas, ya que los jugadores no necesitan preocuparse por ingresar un código; simplemente pueden seleccionar la partida que desean jugar directamente desde un listado.
+
+### Refactorización 6:
+En esta refactorización, hemos modificado algunos de los atributos de la clase Match. De esta forma el número mínimo de jugadores de una partida es 1 y el ganador es un atributo opcional. 
+
+#### Estado inicial del código
+En el código, solo se incluyen las funciones que han sido modificadas, añadidas o eliminadas.
+
+```Java
+
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
+import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "matches")
+public class Match extends BaseEntity{
+
+    @Size(min = 2, max = 4, message = "La partida debe tener entre 1 y 4 jugadores")
+    @ManyToMany
+    @JoinTable(name = "match_players",
+    joinColumns = @JoinColumn(name="match_id"),
+    inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    public List<Player> players;
+
+    @Enumerated(EnumType.STRING)
+    MatchState state;
+
+    LocalDateTime startDate;
+
+    LocalDateTime finishDate;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "creator_id")
+    Player creator;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "winner_id")
+    Player winner;   
+}
+
+```
+
+#### Estado del código refactorizado
+
+```Java
+
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
+import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "matches")
+public class Match extends BaseEntity{
+
+    @Size(min = 1, max = 4, message = "La partida debe tener entre 1 y 4 jugadores")
+    @ManyToMany
+    @JoinTable(name = "match_players",
+    joinColumns = @JoinColumn(name="match_id"),
+    inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    public List<Player> players;
+
+    @Enumerated(EnumType.STRING)
+    MatchState state;
+
+    LocalDateTime startDate;
+
+    LocalDateTime finishDate;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "creator_id")
+    Player creator;
+
+    @ManyToOne(optional=true)
+    @JoinColumn(name = "winner_id")
+    Player winner;   
+}
+
+```
+
+#### Problema que nos hizo realizar la refactorización
+Nos dimos cuenta de que si el número mínimo de jugadores de una partida eran 2, un usuario no podía crear la partida para que luego el resto de jugadores se unieran ya que solo tendría un jugador la partida(el creador). Esto ocasionaba un error 500 al intentar crear una partida con un solo jugador cuando el mínimo eran 2. Además, el ganador se debe calcular y conocer al finalizar la partida y debe ser desconocido o null al crear la partida. Por ello, se producía un error al crear la partida y no pasarle el ganador ya que este atributo estaba anotado como obligatorio.
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Con estos cambios, se corrigen los errores anteriores y se puede crear una partida sin especificar el ganador y la partida la puede crear un solo jugador para que posteriormente los demás jugadores se unan.
