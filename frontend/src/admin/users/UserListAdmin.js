@@ -9,9 +9,12 @@ import useFetchState from "../../util/useFetchState";
 
 const jwt = tokenService.getLocalAccessToken();
 
+const USERS_PER_PAGE = 5;
+
 export default function UserListAdmin() {
   const [message, setMessage] = useState(null);
   const [visible, setVisible] = useState(false);
+  const [pageNumber, setPageNumber] = useState(1)
   const [users, setUsers] = useFetchState(
     [],
     `/api/v1/users`,
@@ -21,7 +24,15 @@ export default function UserListAdmin() {
   );
   const [alerts, setAlerts] = useState([]);
 
-  const userList = users.map((user) => {
+  const getPage = (usersList) => {
+    const start = (pageNumber - 1) * USERS_PER_PAGE;
+    const end = start + USERS_PER_PAGE;
+    return usersList.slice(start, end);
+  }
+
+  const maxPages = Math.ceil(users.length / USERS_PER_PAGE);  
+
+  const userList = getPage(users).map((user) => {
     return (
       <tr key={user.id}>
         <td>{user.username}</td>
@@ -80,6 +91,17 @@ export default function UserListAdmin() {
           </thead>
           <tbody>{userList}</tbody>
         </Table>
+
+        <div style={{display: 'flex', justifyContent: 'space-around', verticalAlign: 'center'}}>
+          <button onClick={() => pageNumber - 1 > 0 ? setPageNumber(pageNumber - 1) : pageNumber}>Prev</button>
+            { pageNumber !== 1 && <a onClick={() => setPageNumber(1)} style={{cursor: 'pointer'}}>1</a> }
+              { pageNumber !== 1 && <>...</> }
+                <p style={{color: 'blue', marginBottom: 0}}> { pageNumber } </p>
+              { pageNumber !== maxPages && <>...</> }
+            { pageNumber !== maxPages && <a onClick={() => setPageNumber(maxPages)} style={{cursor: 'pointer'}}>{maxPages}</a> }
+          <button onClick={() => pageNumber + 1 <= maxPages ? setPageNumber(pageNumber + 1) : pageNumber}>Next</button>
+        </div>
+
       </div>
     </div>
   );

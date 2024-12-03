@@ -22,4 +22,3 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     @Query("SELECT m FROM Match m JOIN m.players p WHERE p.id = :playerId")
     List<Match> findAllMatchesByPlayerId(@Param("playerId") int playerId);
 }
-

@@ -4,22 +4,25 @@ import { ErrorBoundary } from "react-error-boundary";
 import { Route, Routes } from "react-router-dom";
 import FinishedMatchesList from "./admin/users/matches/FinishedMatchesList";
 import StartedMatchesList from "./admin/users/matches/StartedMatchesList";
-import UserEditAdmin from "./admin/users/UserEditAdmin";
-import UserListAdmin from "./admin/users/UserListAdmin";
 import AppNavbar from "./AppNavbar";
 import Login from "./auth/login";
 import Logout from "./auth/logout";
 import Register from "./auth/register";
-import Lobby from "./components/Lobby/lobby";
-import Tablero from "./components/tablero";
 import Home from "./home";
+import tokenService from "./services/token.service";
+import UserListAdmin from "./admin/users/UserListAdmin";
+import UserEditAdmin from "./admin/users/UserEditAdmin";
+import SwaggerDocs from "./public/swagger";
+import JoinLobby from "./lobby/JoinLobby";
 import MatchList from "./match";
 import PrivateRoute from "./privateRoute";
 import PlanList from "./public/plan";
-import SwaggerDocs from "./public/swagger";
-import tokenService from "./services/token.service";
 import PlayerMatches from "./player/matches";
-
+import Tablero from "./components/tablero";
+import Lobby from "./lobby/Lobby"
+import ProfileList from "./player/profile/ProfileList"
+import DeveloperList from "./developers";
+import EditProfile from "./player/profile/EditProfile";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -71,7 +74,8 @@ function App() {
                 <StartedMatchesList />
               </PrivateRoute>
             }
-          />
+          />  
+          <Route path="/developers" element={<DeveloperList />} />      
         </>)
     }
     if (role === "PLAYER") {
@@ -86,6 +90,7 @@ function App() {
               </PrivateRoute>
             }
           />
+          <Route path="/users/:id" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />   
         </>)
     }    
   })
@@ -114,10 +119,13 @@ function App() {
           <Route path="/" exact={true} element={<Home />} />
           <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />
-          <Route path="/tablero" element={<Tablero />} />
-          <Route path="/lobby" element={<Lobby />} />
           <Route path="/matches/started" element={<StartedMatchesList/>}/>
           <Route path="/matches/finished" element={<FinishedMatchesList/>}/>
+          <Route path="/tablero/:lobbyId" element={<Tablero />} />
+          <Route path="/lobbies/:lobbyId" element={<Lobby />} />
+          <Route path="/joinLobby" element={<JoinLobby />} />
+          <Route path="/profileList" element={<ProfileList />} />
+          <Route path="/editProfile" element={<EditProfile />} />
           {publicRoutes}
           {userRoutes}
           {adminRoutes}
