@@ -1,14 +1,25 @@
 package es.us.dp1.lx_xy_24_25.your_game_name.board;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.us.dp1.lx_xy_24_25.your_game_name.board.cell.CellRequest;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/v1/board")
+@RequestMapping("/api/v1/boards")
 @Tag(name = "Board", description = "The Board management API")
 @CrossOrigin(origins = "http://localhost:3000")
 
@@ -23,5 +34,70 @@ public class BoardRestController {
         this.bs = bs;
     }
     
+    @GetMapping()
+    public ResponseEntity<List<Board>> findAll() {
+        return new ResponseEntity<>((List<Board>) bs.findAll(), HttpStatus.OK);
+    }
+
+    @GetMapping("/match/{matchId}")
+    public ResponseEntity<List<Board>> findBoardsByMatchId(@PathVariable("matchId") Integer matchId) {
+        return new ResponseEntity<>((List<Board>) bs.findBoardsByMatchId(matchId), HttpStatus.OK);
+    }
+
+    @GetMapping("/player/{playerId}")
+    public ResponseEntity<List<Board>> findBoardsByPlayerId(@PathVariable("playerId") Integer playerId) {
+        return new ResponseEntity<>((List<Board>) bs.findBoardsByPlayerId(playerId), HttpStatus.OK);
+    }
+
+    @GetMapping("/match/{matchId}/player/{playerId}")
+    public ResponseEntity<Board> findBoardByMatchIdAndUserId(@PathVariable("matchId") Integer matchId, @PathVariable("playerId") Integer userId) {
+        return new ResponseEntity<>(bs.findBoardByMatchIdAndUserId(matchId, userId), HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Board> findBoardById(@PathVariable("id") Integer id) {
+        return new ResponseEntity<>(bs.findBoardById(id), HttpStatus.OK);
+    }
+
+    @PutMapping("/{id}/setCasilla")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Board> addCell(@PathVariable("id") Integer id, @RequestBody @Valid CellRequest request){
+        Board updatedBoard = bs.addCell(id, request.getCoordinates(), request.getCellType());
+        //template.convertAndSend("/topic/boards/setCasilla/"+id, request);
+        return new ResponseEntity<>(updatedBoard, HttpStatus.OK);
+    }
+
+    @PutMapping("/{id}/deleteCasilla")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Board> deleteCell(@PathVariable("id") Integer id, @RequestBody @Valid CellRequest request){
+        Board updatedBoard = bs.deleteCell(id, request.getCoordinates(), request.getCellType());
+        return new ResponseEntity<>(updatedBoard, HttpStatus.OK);
+    }
+
+     @PutMapping("/{id}/setPuntuacionFinal")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Board> calculateFinalScore(@PathVariable("id") Integer id){
+        Board updatedBoard = bs.calculateFinalScore(id);
+
+        return new ResponseEntity<>(updatedBoard, HttpStatus.OK);
+
+    }
+
+    @PutMapping("/{id}/setPuntuacionInterrogacion/criteriosA/{criterioA}")
+    public ResponseEntity<Board> calculateInterrogationScoreCriteriaA(@PathVariable("id") Integer id, @PathVariable("criterioA") Integer criterioA){
+        Board updatedBoard = bs.calculateInterrogationScoreCriteriaA(id, criterioA);
+
+        return new ResponseEntity<>(updatedBoard, HttpStatus.OK);
+
+    }
+
+    //este criterio B hacer referencia al dado elegido, dado3 y dado 4 son criterio B, 
+    @PutMapping("/{id}/setPuntuacionInterrogacion/criteriosB/{criterioB}")
+    public ResponseEntity<Board> calculateInterrogationScoreCriteriaB(@PathVariable("id") Integer id, @PathVariable("criterioB") Integer criterioB){
+        Board updatedBoard = bs.calculateInterrogationScoreCriteriaB(id, criterioB);
+
+        return new ResponseEntity<>(updatedBoard, HttpStatus.OK);
+
+    }
 
 }

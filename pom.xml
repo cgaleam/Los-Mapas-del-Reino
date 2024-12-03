@@ -69,6 +69,12 @@
 	</developers>
 
 	<dependencies>
+		<!-- https://mvnrepository.com/artifact/org.jgrapht/jgrapht-core -->
+		<dependency>
+    		<groupId>org.jgrapht</groupId>
+    		<artifactId>jgrapht-core</artifactId>
+    		<version>1.5.2</version>
+		</dependency>
 
 		<!-- Spring and Spring Boot dependencies -->
 		<dependency>
