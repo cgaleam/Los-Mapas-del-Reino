@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import dice_rolling from './dice_rolling.gif';
-import dice1 from './dice1.png';
-import dice2 from './dice2.png';
-import dice3 from './dice3.png';
-import dice4 from './dice4.png';
-import dice5 from './dice5.png';
-import dice6 from './dice6.png';
+import dice_rolling from '../../static/images/components/tablero/dice_rolling.gif';
+import dice1 from '../../static/images/components/tablero/dice1.png';
+import dice2 from '../../static/images/components/tablero/dice2.png';
+import dice3 from '../../static/images/components/tablero/dice3.png';
+import dice4 from '../../static/images/components/tablero/dice4.png';
+import dice5 from '../../static/images/components/tablero/dice5.png';
+import dice6 from '../../static/images/components/tablero/dice6.png';
 
 export default function Tablero() {
     const [dado1, setDado1] = useState(null);

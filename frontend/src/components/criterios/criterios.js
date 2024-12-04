@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import dice_rolling from './dice_rolling.gif';
-import dice1 from './dice1.png';
-import dice2 from './dice2.png';
-import dice3 from './dice3.png';
-import dice4 from './dice4.png';
-import dice5 from './dice5.png';
-import dice6 from './dice6.png';
-import './criterios.css';
+import dice_rolling from '../../static/images/components/criterios/dice_rolling.gif';
+import dice1 from '../../static/images/components/criterios/dice1.png';
+import dice2 from '../../static/images/components/criterios/dice2.png';
+import dice3 from '../../static/images/components/criterios/dice3.png';
+import dice4 from '../../static/images/components/criterios/dice4.png';
+import dice5 from '../../static/images/components/criterios/dice5.png';
+import dice6 from '../../static/images/components/criterios/dice6.png';
+import 'frontend/src/static/css/components/criterios/criterios.css'
 
 export default function Criterios() {
     const [dadoA1, setDadoA1] = useState(null);
@@ -34,9 +34,16 @@ export default function Criterios() {
 
     const lanzarDadoA2 = () => {
         if (hasRolledA2) return;
+        if (!hasRolledA1) return alert('Primero debes lanzar el dado A1');
         setIsRollingA2(true);
         setTimeout(() => {
-            setDadoA2(Math.floor(Math.random() * 6) + 1);
+            const newDadoA2 = Math.floor(Math.random() * 6) + 1;
+            if (newDadoA2 === dadoA1) {
+                setIsRollingA2(false);
+                alert('El segundo dado no puede ser igual al primero. Por favor, vuelva a lanzar');
+                return;
+            }
+            setDadoA2(newDadoA2);
             setIsRollingA2(false);
             setHasRolledA2(true);
         }, 3000);
@@ -54,9 +61,16 @@ export default function Criterios() {
 
     const lanzarDadoB2 = () => {
         if (hasRolledB2) return;
+        if (!hasRolledB1) return alert('Primero debes lanzar el dado B1');
         setIsRollingB2(true);
         setTimeout(() => {
-            setDadoB2(Math.floor(Math.random() * 6) + 1);
+            const newDadoB2 = Math.floor(Math.random() * 6) + 1;
+            if (newDadoB2 === dadoB1) {
+                setIsRollingB2(false);
+                alert('El segundo dado no puede ser igual al primero. Por favor, vuelva a lanzar');
+                return;
+            }
+            setDadoB2(newDadoB2);
             setIsRollingB2(false);
             setHasRolledB2(true);
         }, 3000);
@@ -64,10 +78,12 @@ export default function Criterios() {
 
     return (
         <div className='home-page-container'>
-            <h1>¡Comienza la partida!</h1>
-            <h3>El anfitrión debe lanzar los dados para elegir los criterios</h3>
+            <p>¡Comienza la partida!</p>
+            <p>El anfitrión debe lanzar los dados para elegir los criterios</p>
+            <div className='criterios'>
+            <div className='elements-container'>
+                <p className='texto'>Criterio A</p>
             <div className='imagenes'>
-                <p>Criterio A</p>
             {isRollingA1 ? (
                 <img src={dice_rolling} alt="Rolling" className='elemento'/>
             ) : (
@@ -117,6 +133,9 @@ export default function Criterios() {
                 </>
             )}
             </div>
+            </div>
+            <div className='elements-container'>
+                <p className='texto'>Criterio B</p>
             <div className='imagenes'>
             {isRollingB1 ? (
                 <img src={dice_rolling} alt="Rolling" className='elemento'/>
@@ -166,6 +185,8 @@ export default function Criterios() {
                     )}
                 </>
             )}
+            </div>
+            </div>
             </div>
         </div>
     );
