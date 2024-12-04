@@ -19,16 +19,38 @@ export default function Home(){
         <div className="home-page-container">
             <div className="hero-div">
                 <h1>Bienvenido a</h1>
-                <img src={logo}/>
-                <h3>¡A por la Victoria!</h3>                
-                <div className="buttons-container">
-                    <button onClick={handleCrearPartida} className="btn-crear">
-                        Crear Partida
-                    </button>
-                    <button onClick={handleUnirmePartida} className="btn-unirme">
-                        Unirme a Partida
-                    </button>
-                </div>
+                <img src={logo} alt="Logo del juego" />
+                <h3>¡A por la Victoria!</h3>
+
+                {!isLoggedIn && (
+                    <p>¡Registrate o inicia sesión para jugar!</p>
+                )}
+
+                {isLoggedIn && (
+                    <div className="buttons-container">
+                        <button onClick={crearLobby} className="btn-crear">
+                            Crear Partida
+                        </button>
+                        <button onClick={handleUnirmePartida} className="btn-unirme">
+                            Unirme a Partida
+                        </button>
+                    </div>
+                    )
+                }
+                
+
+                {isAdmin && (
+                    <div className='admin-tools'>
+                        <p>Admin tools:</p>
+                        <Link to="/matches/started">
+                            <button className='start-game-button'>Partidas en curso</button>
+                        </Link>
+                        <Link to="/matches/finished">
+                            <button className='start-game-button'>Partidas terminadas</button>
+                        </Link>
+                    </div>
+                    )
+                }
             </div>
         </div>
     );
