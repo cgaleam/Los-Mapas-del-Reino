@@ -21,62 +21,59 @@ function AppNavbar() {
 
     let adminLinks = <></>;
     let ownerLinks = <></>;
-    let userLinks = <></>;
     let userLogout = <></>;
     let publicLinks = <></>;
+    let playerLinks = <></>;
 
     roles.forEach((role) => {
         if (role === "ADMIN") {
             adminLinks = (
                 <>                    
                     <NavItem>
-                        <NavLink style={{ color: "white" }} tag={Link} to="/users">Users</NavLink>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/users">Usuarios</NavLink>
                     </NavItem>
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">API Docs</NavLink>
+                    </NavItem>
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/developers">Developers</NavLink>
+                    </NavItem> 
                 </>
             )
-        }        
+        }
+        if (role === "PLAYER") {
+            playerLinks = (
+                <>
+                <NavItem>
+                    <NavLink style={{ color: "white" }} tag={Link} to="/playerMatches">Mis Partidas</NavLink>
+                </NavItem>
+                <NavItem>
+                <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Planes</NavLink>
+                </NavItem>
+                </>
+            )
+        }
     })
 
     if (!jwt) {
         publicLinks = (
             <>
                 <NavItem>
-                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
+                    <NavLink style={{ color: "white" }} id="register" tag={Link} to="/register">Registrarse</NavLink>
                 </NavItem>
                 <NavItem>
-                    <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Pricing Plans</NavLink>
-                </NavItem>
-                <NavItem>
-                    <NavLink style={{ color: "white" }} id="register" tag={Link} to="/register">Register</NavLink>
-                </NavItem>
-                <NavItem>
-                    <NavLink style={{ color: "white" }} id="login" tag={Link} to="/login">Login</NavLink>
+                    <NavLink style={{ color: "white" }} id="login" tag={Link} to="/login">Iniciar sesión</NavLink>
                 </NavItem>
             </>
         )
     } else {
-        userLinks = (
-            <>
-                <NavItem>
-                    <NavLink style={{ color: "white" }} tag={Link} to="/dashboard">Dashboard</NavLink>
-                </NavItem>
-                <NavItem>
-                    <NavLink style={{ color: "white" }} tag={Link} to="/matches">Matches</NavLink>
-                </NavItem>
-            </>
-        )
         userLogout = (
             <>
-                <NavItem>
-                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
-                </NavItem>
-                <NavItem>
-                    <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Pricing Plans</NavLink>
-                </NavItem>
-                <NavbarText style={{ color: "white" }} className="justify-content-end">{username}</NavbarText>
+                <NavbarText style={{ color: "white" }} tag={Link} to = "/profileList">{username}</NavbarText>
                 <NavItem className="d-flex">
-                    <NavLink style={{ color: "white" }} id="logout" tag={Link} to="/logout">Logout</NavLink>
+                    <NavLink style={{ color: "white" }} id="logout" tag={Link} to="/logout">Cerrar sesión</NavLink>
                 </NavItem>
+                
             </>
         )
 
@@ -92,9 +89,9 @@ function AppNavbar() {
                 <NavbarToggler onClick={toggleNavbar} className="ms-2" />
                 <Collapse isOpen={!collapsed} navbar>
                     <Nav className="me-auto mb-2 mb-lg-0" navbar>
-                        {userLinks}
                         {adminLinks}
                         {ownerLinks}
+                        {playerLinks}
                     </Nav>
                     <Nav className="ms-auto mb-2 mb-lg-0" navbar>
                         {publicLinks}

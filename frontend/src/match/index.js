@@ -4,9 +4,7 @@ import useFetchState from "../util/useFetchState";
 import getErrorModal from "../util/getErrorModal";
 import { Button, ButtonGroup, Table } from "reactstrap";
 import { Link } from "react-router-dom";
-
 const jwt = tokenService.getLocalAccessToken();
-
 export default function MatchList() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
@@ -17,24 +15,52 @@ export default function MatchList() {
       setMessage,
       setVisible
     );
-
     const matchesList =
     matches.map((match) => {
         return (
           <tr key={match.id}>
-            <td className="text-center">{match.name}</td>
-            <td className="text-center">{match.code?"private":"public"}</td>
-            <td className="text-center">{match.start?'waiting':match.start}</td>
-            <td className="text-center">{match.finish?match.finish:''}</td>
+            <td className="text-center">{match.winner.id}</td>
+            <td className="text-center">{match.state}</td>
+            <td className="text-center">{match.startDate}</td>
+            <td className="text-center">{match.finishDate}</td>
             <td className="text-center">
+              <ButtonGroup>
+                <Button
+                  size="sm"
+                  color="danger"
+                  aria-label={"delete-" + match.name}
+                  onClick={() => {
+                    let confirmMessage = window.confirm("Are you sure you want to delete it?");
+                    if(!confirmMessage) return;
+                    fetch(`/api/v1/matches/${match.id}`, {
+                      method: "DELETE",
+                      headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${jwt}`,
+                      },
+                    })
+                      .then((res) => {
+                        if (res.status === 204) {
+                          setMessage("Deleted successfully");
+                          setVisible(true);
+                          setMatches(matches.filter((m) => m.id!==match.id));
+                        }
+                      })
+                      .catch((err) => {
+                        setMessage(err.message);
+                        setVisible(true);
+                      });
+                  }}
+                >
+                  Delete
+                </Button>
+              </ButtonGroup>
             </td>
           </tr>
         );
       });
-
       
   const modal = getErrorModal(setVisible, visible, message);
-
   return (
     <div>
       <div className="admin-page-container">
@@ -62,6 +88,4 @@ export default function MatchList() {
       </div>
     </div>
   );
-
-    
 }

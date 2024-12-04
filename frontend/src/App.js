@@ -1,14 +1,14 @@
-import React from "react";
-import { Route, Routes } from "react-router-dom";
 import jwt_decode from "jwt-decode";
+import React from "react";
 import { ErrorBoundary } from "react-error-boundary";
+import { Route, Routes } from "react-router-dom";
+import FinishedMatchesList from "./admin/users/matches/FinishedMatchesList";
+import StartedMatchesList from "./admin/users/matches/StartedMatchesList";
 import AppNavbar from "./AppNavbar";
-import Home from "./home";
-import PrivateRoute from "./privateRoute";
-import Register from "./auth/register";
 import Login from "./auth/login";
 import Logout from "./auth/logout";
-import PlanList from "./public/plan";
+import Register from "./auth/register";
+import Home from "./home";
 import tokenService from "./services/token.service";
 import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
@@ -47,7 +47,7 @@ function App() {
   }
 
   let adminRoutes = <></>;
-  let ownerRoutes = <></>;
+  let playerRoutes = <></>;
   let userRoutes = <></>;
   let vetRoutes = <></>;
   let publicRoutes = <></>;
@@ -57,13 +57,41 @@ function App() {
       adminRoutes = (
         <>
           <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
-          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />          
+          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />   
+          <Route
+            path="/matches/finished"
+            exact={true}
+            element={
+              <PrivateRoute>
+                <FinishedMatchesList />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/matches/started"
+            exact={true}
+            element={
+              <PrivateRoute>
+                <StartedMatchesList />
+              </PrivateRoute>
+            }
+          />  
+          <Route path="/developers" element={<DeveloperList />} />      
         </>)
     }
     if (role === "PLAYER") {
-      ownerRoutes = (
+      playerRoutes = (
         <>
-          
+         <Route
+            path="/playerMatches"
+            exact={true}
+            element={
+              <PrivateRoute>
+                <PlayerMatches/>
+              </PrivateRoute>
+            }
+          />
+          <Route path="/users/:id" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />   
         </>)
     }    
   })
@@ -76,8 +104,7 @@ function App() {
     )
   } else {
     userRoutes = (
-      <>
-        {/* <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} /> */}        
+      <>  
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
         <Route path="/matches" element={<PrivateRoute><MatchList/></PrivateRoute>} />
@@ -105,7 +132,7 @@ function App() {
           {publicRoutes}
           {userRoutes}
           {adminRoutes}
-          {ownerRoutes}
+          {playerRoutes}
           {vetRoutes}
         </Routes>
       </ErrorBoundary>

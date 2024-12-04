@@ -10,18 +10,22 @@ import es.us.dp1.lx_xy_24_25.your_game_name.exceptions.ResourceNotFoundException
 
 @Service
 public class PlayerService {
-    
     @Autowired
     private PlayerRepository playerRepository;
 
     @Transactional(readOnly = true)
-	public Iterable<Player> findAll() throws DataAccessException {
-		return playerRepository.findAll();
-	}
+    public Iterable<Player> findAll() throws DataAccessException {
+        return playerRepository.findAll();
+    }
 
     @Transactional(readOnly = true)
     public Player findPlayerById(int id) throws DataAccessException {
         return this.playerRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Player", "ID", id));
+    }
+
+    @Transactional(readOnly = true)
+    public Player findPlayerByUserId(Integer userId) {
+        return playerRepository.findByUserId(userId);
     }
 
     @Transactional(readOnly = true)
@@ -30,7 +34,7 @@ public class PlayerService {
         return player;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Player updatePlayer(Player player, int id) throws DataAccessException {
         Player toUpdate = findPlayerById(id);
         BeanUtils.copyProperties(player, toUpdate, "id", "user");

@@ -19,15 +19,8 @@ import lombok.Setter;
 @Table(name = "appusers")
 public class User extends BaseEntity {
 
-	@Email
-	String email;
-
 	@Column(unique = true)
 	String username;
-
-	String firstName;
-
-	String lastName;
 
 	String password;
 
