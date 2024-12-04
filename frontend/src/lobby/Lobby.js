@@ -51,6 +51,16 @@ export default function Lobby() {
                     "Content-Type": "application/json"
                 },
             });
+
+            if (!matchResponse.ok) {
+                if (matchResponse.status === 404) {
+                    navigation(`/`, { state: { matchDeleted: true } });
+                    return;
+                } else {
+                    throw new Error(`Error en la API: ${matchResponse.status}`);
+                }
+            }
+            
             const matchData = await matchResponse.json();
             if (matchData) {
                 setMatch(matchData);
