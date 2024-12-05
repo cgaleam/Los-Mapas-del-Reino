@@ -122,8 +122,7 @@ function App() {
           <Route path="/docs" element={<SwaggerDocs />} />
           <Route path="/matches/started" element={<StartedMatchesList/>}/>
           <Route path="/matches/finished" element={<FinishedMatchesList/>}/>
-          {/* <Route path="/tablero/:lobbyId" element={<Tablero />} /> */}
-          <Route path="/tablero" element={<Tablero />} />
+          <Route path="/tablero/:lobbyId" element={<Tablero />} />
           <Route path="/criterios" element={<Criterios />} />
           <Route path="/lobbies/:lobbyId" element={<Lobby />} />
           <Route path="/joinLobby" element={<JoinLobby />} />
