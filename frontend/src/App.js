@@ -18,11 +18,12 @@ import MatchList from "./match";
 import PrivateRoute from "./privateRoute";
 import PlanList from "./public/plan";
 import PlayerMatches from "./player/matches";
-import Tablero from "./components/tablero";
+import Tablero from "./components/tablero/tablero";
 import Lobby from "./lobby/Lobby"
 import ProfileList from "./player/profile/ProfileList"
 import DeveloperList from "./developers";
 import EditProfile from "./player/profile/EditProfile";
+import Criterios from "./components/criterios/criterios";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -121,7 +122,9 @@ function App() {
           <Route path="/docs" element={<SwaggerDocs />} />
           <Route path="/matches/started" element={<StartedMatchesList/>}/>
           <Route path="/matches/finished" element={<FinishedMatchesList/>}/>
-          <Route path="/tablero/:lobbyId" element={<Tablero />} />
+          {/* <Route path="/tablero/:lobbyId" element={<Tablero />} /> */}
+          <Route path="/tablero" element={<Tablero />} />
+          <Route path="/criterios" element={<Criterios />} />
           <Route path="/lobbies/:lobbyId" element={<Lobby />} />
           <Route path="/joinLobby" element={<JoinLobby />} />
           <Route path="/profileList" element={<ProfileList />} />
