@@ -1,0 +1,148 @@
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.PlayerService;
+import es.us.dp1.lx_xy_24_25.your_game_name.user.UserService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@RestController
+@RequestMapping("/api/v1/matches")
+@Tag(name = "Matches", description = "The Match management API")
+@SecurityRequirement(name = "bearerAuth")
+public class MatchRestController {
+
+    private final MatchService matchService;
+    private final PlayerService playerService;
+    private final UserService userService;
+
+    @Autowired
+    public MatchRestController(MatchService matchService, PlayerService playerService, UserService userService) {
+        this.matchService = matchService;
+        this.playerService = playerService;
+        this.userService = userService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Match>> findAll() {
+        return new ResponseEntity<>((List<Match>) matchService.findAllMatches(), HttpStatus.OK);
+    }
+
+    @GetMapping("{matchId}")
+    public ResponseEntity<Match> findMatchById(@PathVariable("matchId") int matchId){
+        return new ResponseEntity<>(matchService.findMatchById(matchId).get(), HttpStatus.OK);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Match> createMatch(){
+        Match match = new Match();
+        Integer userId = userService.findCurrentUser().getId();
+        Player player = playerService.findPlayerByUserId(userId);
+        List<Player> players = new ArrayList<>();
+        players.add(player);
+        match.setPlayers(players);
+        match.setState(MatchState.CREATED);
+        match.setCreator(player);
+        match.setWinner(null);
+        match.setStartDate(LocalDateTime.now());
+        match.setFinishDate(null);
+        matchService.save(match);
+        return new ResponseEntity<>(match, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/player/{playerId}")
+    public ResponseEntity<List<Match>> findMatchsByPlayerId(@PathVariable("playerId") Integer playerId){
+        return new ResponseEntity<>(matchService.findAllMatchesByPlayerId(playerId), HttpStatus.OK);
+    }
+
+    @PutMapping("/finish/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Match> finishMatch(@PathVariable("id") Integer id){
+        Match match = matchService.findMatchById(id).get();
+        match.setState(MatchState.FINISHED);
+        match.setFinishDate(LocalDateTime.now());
+        matchService.save(match);
+        return new ResponseEntity<>(match, HttpStatus.OK);
+    }
+
+    @GetMapping("/created")
+public ResponseEntity<List<Match>> findCreatedMatches() {
+    List<Match> matches = matchService.findCreatedMatches();
+    List<Match> filteredMatches = matches.stream()
+        .filter(match -> !match.getPlayers().isEmpty())
+        .toList();
+    return new ResponseEntity<>(filteredMatches, HttpStatus.OK);
+}
+
+    @GetMapping("/started")
+    public ResponseEntity<List<Match>> findStartedMatchs(){
+        return new ResponseEntity<>(matchService.findStartedMatches(), HttpStatus.OK);
+    }
+
+    @GetMapping("/finished")
+    public ResponseEntity<List<Match>> findFinishedMatchs(){
+        return new ResponseEntity<>(matchService.findFinishedMatches(), HttpStatus.OK);
+    }
+
+    @PutMapping("/join/{matchId}")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Match> joinMatch(@PathVariable("matchId") Integer matchId){
+        Match match = matchService.findMatchById(matchId).get();
+        Integer userId = userService.findCurrentUser().getId();
+        Player player = playerService.findPlayerByUserId(userId);
+        matchService.addPlayerToMatch(match.getId(), player.getId());
+        matchService.save(match);
+        return new ResponseEntity<>(match, HttpStatus.OK);
+    }
+
+    @PutMapping("/leave/{matchId}")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Match> leaveMatch(@PathVariable("matchId") Integer matchId) {
+        Match match = matchService.findMatchById(matchId).get();
+        Integer userId = userService.findCurrentUser().getId();
+        Player player = playerService.findPlayerByUserId(userId);
+        matchService.removePlayerFromMatch(match.getId(), player.getId());
+        if (!match.getPlayers().isEmpty()) {
+            match.setCreator(match.getPlayers().get(0));
+        }
+        matchService.save(match);
+        if (match.getPlayers().size() == 0) {
+            matchService.delete(matchId);
+        }
+        return new ResponseEntity<>(match, HttpStatus.OK);
+    }
+    
+    @DeleteMapping("{matchId}")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Void> deleteMatch(@PathVariable("matchId") Integer matchId){
+        matchService.delete(matchId);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @PutMapping("/start/{matchId}")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Match> startMatch(@PathVariable("matchId") Integer matchId){
+        Match match = matchService.findMatchById(matchId).get();
+        match.setState(MatchState.STARTED);
+        matchService.save(match);
+        return new ResponseEntity<>(match, HttpStatus.OK);
+    }
+
+}

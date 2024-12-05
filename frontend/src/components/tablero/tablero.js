@@ -1,5 +1,5 @@
 import React from 'react';
-import '../App.css';
+import '../../App.css';
 import { useParams } from 'react-router-dom';
 
 export default function Tablero() {

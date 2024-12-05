@@ -10,7 +10,7 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
 
     List<Match> findAll();
 
-    @Query("SELECT m FROM Match m WHERE m.state = CREATED")
+    @Query("SELECT m FROM Match m WHERE m.state = 'CREATED' AND SIZE(m.players) > 0")
     List<Match> findCreatedMatches();
 
     @Query("SELECT m FROM Match m WHERE m.state = STARTED")
