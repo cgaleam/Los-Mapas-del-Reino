@@ -26,8 +26,9 @@ export default function Tablero(
     const [dado4, setDado4] = useState(null);
     const [poderInterrogacion, setPoderInterrogacion] = useState(false);
     const [boardId, setBoardId] = useState(null);
-    // const [puedeElegir, setPuedeElegir] = useState(false);
-    // const [numeroCasillasSeleccionado, setNumeroCasillasSeleccionado] = useState(null);
+
+    const [selectedHex, setSelectedHex] = useState(null);
+    const [selectedTerritory, setSelectedTerritory] = useState("");
 
 
     useEffect(() => {
@@ -163,15 +164,37 @@ export default function Tablero(
 
     const handleHexClick = (q, r, s) => {
         console.log(`Click en q:${q}, r:${r}, s:${s}`);
-        alert(`Click en q:${q}, r:${r}, s:${s}`);
+        setSelectedHex({ q, r, s });
+    };
+
+    const handleAssignTerritory = () => {
+        if (selectedHex && selectedTerritory) {
+            setTablero((prevTablero) => {
+                const updatedCasillas = prevTablero.casillas.map((casilla) => {
+                    if (
+                        casilla.q === selectedHex.q &&
+                        casilla.r === selectedHex.r &&
+                        casilla.s === selectedHex.s
+                    ) {
+                        return { ...casilla, territorio: selectedTerritory };
+                    }
+                    return casilla;
+                });
+                return { ...prevTablero, casillas: updatedCasillas };
+            });
+
+            setSelectedHex(null);
+            setSelectedTerritory("");
+        }
     };
 
     return (
         <div className="board-container">
             <p>Código de la lobby: <strong>{lobbyId}</strong></p>
             {modal}
+
             <div>
-                    <InterrogationModal
+                <InterrogationModal
                     visible={poderInterrogacion}
                     onClose={() => setPoderInterrogacion(false)}
                     dado1={dado1}
@@ -181,6 +204,64 @@ export default function Tablero(
                     idTablero={boardId}
                 />
             </div>
+
+            <div className="form-container">
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        handleAssignTerritory();
+                    }}
+                >
+                    <label>
+                        Coordenada Q:
+                        <input
+                            type="number"
+                            value={selectedHex?.q || ""}
+                            readOnly
+                            placeholder="Selecciona una casilla"
+                        />
+                    </label>
+                    <label>
+                        Coordenada R:
+                        <input
+                            type="number"
+                            value={selectedHex?.r || ""}
+                            readOnly
+                            placeholder="Selecciona una casilla"
+                        />
+                    </label>
+                    <label>
+                        Coordenada S:
+                        <input
+                            type="number"
+                            value={selectedHex?.s || ""}
+                            readOnly
+                            placeholder="Selecciona una casilla"
+                        />
+                    </label>
+                    <label>
+                        Territorio:
+                        <select
+                            value={selectedTerritory}
+                            onChange={(e) => setSelectedTerritory(e.target.value)}
+                        >
+                            <option value="" disabled>
+                                Selecciona un territorio
+                            </option>
+                            <option value="bosque">Bosque</option>
+                            <option value="rio">Río</option>
+                            <option value="pueblo">Pueblo</option>
+                            <option value="montaña">Montaña</option>
+                            <option value="pradera">Pradera</option>
+                            <option value="castillo">Castillo</option>
+                        </select>
+                    </label>
+                    <button type="submit" disabled={!selectedHex || !selectedTerritory}>
+                        Asignar Territorio
+                    </button>
+                </form>
+            </div>
+
             <div className="game-board">
                 <HexGrid width={750} height={700} viewBox="-50 -50 100 100">
                     <Layout
@@ -195,16 +276,21 @@ export default function Tablero(
                                 q={casilla.q}
                                 s={casilla.s}
                                 r={casilla.r}
-                                className={hoveredHex === i ? 'hexagon-hover' : ''}
+                                className={`hexagon ${casilla.territorio ? `territory-${casilla.territorio}` : ""}`}
                                 onMouseEnter={() => setHoveredHex(i)}
                                 onMouseLeave={() => setHoveredHex(null)}
                                 onClick={() => handleHexClick(casilla.q, casilla.r, casilla.s)}
                             >
-                                <Text className="hexagon-text">
-                                    {casilla.tipoCasilla === "POWER_INTERROGATION" && "❓"}
-                                    {casilla.tipoCasilla === "POWER_PLUSMINUS" && "+1 / -1"}
-                                </Text>
+                                {(casilla.tipoCasilla !== "EMPTY" || casilla.territorio) && (
+                                    <Text className="hexagon-text">
+                                    {casilla?.territorio 
+                                      ? casilla.territorio 
+                                      : (casilla?.tipoCasilla === "POWER_INTERROGATION" && "❓") ||
+                                        (casilla?.tipoCasilla === "POWER_PLUSMINUS" && "+1 / -1")}
+                                  </Text>
+                                )}
                             </Hexagon>
+
                         ))}
                     </Layout>
                 </HexGrid>
