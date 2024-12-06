@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
@@ -54,6 +55,74 @@ public class BoardService {
         return br.findByMatchIdAndPlayerId(matchId, playerId).orElse(null);
     }
     
+    @Transactional
+    public Board createBoard(BoardDTO boardDTO) {
+
+        Board board = new Board();
+        board.setPlayer(playerRepository.findByUserId(boardDTO.getPlayerId()));
+        board.setMatch(matchRepository.findById(boardDTO.getMatchId()).orElse(null));
+        board.setCriteriaA1(Criteria.valueOf(boardDTO.getCriteriaA1()));
+        board.setCriteriaA2(Criteria.valueOf(boardDTO.getCriteriaA2()));
+        board.setCriteriaB1(Criteria.valueOf(boardDTO.getCriteriaB1()));
+        board.setCriteriaB2(Criteria.valueOf(boardDTO.getCriteriaB2()));
+
+        board.setScore(0);
+        board.setCell(createInitialCells());
+
+        br.save(board);
+        return board;
+
+    }
+
+    @Transactional(readOnly = true)
+    public Board updateBoard(Board board, Integer id) {
+        Board boardToUpdate = findBoardById(id);
+        BeanUtils.copyProperties(board, boardToUpdate, "id");
+        return br.save(boardToUpdate);
+
+    }
+
+    private List<Cell> createInitialCells() {
+        List<Cell> casillas = new ArrayList<>();
+
+        int[][] coordinates = {
+            {-4, 0, 4}, {-4, 1, 3}, {-4, 2, 2}, {-4, 3, 1}, {-4, 4, 0},
+            {-3, -1, 4}, {-3, 0, 3}, {-3, 1, 2}, {-3, 2, 1}, {-3, 3, 0}, {-3, 4, -1},
+            {-2, -2, 4}, {-2, -1, 3}, {-2, 0, 2}, {-2, 1, 1}, {-2, 2, 0}, {-2, 3, -1}, {-2, 4, -2},
+            {-1, -3, 4}, {-1, -2, 3}, {-1, -1, 2}, {-1, 0, 1}, {-1, 1, 0}, {-1, 2, -1}, {-1, 3, -2}, {-1, 4, -3},
+            {0, -4, 4}, {0, -3, 3}, {0, -2, 2}, {0, -1, 1}, {0, 0, 0}, {0, 1, -1}, {0, 2, -2}, {0, 3, -3}, {0, 4, -4},
+            {1, -4, 3}, {1, -3, 2}, {1, -2, 1}, {1, -1, 0}, {1, 0, -1}, {1, 1, -2}, {1, 2, -3}, {1, 3, -4},
+            {2, -4, 2}, {2, -3, 1}, {2, -2, 0}, {2, -1, -1}, {2, 0, -2}, {2, 1, -3}, {2, 2, -4},
+            {3, -4, 1}, {3, -3, 0}, {3, -2, -1}, {3, -1, -2}, {3, 0, -3}, {3, 1, -4},
+            {4, -4, 0}, {4, -3, -1}, {4, -2, -2}, {4, -1, -3}, {4, 0, -4}
+        };
+
+        for (int[] coord : coordinates) {
+            if(coord[0] == 0 && coord[1] == -3 && coord[2] == 3 ||
+                coord[0] == 3 && coord[1] == -3 && coord[2] == 0 ||
+                coord[0] == -4 && coord[1] == 0 && coord[2] == 4 ||
+                coord[0] == 4 && coord[1] == 0 && coord[2] == 4 ||
+                coord[0] == -3 && coord[1] == 3 && coord[2] == 0 ||
+                coord[0] == 0 && coord[1] == 3 &&coord[2] == -3 ||
+                coord[0] == 4 && coord[1] == 0 && coord[2] == -4 
+            ) {
+                
+                casillas.add(new Cell(coord[0], coord[1], coord[2], CellType.POWER_PLUSMINUS));
+
+        }
+        else if(coord[0]== 0 && coord[1]==0 && coord[2] == 0 ){
+
+                casillas.add(new Cell (coord[0], coord[1], coord[2], CellType.POWER_INTERROGATION));       
+            
+        }
+        else{
+                casillas.add(new Cell(coord[0], coord[1], coord[2], CellType.EMPTY));
+        }
+        }
+
+        return casillas;
+    }
+
     @Transactional
     public Board addCell(Integer id, List<Integer> coords, String tipoCasilla) {
         Board board = br.findById(id).orElse(null);
