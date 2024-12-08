@@ -132,6 +132,31 @@ Como grupo teníamos distintas opiniones acerca de los atributos de Player y Use
 •	Mayor complejidad de implementación del sistema.
 • La integración con el resto de clases tiene una complejidad mayor.
 
+### Decisión 4
+#### Descripción del problema:*
+Como grupo teníamos distintas opiniones acerca de donde situar las instrucciones del juego para que los jugadores que no sepan cómo se juega puedan aprender y consultar la información necesaria sobre el juego.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa 4.a*: Instrucciones a la izquierda del tablero.
+*Ventajas:*
+• Mayor facilidad para encontrarlas.
+• Visualmente más accesibles y siempre disponibles.
+*Inconvenientes:*
+• Para jugadores ya experimentados, un obstáculo visual en el juego.
+• Estéticamente, el tablero sería menos atractivo con un folio explicativo de las instrucciones.
+
+*Alternativa 4.b*: Una ruta en el AppNavbar.
+
+*Ventajas:*
+• Se puede acceder a las instrucciones cuando se desee y es fácil de encontrar.
+• No estorba a nivel visual en la partida.
+*Inconvenientes:*
+• El usuario podría distraerse de la partida.
+
+#### Justificación de la solución adoptada
+Finalmente, el grupo escogió situar las instrucciones en la barra de navegación, ya que pareció ser la mejor opción. A nivel organizativo, resulta más conveniente que añadir elementos que obstaculicen el diseño del tablero.
+
 #### Justificación de la solución adoptada
 Pese a la dificultad de implementación de la clase Player, nos hemos decantado por darle atributos propios a Player para que la implementación de posibles nuevos atributos sea más sencilla.
 
