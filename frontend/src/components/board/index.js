@@ -190,7 +190,6 @@ export default function Tablero(
 
     return (
         <div className="board-container">
-            <p>Código de la lobby: <strong>{lobbyId}</strong></p>
             {modal}
 
             <div>
