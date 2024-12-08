@@ -14,7 +14,7 @@ import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
 import SwaggerDocs from "./public/swagger";
 import JoinLobby from "./lobby/JoinLobby";
-import MatchList from "./match";
+import MatchList from "./player/matches/MatchList";
 import PrivateRoute from "./privateRoute";
 import PlanList from "./public/plan";
 import PlayerMatches from "./player/matches";
@@ -23,6 +23,7 @@ import Lobby from "./lobby/Lobby"
 import ProfileList from "./player/profile/ProfileList"
 import DeveloperList from "./developers";
 import EditProfile from "./player/profile/EditProfile";
+import Criterios from "./components/criterios/criterios";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -106,7 +107,6 @@ function App() {
       <>  
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/matches" element={<PrivateRoute><MatchList/></PrivateRoute>} />
       </>
     )
   }
@@ -122,10 +122,12 @@ function App() {
           <Route path="/matches/started" element={<StartedMatchesList/>}/>
           <Route path="/matches/finished" element={<FinishedMatchesList/>}/>
           <Route path="/tablero/:lobbyId" element={<Tablero />} />
+          <Route path="/criterios" element={<Criterios />} />
           <Route path="/lobbies/:lobbyId" element={<Lobby />} />
           <Route path="/joinLobby" element={<JoinLobby />} />
           <Route path="/profileList" element={<ProfileList />} />
           <Route path="/editProfile" element={<EditProfile />} />
+          <Route path="/matchList" element={<MatchList />} />
           {publicRoutes}
           {userRoutes}
           {adminRoutes}
