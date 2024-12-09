@@ -16,10 +16,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.lx_xy_24_25.your_game_name.board.cell.CellRequest;
+import es.us.dp1.lx_xy_24_25.your_game_name.match.Match;
+import es.us.dp1.lx_xy_24_25.your_game_name.match.MatchRepository;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.PlayerRepository;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
@@ -33,14 +38,20 @@ public class BoardRestController {
     
     
     private final BoardService bs;
+    private final PlayerRepository playerRepository;
+    private final MatchRepository matchRepository;
+    private final BoardRepository boardRepository;
     
     private SimpMessagingTemplate template;
 
 
     @Autowired
-    public BoardRestController(BoardService bs, SimpMessagingTemplate template) {
+    public BoardRestController(BoardService bs, SimpMessagingTemplate template, PlayerRepository playerRepository, MatchRepository matchRepository, BoardRepository boardRepository) {
         this.bs = bs;
         this.template = template;
+        this.playerRepository = playerRepository;
+        this.matchRepository = matchRepository;
+        this.boardRepository = boardRepository;
     }
     
     @GetMapping()
@@ -58,7 +69,7 @@ public class BoardRestController {
         return new ResponseEntity<>((List<Board>) bs.findBoardsByPlayerId(playerId), HttpStatus.OK);
     }
 
-    @GetMapping("/match/{matchId}/player/{playerId}")
+    @GetMapping("/{matchId}/{playerId}")
     public ResponseEntity<Board> findBoardByMatchIdAndUserId(@PathVariable("matchId") Integer matchId, @PathVariable("playerId") Integer userId) {
         return new ResponseEntity<>(bs.findBoardByMatchIdAndUserId(matchId, userId), HttpStatus.OK);
     }
@@ -109,11 +120,29 @@ public class BoardRestController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<Board> createBoard(@RequestBody @Valid BoardDTO boardDTO){
-        Board createdBoard = bs.createBoard(boardDTO);
-            template.convertAndSend("/topic/board/tableroCreado/"+boardDTO.getMatchId(), "Tablero creado");
-        return new ResponseEntity<>(createdBoard, HttpStatus.CREATED);
+    public ResponseEntity<Board> createBoard(@RequestParam("matchId") int matchId, @RequestParam("playerId") int playerId) {
+        try {
+            Match match = matchRepository.findById(matchId)
+                    .orElseThrow(() -> new RuntimeException("Partida no encontrada"));
+            Player player = playerRepository.findById(playerId)
+                    .orElseThrow(() -> new RuntimeException("Jugador no encontrado"));
+
+            Board board = new Board();
+            board.setMatch(match);
+            board.setPlayer(player);
+            board.setScore(0);
+            board.setCriteriaA1(null);
+            board.setCriteriaA2(null);
+            board.setCriteriaB1(null);
+            board.setCriteriaB2(null);
+
+            Board savedBoard = boardRepository.save(board);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(savedBoard);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     @MessageMapping("boards/create/{gameId}")

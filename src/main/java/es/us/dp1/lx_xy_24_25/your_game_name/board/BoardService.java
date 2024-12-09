@@ -13,7 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 import es.us.dp1.lx_xy_24_25.your_game_name.board.cell.Cell;
 import es.us.dp1.lx_xy_24_25.your_game_name.board.cell.CellType;
 import es.us.dp1.lx_xy_24_25.your_game_name.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_xy_24_25.your_game_name.match.Match;
 import es.us.dp1.lx_xy_24_25.your_game_name.match.MatchRepository;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
 import es.us.dp1.lx_xy_24_25.your_game_name.player.PlayerRepository;
 
 @Service
@@ -57,21 +59,23 @@ public class BoardService {
     
     @Transactional
     public Board createBoard(BoardDTO boardDTO) {
+        Match match = matchRepository.findById(boardDTO.getMatchId())
+                .orElseThrow(() -> new RuntimeException("Partida no encontrada"));
+
+        Player player = playerRepository.findById(boardDTO.getPlayerId())
+                .orElseThrow(() -> new RuntimeException("Jugador no encontrado"));
 
         Board board = new Board();
-        board.setPlayer(playerRepository.findByUserId(boardDTO.getPlayerId()));
-        board.setMatch(matchRepository.findById(boardDTO.getMatchId()).orElse(null));
+        board.setMatch(match);
+        board.setPlayer(player);
+        board.setScore(0);
         board.setCriteriaA1(Criteria.valueOf(boardDTO.getCriteriaA1()));
         board.setCriteriaA2(Criteria.valueOf(boardDTO.getCriteriaA2()));
         board.setCriteriaB1(Criteria.valueOf(boardDTO.getCriteriaB1()));
         board.setCriteriaB2(Criteria.valueOf(boardDTO.getCriteriaB2()));
+        board.setCell(new ArrayList<>());
 
-        board.setScore(0);
-        board.setCell(createInitialCells());
-
-        br.save(board);
-        return board;
-
+        return br.save(board);
     }
 
     @Transactional(readOnly = true)

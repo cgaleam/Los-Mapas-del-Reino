@@ -12,7 +12,7 @@ export default function Tablero(
         idTablero,
     }
 ) {
-    const { lobbyId } = useParams(); 
+    const { matchId, playerId } = useParams(); 
     const [tablero, setTablero] = useState(null);
     const [hoveredHex, setHoveredHex] = useState(null);
     const [dados, setDados] = useState([]);
@@ -204,6 +204,40 @@ export default function Tablero(
                 />
             </div>
 
+            <div className="game-board">
+                <HexGrid width={750} height={700} viewBox="-50 -50 100 100">
+                    <Layout
+                        size={{ x: 6, y: 6 }}
+                        flat={false}
+                        spacing={1.1}
+                        origin={{ x: 0, y: 0 }}
+                    >
+                        {tablero && tablero.casillas.map((casilla, i) => (
+                            <Hexagon
+                                key={i}
+                                q={casilla.q}
+                                s={casilla.s}
+                                r={casilla.r}
+                                className={`hexagon ${casilla.territorio ? `territory-${casilla.territorio}` : ""}`}
+                                onMouseEnter={() => setHoveredHex(i)}
+                                onMouseLeave={() => setHoveredHex(null)}
+                                onClick={() => handleHexClick(casilla.q, casilla.r, casilla.s)}
+                            >
+                                {(casilla.tipoCasilla !== "EMPTY" || casilla.territorio) && (
+                                    <Text className="hexagon-text">
+                                    {casilla?.territorio 
+                                      ? casilla.territorio 
+                                      : (casilla?.tipoCasilla === "POWER_INTERROGATION" && "❓") ||
+                                        (casilla?.tipoCasilla === "POWER_PLUSMINUS" && "+1 / -1")}
+                                  </Text>
+                                )}
+                            </Hexagon>
+
+                        ))}
+                    </Layout>
+                </HexGrid>
+            </div>
+
             <div className="form-container">
                 <form
                     onSubmit={(e) => {
@@ -255,45 +289,12 @@ export default function Tablero(
                             <option value="castillo">Castillo</option>
                         </select>
                     </label>
-                    <button type="submit" disabled={!selectedHex || !selectedTerritory}>
+                    <button type="btn-crear" disabled={!selectedHex || !selectedTerritory}>
                         Asignar Territorio
                     </button>
                 </form>
             </div>
 
-            <div className="game-board">
-                <HexGrid width={750} height={700} viewBox="-50 -50 100 100">
-                    <Layout
-                        size={{ x: 6, y: 6 }}
-                        flat={false}
-                        spacing={1.1}
-                        origin={{ x: 0, y: 0 }}
-                    >
-                        {tablero && tablero.casillas.map((casilla, i) => (
-                            <Hexagon
-                                key={i}
-                                q={casilla.q}
-                                s={casilla.s}
-                                r={casilla.r}
-                                className={`hexagon ${casilla.territorio ? `territory-${casilla.territorio}` : ""}`}
-                                onMouseEnter={() => setHoveredHex(i)}
-                                onMouseLeave={() => setHoveredHex(null)}
-                                onClick={() => handleHexClick(casilla.q, casilla.r, casilla.s)}
-                            >
-                                {(casilla.tipoCasilla !== "EMPTY" || casilla.territorio) && (
-                                    <Text className="hexagon-text">
-                                    {casilla?.territorio 
-                                      ? casilla.territorio 
-                                      : (casilla?.tipoCasilla === "POWER_INTERROGATION" && "❓") ||
-                                        (casilla?.tipoCasilla === "POWER_PLUSMINUS" && "+1 / -1")}
-                                  </Text>
-                                )}
-                            </Hexagon>
-
-                        ))}
-                    </Layout>
-                </HexGrid>
-            </div>
         </div>
     );
 }
