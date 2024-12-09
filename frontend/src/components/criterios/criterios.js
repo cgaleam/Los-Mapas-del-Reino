@@ -6,13 +6,19 @@ import dice3 from '../../static/images/components/criterios/dice3.png';
 import dice4 from '../../static/images/components/criterios/dice4.png';
 import dice5 from '../../static/images/components/criterios/dice5.png';
 import dice6 from '../../static/images/components/criterios/dice6.png';
-import 'frontend/src/static/css/components/criterios/criterios.css'
+import '../../static/css/components/criterios/criterios.css';
+import { useParams } from "react-router-dom";
 
 export default function Criterios() {
+    const { gameId, userId } = useParams(); 
     const [dadoA1, setDadoA1] = useState(null);
     const [dadoA2, setDadoA2] = useState(null);
     const [dadoB1, setDadoB1] = useState(null);
     const [dadoB2, setDadoB2] = useState(null);
+    const [CriterioA1, setCriterioA1] = useState(null);
+    const [CriterioA2, setCriterioA2] = useState(null);
+    const [CriterioB1, setCriterioB1] = useState(null);
+    const [CriterioB2, setCriterioB2] = useState(null);
     const [isRollingA1, setIsRollingA1] = useState(false);
     const [isRollingA2, setIsRollingA2] = useState(false);
     const [isRollingB1, setIsRollingB1] = useState(false);
@@ -75,6 +81,29 @@ export default function Criterios() {
             setHasRolledB2(true);
         }, 3000);
     };
+
+    const mapNumberToEnum = (num) => {
+        switch (num) {
+            case 1: return 'UNO';
+            case 2: return 'DOS';
+            case 3: return 'TRES';
+            case 4: return 'CUATRO';
+            case 5: return 'CINCO';
+            case 6: return 'SEIS';
+            default: return 'Numero no reconocido';
+        }
+    };
+
+    async function creaYEnviaTablero() {
+        const cuerpo = {
+          playerId: userId,
+          gameId: gameId,
+          criterioA1: mapNumberToEnum(dadoA1),
+          criterioA2: mapNumberToEnum(dadoA2),
+          criterioB1: mapNumberToEnum(dadoB1),
+          criterioB2: mapNumberToEnum(dadoB2),
+        };
+        console.log(cuerpo);
 
     return (
         <div className='home-page-container'>
@@ -190,4 +219,5 @@ export default function Criterios() {
             </div>
         </div>
     );
+}
 }
