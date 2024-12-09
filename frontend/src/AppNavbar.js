@@ -3,6 +3,7 @@ import { Navbar, NavbarBrand, NavLink, NavItem, Nav, NavbarText, NavbarToggler, 
 import { Link } from 'react-router-dom';
 import tokenService from './services/token.service';
 import jwt_decode from "jwt-decode";
+import rules from 'frontend/src/static/images/rules.jpg';
 
 function AppNavbar() {
     const [roles, setRoles] = useState([]);
@@ -11,6 +12,8 @@ function AppNavbar() {
     const [collapsed, setCollapsed] = useState(true);
 
     const toggleNavbar = () => setCollapsed(!collapsed);
+
+    const [showImage, setShowImage] = useState(false);
 
     useEffect(() => {
         if (jwt) {
@@ -50,6 +53,37 @@ function AppNavbar() {
                 <NavItem>
                 <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Planes</NavLink>
                 </NavItem>
+                <NavItem>
+                <NavLink 
+                    style={{ color: "white", cursor: "pointer" }} id="rules" onClick={() => setShowImage(!showImage)} > Reglas
+                </NavLink>
+                </NavItem>
+                    {showImage && (
+                        <div
+                            style={{
+                                position: "absolute", 
+                                top: "100%", 
+                                left: "0", 
+                                zIndex: 10, 
+                                width: "100%", 
+                                height: "auto", 
+                                backgroundSize: "cover", 
+                                backgroundPosition: "center", 
+                                backgroundRepeat: "no-repeat", 
+                                padding: "10px", 
+                            }} 
+                        >
+                            <img
+                                src={rules} 
+                                alt="Reglas"
+                                style={{
+                                    width: "100%", 
+                                    height: "auto",
+                                    borderRadius: "8px",
+                                }}
+                            />
+                        </div>
+                    )}
                 </>
             )
         }
@@ -64,6 +98,7 @@ function AppNavbar() {
                 <NavItem>
                     <NavLink style={{ color: "white" }} id="login" tag={Link} to="/login">Iniciar sesión</NavLink>
                 </NavItem>
+                
             </>
         )
     } else {
