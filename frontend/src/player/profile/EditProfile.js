@@ -102,6 +102,15 @@ export default function EditProfile() {
             value={player.email || ""}
             onChange={handleChange}
           />
+          <h2>Contraseña:</h2>
+          <Input
+            type="password"
+            required
+            name="password"
+            id="password"
+            value={player.password || ""}
+            onChange={handleChange}
+          />
         </div>
         <Button color="primary" type="submit">
           Guardar Cambios
