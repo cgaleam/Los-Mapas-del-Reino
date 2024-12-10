@@ -1,22 +1,24 @@
+/* El contenedor principal de la página */
 .board-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: -1;
-    background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('../../images/home_background.png');
-    background-size: cover;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-  }
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('../../images/home_background.png');
+  background-size: cover;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
 
-  .hexagon {
-    fill: rgba(180, 180, 180, 0.2); 
-    stroke: #000;
-    stroke-width: 0.8;
+/* Estilos de los hexágonos */
+.hexagon {
+  fill: rgba(180, 180, 180, 0.2);
+  stroke: #000;
+  stroke-width: 0.8;
 }
 
 .hexagon-hover {
@@ -25,15 +27,53 @@
   fill-opacity: 0.5;
 }
 
+/* Estilos del texto dentro de los hexágonos */
 .hexagon-text {
-  font-family: Arial, sans-serif; /* Fuente simple y clara */
-  font-size: 0.18em; /* Escala relativa al tamaño del hexágono */
-  font-weight: 400; /* Peso de línea más delgada */
-  text-anchor: middle; /* Centrar horizontalmente */
-  dominant-baseline: central; /* Centrar verticalmente */
-  pointer-events: none; /* Evitar interferencias con eventos de clic */
-  fill: #000000; /* Sin relleno dentro de los números */
-  stroke: #000000; /* Color del contorno del texto */
-  stroke-width: 0.2; /* Grosor de la línea del texto */
+  font-family: Arial, sans-serif;
+  font-size: 0.18em;
+  font-weight: 400;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  fill: #000000;
+  stroke: #000000;
+  stroke-width: 0.2;
 }
 
+/* Nuevas reglas para los elementos en la parte inferior */
+.form-container label, 
+.form-container input, 
+.form-container select, 
+.form-container button {
+  color: #ffffff; /* Cambiar color de texto a blanco */
+}
+
+.form-container button {
+  background-color: #333333; /* Fondo oscuro para los botones */
+  border: 1px solid #ffffff; /* Borde blanco */
+  padding: 10px;
+  cursor: pointer;
+  color: #ffffff; /* Asegura que el texto sea blanco */
+}
+
+.form-container button:hover {
+  background-color: #555555; /* Cambia a un gris más claro cuando el botón está en hover */
+}
+
+.form-container label {
+  font-weight: bold; /* Negrita en las etiquetas */
+  color: #ffffff; /* Color blanco para las etiquetas */
+}
+
+.form-container input, 
+.form-container select {
+  background-color: #222222; /* Fondo oscuro para los inputs */
+  border: 1px solid #ffffff; /* Borde blanco */
+  padding: 5px;
+  color: #ffffff; /* Asegura que el texto dentro de los inputs también sea blanco */
+}
+
+.form-container {
+  margin-top: 20px; /* Separación de los formularios */
+  color: #ffffff; /* Cambia el color del texto en todo el contenedor */
+}
