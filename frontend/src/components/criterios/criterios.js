@@ -44,7 +44,6 @@ export default function Criterios() {
                 const boardData = await response.json();
 
                 if (boardData && boardData.length > 0) {
-                    // Si existe, redirigir a él
                     navigate(`/matches/${matchId}/${playerId}`);
                 }
             } catch (error) {

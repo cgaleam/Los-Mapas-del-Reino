@@ -5,31 +5,84 @@ import { HexGrid, Layout, Hexagon, Text } from "react-hexgrid";
 import '../../static/css/board/board.css';
 import InterrogationModal from "./utils/InterrogationModal";
 import getErrorModal from "../../util/getErrorModal";
+import tokenService from '../../services/token.service';
+import dice_rolling from '../../static/images/components/criterios/dice_rolling.gif';
+import dice1 from '../../static/images/components/criterios/dice1.png';
+import dice2 from '../../static/images/components/criterios/dice2.png';
+import dice3 from '../../static/images/components/criterios/dice3.png';
+import dice4 from '../../static/images/components/criterios/dice4.png';
+import dice5 from '../../static/images/components/criterios/dice5.png';
+import dice6 from '../../static/images/components/criterios/dice6.png';
 
-export default function Tablero(
-    {
-        onClose,
-        idTablero,
-    }
-) {
+export default function Tablero({
+    onClose,
+    idTablero
+}) {
+    const jwt = tokenService.getLocalAccessToken();
     const { matchId, playerId } = useParams(); 
     const [tablero, setTablero] = useState(null);
     const [hoveredHex, setHoveredHex] = useState(null);
     const [dados, setDados] = useState([]);
-    const [poderMasMenos, setPoderMasMenos] = useState(0);
     const [visible, setVisible] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
-    const modal = getErrorModal(setVisible, visible, errorMessage);
+    const [selectedHex, setSelectedHex] = useState(null);
+    const [selectedTerritory, setSelectedTerritory] = useState("");
+    const [esCreador, setEsCreador] = useState(false);
+    const [length, setLength] = useState(false);
     const [dado1, setDado1] = useState(null);
     const [dado2, setDado2] = useState(null);
     const [dado3, setDado3] = useState(null);
     const [dado4, setDado4] = useState(null);
-    const [poderInterrogacion, setPoderInterrogacion] = useState(false);
-    const [boardId, setBoardId] = useState(null);
+    const [isRolling1, setIsRolling1] = useState(false);
+    const [isRolling2, setIsRolling2] = useState(false);
+    const [isRolling3, setIsRolling3] = useState(false);
+    const [isRolling4, setIsRolling4] = useState(false);
+    const [hasRolled1, setHasRolled1] = useState(false);
+    const [hasRolled2, setHasRolled2] = useState(false);
+    const [hasRolled3, setHasRolled3] = useState(false);
+    const [hasRolled4, setHasRolled4] = useState(false);
 
-    const [selectedHex, setSelectedHex] = useState(null);
-    const [selectedTerritory, setSelectedTerritory] = useState("");
+    const lanzarDado1 = () => {
+        if (hasRolled1) return;
+        setIsRolling1(true);
+        setTimeout(() => {
+            setDado1(Math.floor(Math.random() * 6) + 1);
+            setIsRolling1(false);
+            setHasRolled1(true);
+        }, 3000);
+    };
 
+    const lanzarDado2 = () => {
+        if (hasRolled2) return;
+        setIsRolling2(true);
+        setTimeout(() => {
+            setDado2(Math.floor(Math.random() * 6) + 1);
+            setIsRolling2(false);
+            setHasRolled2(true);
+        }, 3000);
+    };
+
+    const lanzarDado3 = () => {
+        if (hasRolled3) return;
+        setIsRolling3(true);
+        setTimeout(() => {
+            setDado3(Math.floor(Math.random() * 6) + 1);
+            setIsRolling3(false);
+            setHasRolled3(true);
+        }, 3000);
+    };
+
+    const lanzarDado4 = () => {
+        if (hasRolled4) return;
+        setIsRolling4(true);
+        setTimeout(() => {
+            setDado4(Math.floor(Math.random() * 6) + 1);
+            setIsRolling4(false);
+            setHasRolled4(true);
+        }, 3000);
+    };
+
+    const modal = getErrorModal(setVisible, visible, errorMessage);
 
     useEffect(() => {
         const generateHexagonCoordinates = (radius) => {
@@ -64,111 +117,61 @@ export default function Tablero(
         setTablero(basicTablero);
     }, []);
 
-    
-    //poder masmenos
-    const handleIncrement = (index) => {
-        if (poderMasMenos > 0) {
-            const nuevosDados = [...dados];
-            nuevosDados[index] += 1;
-            setDados(nuevosDados);
-            setPoderMasMenos(poderMasMenos - 1);
-        }
-    };
+    useEffect(() => {
+        const fetchMatchData = async () => {
+            try {
+                const response = await fetch(`/api/v1/matches/${matchId}`, {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${jwt}`,
+                        "Content-Type": "application/json"
+                    },
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    setEsCreador(Number(data.creator.id) === Number(playerId));
+                    setLength(data.players.length)
+                } else {
+                    console.error("Error al obtener los datos del match:", response.statusText);
+                }
+            } catch (error) {
+                console.error("Error al realizar el fetch del match:", error);
+            }
+        };
 
-    const handleDecrement = (index) => {
-        if (poderMasMenos > 0 && dados[index] > 1) {
-            const nuevosDados = [...dados];
-            nuevosDados[index] -= 1;
-            setDados(nuevosDados);
-            setPoderMasMenos(poderMasMenos - 1);
-        }
-    };
-    
-    //   function buttonsPerDices(dados) {
-    //     if (tableroLleno === true && poderMasMenos === 0) {
-    //       return (
-    //         <button className="tile-button" onClick={() => modifyDices(0)}>
-    //           No puedes colocar más casillas, anuncia que has terminado
-    //         </button>
-    //       );
-    //     } else {
-    //       return (
-    //         <div
-    //           style={{
-    //             display: "flex",
-    //             flexWrap: "wrap",
-    //             justifyContent: "center",
-    //           }}
-    //         >
-    //           {dados.map((valorDado, index) => (
-    //             <div
-    //               key={index}
-    //               style={{
-    //                 display: "flex",
-    //                 flexDirection: "column",
-    //                 alignItems: "center",
-    //                 margin: "10px",
-    //               }}
-    //             >
-    //               <button
-    //                 className="tile-button"
-    //                 onClick={() => modifyDices(valorDado)}
-    //                 style={{ marginBottom: "10px" }}
-    //               >
-    //                 {valorDado}
-    //               </button>
-    //               <div>
-    //                 {poderMasMenos > 0 && (
-    //                   <button
-    //                     className="increment-button "
-    //                     onClick={() => handleIncrement(index)}
-    //                     style={{ marginRight: "5px" }}
-    //                   >
-    //                     +
-    //                   </button>
-    //                 )}
-    //                 {poderMasMenos > 0 && valorDado > 1 && (
-    //                   <button
-    //                     className="decrement-button"
-    //                     onClick={() => handleDecrement(index)}
-    //                   >
-    //                     -
-    //                   </button>
-    //                 )}
-    //               </div>
-    //             </div>
-    //           ))}
-    //         </div>
-    //       );
-    //     }
-    //   }
-
-    // function modifyDices(dado) {
-    //     if (casillasDisponibles < dado) {
-    //       showError("No puedes colocar más casillas de las disponibles");
-    //       setVisible(true);
-    //     } else {
-    //       setNumeroCasillasSeleccionado(dado);
-    //       setPuedeElegir(false);
-    //       // Encuentra el índice del primer dado que coincide con el valor dado
-    
-    //       // Si se encontró un dado que coincide, elimínalo
-    //       if (isActive === true) {
-    //         const index = dados.findIndex((valorDado) => valorDado === dado);
-    //         if (index !== -1) {
-    //           dados.splice(index, 1);
-    //         }
-    //       }
-    //     }
-    //   }
+        fetchMatchData();
+    }, [matchId, playerId]);
 
     const handleHexClick = (q, r, s) => {
         console.log(`Click en q:${q}, r:${r}, s:${s}`);
         setSelectedHex({ q, r, s });
     };
 
+    const isNeighborOccupied = (q, r, s) => {
+        const neighbors = [
+            { q: q + 1, r: r - 1, s: s },
+            { q: q - 1, r: r + 1, s: s },
+            { q: q, r: r - 1, s: s + 1 },
+            { q: q, r: r + 1, s: s - 1 },
+            { q: q + 1, r: r, s: s - 1 },
+            { q: q - 1, r: r, s: s + 1 },
+        ];
+
+        return neighbors.some((neighbor) =>
+            tablero.casillas.some(
+                (casilla) =>
+                    casilla.q === neighbor.q &&
+                    casilla.r === neighbor.r &&
+                    casilla.s === neighbor.s &&
+                    casilla.territorio
+            )
+        );
+    };
+
     const handleAssignTerritory = () => {
-        if (selectedHex && selectedTerritory) {
+        if (!selectedHex || !selectedTerritory) return;
+
+        if (isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s) || tablero.casillas.every((casilla) => !casilla.territorio)) {
             setTablero((prevTablero) => {
                 const updatedCasillas = prevTablero.casillas.map((casilla) => {
                     if (
@@ -185,24 +188,24 @@ export default function Tablero(
 
             setSelectedHex(null);
             setSelectedTerritory("");
+        } else {
+            alert("Debes seleccionar una casilla adyacente a un territorio ya asignado.");
         }
+    };
+
+    const tirarDadosIniciales = () => {
+        const nuevosDados = Array.from({ length: length }, () => Math.ceil(Math.random() * 6));
+        setDados(nuevosDados);    
+        console.log("Dados iniciales lanzados:", nuevosDados);
+    };
+
+    const hayTerritoriosAsignados = () => {
+        return tablero?.casillas.some(casilla => casilla.territorio);
     };
 
     return (
         <div className="board-container">
             {modal}
-
-            <div>
-                <InterrogationModal
-                    visible={poderInterrogacion}
-                    onClose={() => setPoderInterrogacion(false)}
-                    dado1={dado1}
-                    dado2={dado2}
-                    dado3={dado3}
-                    dado4={dado4}
-                    idTablero={boardId}
-                />
-            </div>
 
             <div className="game-board">
                 <HexGrid width={750} height={700} viewBox="-50 -50 100 100">
@@ -225,18 +228,26 @@ export default function Tablero(
                             >
                                 {(casilla.tipoCasilla !== "EMPTY" || casilla.territorio) && (
                                     <Text className="hexagon-text">
-                                    {casilla?.territorio 
-                                      ? casilla.territorio 
-                                      : (casilla?.tipoCasilla === "POWER_INTERROGATION" && "❓") ||
-                                        (casilla?.tipoCasilla === "POWER_PLUSMINUS" && "+1 / -1")}
-                                  </Text>
+                                        {casilla?.territorio 
+                                          ? casilla.territorio 
+                                          : (casilla?.tipoCasilla === "POWER_INTERROGATION" && "❓") ||
+                                            (casilla?.tipoCasilla === "POWER_PLUSMINUS" && "+1 / -1")}
+                                    </Text>
                                 )}
                             </Hexagon>
-
                         ))}
                     </Layout>
                 </HexGrid>
             </div>
+
+            {esCreador && !hayTerritoriosAsignados() && (
+                <div>
+                    <button onClick={tirarDadosIniciales}>
+                        Tirar dados iniciales
+                    </button>
+                    <p>Resultados de los dados: {dados.join(", ")}</p>
+                </div>
+            )}
 
             <div className="form-container">
                 <form
@@ -289,12 +300,9 @@ export default function Tablero(
                             <option value="castillo">Castillo</option>
                         </select>
                     </label>
-                    <button type="btn-crear" disabled={!selectedHex || !selectedTerritory}>
-                        Asignar Territorio
-                    </button>
+                    <button type="submit">Asignar Territorio</button>
                 </form>
             </div>
-
         </div>
     );
 }
