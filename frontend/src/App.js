@@ -18,7 +18,7 @@ import MatchList from "./player/matches/MatchList";
 import PrivateRoute from "./privateRoute";
 import PlanList from "./public/plan";
 import PlayerMatches from "./player/matches";
-import Tablero from "./components/tablero/tablero";
+import Tablero from "./components/board/index";
 import Lobby from "./lobby/Lobby"
 import ProfileList from "./player/profile/ProfileList"
 import DeveloperList from "./developers";
@@ -123,8 +123,8 @@ function App() {
           <Route path="/reglas" element={<Reglas/>}/>
           <Route path="/matches/started" element={<StartedMatchesList/>}/>
           <Route path="/matches/finished" element={<FinishedMatchesList/>}/>
-          <Route path="/tablero/:lobbyId" element={<Tablero />} />
-          <Route path="/criterios" element={<Criterios />} />
+          <Route path="/matches/:matchId/:playerId" element={<Tablero />} />
+          <Route path="/matches/:matchId" element={<Criterios />} />
           <Route path="/lobbies/:lobbyId" element={<Lobby />} />
           <Route path="/joinLobby" element={<JoinLobby />} />
           <Route path="/profileList" element={<ProfileList />} />

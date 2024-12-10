@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import dice_rolling from '../../static/images/components/criterios/dice_rolling.gif';
 import dice1 from '../../static/images/components/criterios/dice1.png';
 import dice2 from '../../static/images/components/criterios/dice2.png';
@@ -6,11 +6,15 @@ import dice3 from '../../static/images/components/criterios/dice3.png';
 import dice4 from '../../static/images/components/criterios/dice4.png';
 import dice5 from '../../static/images/components/criterios/dice5.png';
 import dice6 from '../../static/images/components/criterios/dice6.png';
-import '../../static/css/components/criterios/criterios.css';
-import { useParams } from "react-router-dom";
+import { useNavigate, Link } from 'react-router-dom';
+import tokenService from '../../services/token.service';
+import { useParams } from 'react-router-dom';
 
 export default function Criterios() {
-    const { gameId, userId } = useParams(); 
+    const { matchId } = useParams();
+    const jwt = tokenService.getLocalAccessToken();
+    const navigate = useNavigate();
+    const user = tokenService.getUser();
     const [dadoA1, setDadoA1] = useState(null);
     const [dadoA2, setDadoA2] = useState(null);
     const [dadoB1, setDadoB1] = useState(null);
@@ -27,6 +31,49 @@ export default function Criterios() {
     const [hasRolledA2, setHasRolledA2] = useState(false);
     const [hasRolledB1, setHasRolledB1] = useState(false);
     const [hasRolledB2, setHasRolledB2] = useState(false);
+    const [playerId, setPlayerId] = useState(null);
+
+    useEffect(() => {
+        async function checkBoard() {
+            try {
+                const response = await fetch(`/api/v1/boards/${matchId}/${playerId}`, {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${jwt}`,
+                        "Content-Type": "application/json"
+                    },
+                });
+
+                const boardData = await response.json();
+
+                if (boardData && boardData.length > 0) {
+                    navigate(`/matches/${matchId}/${playerId}`);
+                }
+            } catch (error) {
+                console.error('Error al verificar el tablero:', error);
+            }
+        }
+
+        if (playerId && matchId) {
+            checkBoard();
+        }
+    }, [matchId, playerId, jwt, navigate]);
+
+    useEffect(() => {
+        async function fetchPlayer() {
+            const playerResponse = await fetch(`/api/v1/players/user/${user.id}`, {
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+            const playerData = await playerResponse.json();
+            if (playerData) {
+                setPlayerId(playerData.id);
+            }
+        }
+        fetchPlayer();
+    }, []);
 
     const lanzarDadoA1 = () => {
         if (hasRolledA1) return;
@@ -81,7 +128,7 @@ export default function Criterios() {
             setHasRolledB2(true);
         }, 3000);
     };
-
+    
     const mapNumberToEnum = (num) => {
         switch (num) {
             case 1: return 'UNO';
@@ -104,6 +151,34 @@ export default function Criterios() {
           criterioB2: mapNumberToEnum(dadoB2),
         };
         console.log(cuerpo);
+
+    const crearTablero = async () => {
+        // Verificar si matchId y playerId existen en localStorage
+        console.log(matchId);
+        console.log(playerId)
+
+        try {
+            const response = await fetch(`/api/v1/boards?matchId=${matchId}&playerId=${playerId}`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json",
+                },
+            });
+
+            if (!response.ok) {
+                throw new Error('Error al crear el tablero');
+            }
+
+            const boardData = await response.json();
+
+            // Redirigir a la pantalla del jugador correspondiente
+            navigate(`/matches/${matchId}/${playerId}`);
+        } catch (error) {
+            console.error('Error al crear el tablero:', error);
+            alert('Hubo un problema al crear el tablero.');
+        }
+    };
 
     return (
         <div className='home-page-container'>
@@ -217,6 +292,9 @@ export default function Criterios() {
             </div>
             </div>
             </div>
+            <button onClick={crearTablero} className="btn-crear">
+                Crear Tablero
+            </button>
         </div>
     );
 }

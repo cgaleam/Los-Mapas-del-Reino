@@ -84,9 +84,11 @@ export default function Lobby() {
         }
     }
 
+
     useEffect(() => {
         if (match && match.creator.id === playerId) {
             setCreatorCondition(true);
+
         }
     }, [match, playerId]);
 
