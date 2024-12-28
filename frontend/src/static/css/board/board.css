@@ -77,3 +77,9 @@
   margin-top: 20px; /* Separación de los formularios */
   color: #ffffff; /* Cambia el color del texto en todo el contenedor */
 }
+
+.territory-image {
+  display: block;
+  margin: auto;
+}
+

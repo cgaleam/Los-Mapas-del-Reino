@@ -41,6 +41,10 @@ export default function Tablero({
     const [hasRolled2, setHasRolled2] = useState(false);
     const [hasRolled3, setHasRolled3] = useState(false);
     const [hasRolled4, setHasRolled4] = useState(false);
+    const [criteriaA1, setCriteriaA1] = useState(null);
+    const [criteriaA2, setCriteriaA2] = useState(null);
+    const [criteriaB1, setCriteriaB1] = useState(null);
+    const [criteriaB2, setCriteriaB2] = useState(null);
 
     const lanzarDado1 = () => {
         if (hasRolled1) return;
@@ -131,6 +135,10 @@ export default function Tablero({
                     const data = await response.json();
                     setEsCreador(Number(data.creator.id) === Number(playerId));
                     setLength(data.players.length)
+                    setCriteriaA1(data.criteriaA1)
+                    setCriteriaA2(data.criteriaA2)
+                    setCriteriaB1(data.criteriaB1)
+                    setCriteriaB2(data.criteriaB2)
                 } else {
                     console.error("Error al obtener los datos del match:", response.statusText);
                 }
@@ -246,8 +254,11 @@ export default function Tablero({
                         Tirar dados iniciales
                     </button>
                     <p>Resultados de los dados: {dados.join(", ")}</p>
+                    
                 </div>
             )}
+
+            <p style={{ color: 'white' }}>Criterios: {criteriaA1}, {criteriaA2}, {criteriaB1}, {criteriaB2}</p>
 
             <div className="form-container">
                 <form

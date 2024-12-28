@@ -63,6 +63,10 @@ public class MatchRestController {
         match.setWinner(null);
         match.setStartDate(LocalDateTime.now());
         match.setFinishDate(null);
+        match.setCriteriaA1(null);
+        match.setCriteriaA2(null);
+        match.setCriteriaB1(null);
+        match.setCriteriaB2(null);
         matchService.save(match);
         return new ResponseEntity<>(match, HttpStatus.CREATED);
     }

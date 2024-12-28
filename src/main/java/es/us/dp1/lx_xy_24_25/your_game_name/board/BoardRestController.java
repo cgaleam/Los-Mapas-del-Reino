@@ -1,6 +1,7 @@
 package es.us.dp1.lx_xy_24_25.your_game_name.board;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -120,30 +121,47 @@ public class BoardRestController {
     }
 
     @PostMapping
-    public ResponseEntity<Board> createBoard(@RequestParam("matchId") int matchId, @RequestParam("playerId") int playerId) {
-        try {
-            Match match = matchRepository.findById(matchId)
-                    .orElseThrow(() -> new RuntimeException("Partida no encontrada"));
-            Player player = playerRepository.findById(playerId)
-                    .orElseThrow(() -> new RuntimeException("Jugador no encontrado"));
+public ResponseEntity<Board> createBoard(@RequestBody BoardRequest boardRequest) {
+    try {
+        // Buscar partida y jugador
+        Match match = matchRepository.findById(boardRequest.getMatchId())
+                .orElseThrow(() -> new RuntimeException("Partida no encontrada"));
+        Player player = playerRepository.findById(boardRequest.getPlayerId())
+                .orElseThrow(() -> new RuntimeException("Jugador no encontrado"));
 
-            Board board = new Board();
-            board.setMatch(match);
-            board.setPlayer(player);
-            board.setScore(0);
-            board.setCriteriaA1(null);
-            board.setCriteriaA2(null);
-            board.setCriteriaB1(null);
-            board.setCriteriaB2(null);
 
-            Board savedBoard = boardRepository.save(board);
-
-            return ResponseEntity.status(HttpStatus.CREATED).body(savedBoard);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        // Si los criterios no están definidos en la partida, guardarlos
+        if (match.getCriteriaA1() == null || match.getCriteriaA2() == null ||
+            match.getCriteriaB1() == null || match.getCriteriaB2() == null) {
+            
+            // Guardar los criterios enviados en la partida
+            match.setCriteriaA1(boardRequest.getCriteriaA1());
+            match.setCriteriaA2(boardRequest.getCriteriaA2());
+            match.setCriteriaB1(boardRequest.getCriteriaB1());
+            match.setCriteriaB2(boardRequest.getCriteriaB2());
+            
+            matchRepository.save(match); // Actualizar la partida
         }
+
+        // Crear nuevo tablero con los criterios de la partida
+        Board board = new Board();
+        board.setMatch(match);
+        board.setPlayer(player);
+        board.setScore(0);
+        board.setCriteriaA1(match.getCriteriaA1());
+        board.setCriteriaA2(match.getCriteriaA2());
+        board.setCriteriaB1(match.getCriteriaB1());
+        board.setCriteriaB2(match.getCriteriaB2());
+
+        Board savedBoard = boardRepository.save(board);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedBoard);
+    } catch (Exception e) {
+        e.printStackTrace();
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
     }
+}
+
 
     @MessageMapping("boards/create/{gameId}")
     @SendTo("/topic/boards/create/{gameId}")

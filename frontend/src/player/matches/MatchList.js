@@ -58,48 +58,112 @@ export default function MatchList() {
 
     return (
         <div className="matchList-page-container">
-            <h1>Partidas disponibles</h1>
-            {matches.length === 0 && <h2>No hay partidas disponibles</h2>}
-            {matches.length > 0 && (
-                <div className="hero-div">
-                    <div className='scrollable-div'>
-                        <table style={{
-                            maxWidth: '100%',
-                            margin: 'auto',
-                            tableLayout: 'fixed',
-                        }}>
-                            <thead>
-                                <tr>
-                                    <th style={{ paddingRight: '30px', paddingBottom: '5px', paddingTop: '5px', fontSize: '30px' }}>Jugadores</th>
-                                    <th style={{ paddingRight: '30px', paddingBottom: '5px', paddingTop: '5px', fontSize: '30px' }}>Creador</th>
-                                    <th style={{ paddingRight: '30px', paddingBottom: '5px', paddingTop: '5px', fontSize: '30px' }}>Restantes</th>
+    <h1 style={{ fontSize: '28px', textAlign: 'center', marginBottom: '20px' }}>Partidas disponibles</h1>
+    {matches.length === 0 && (
+        <h2 style={{ fontSize: '22px', textAlign: 'center' }}>No hay partidas disponibles</h2>
+    )}
+    {matches.length > 0 && (
+        <div className="hero-div" style={{ width: '100%', padding: '0', margin: '0' }}>
+            <div className="scrollable-div" style={{ overflowX: 'auto', padding: '10px' }}>
+                <table style={{
+                    width: '100%',
+                    margin: '0 auto',
+                    borderCollapse: 'collapse',
+                    fontSize: '20px', // Tamaño de letra más grande
+                }}>
+                    <thead>
+                        <tr>
+                            <th style={{
+                                padding: '15px',
+                                fontSize: '22px', // Aumentar tamaño de letra en encabezados
+                                textAlign: 'left',
+                                borderBottom: '2px solid gray'
+                            }}>
+                                Jugadores
+                            </th>
+                            <th style={{
+                                padding: '15px',
+                                fontSize: '22px',
+                                textAlign: 'left',
+                                borderBottom: '2px solid gray'
+                            }}>
+                                Creador
+                            </th>
+                            <th style={{
+                                padding: '15px',
+                                fontSize: '22px',
+                                textAlign: 'left',
+                                borderBottom: '2px solid gray'
+                            }}>
+                                Restantes
+                            </th>
+                            <th style={{
+                                padding: '15px',
+                                fontSize: '22px',
+                                textAlign: 'left',
+                                borderBottom: '2px solid gray'
+                            }}>
+                                Acción
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {Array.isArray(matches) &&
+                            matches.map((match, index) => (
+                                <tr key={index} style={{
+                                    borderBottom: '1px solid #ddd',
+                                }}>
+                                    <td style={{
+                                        padding: '15px',
+                                        wordWrap: 'break-word',
+                                    }}>
+                                        {Array.isArray(match.players) &&
+                                            match.players.map((player, playerIndex) => (
+                                                `${player.user.username}${playerIndex < match.players.length - 1 ? ', ' : ''}`
+                                            ))}
+                                    </td>
+                                    <td style={{
+                                        padding: '15px',
+                                    }}>
+                                        {match.creator.user.username}
+                                    </td>
+                                    <td style={{
+                                        padding: '15px',
+                                    }}>
+                                        {4 - match.players.length}
+                                    </td>
+                                    <td style={{
+                                        padding: '15px',
+                                    }}>
+                                        <button
+                                            className="start-match-button"
+                                            onClick={() => joinMatch(match.id)}
+                                            style={{
+                                                padding: '10px 20px',
+                                                fontSize: '18px',
+                                                cursor: 'pointer',
+                                            }}
+                                        >
+                                            Unirse a Partida
+                                        </button>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {Array.isArray(matches) && matches.map((match, index) => (
-                                    <React.Fragment key={index}>
-                                        <tr style={{ borderTop: '2px solid gray', borderBottom: '2px solid gray' }}>
-                                            <td style={{ padding: '20px', fontSize: '25px' }}>
-                                                {Array.isArray(match.players) && match.players.map((player, playerIndex) => (
-                                                    `${player.user.username} ${playerIndex < match.players.length - 1 ? ', ' : ''}`
-                                                ))}
-                                            </td>
-                                            <td style={{ padding: '20px', fontSize: '25px' }}>{match.creator.user.username}</td>
-                                            <td style={{ padding: '20px', fontSize: '25px' }}>{4 - match.players.length}</td>
-                                            <td style={{ padding: '20px', fontSize: '25px' }}>
-                                                <button className='start-match-button' onClick={() => joinMatch(match.id)}>Unirse a Partida</button>
-                                            </td>
-                                        </tr>
-                                    </React.Fragment>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            )}
-            <Link to='/'>
-                <button className='return-button'>Volver</button>
-            </Link>
+                            ))}
+                    </tbody>
+                </table>
+            </div>
         </div>
+    )}
+    <Link to="/">
+        <button className="return-button" style={{
+            marginTop: '20px',
+            fontSize: '18px',
+            padding: '10px 20px',
+        }}>
+            Volver
+        </button>
+    </Link>
+</div>
+
     );
 }

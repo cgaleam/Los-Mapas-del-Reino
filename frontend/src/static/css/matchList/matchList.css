@@ -68,10 +68,11 @@
     table-layout: fixed;
 }
 
-.table-header th {
-    padding: 10px;
-    font-size: 30px;
-    border-bottom: 2px solid gray;
+th, td {
+    text-align: center; /* Centra el contenido de las celdas horizontalmente */
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+    vertical-align: middle; /* Centra el contenido verticalmente */
 }
 
 .table-row {
