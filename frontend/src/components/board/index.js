@@ -22,13 +22,12 @@ export default function Tablero({
     const { matchId, playerId } = useParams();
     const [tablero, setTablero] = useState(null);
     const [hoveredHex, setHoveredHex] = useState(null);
-    const [dados, setDados] = useState([]);
     const [visible, setVisible] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
     const [selectedHex, setSelectedHex] = useState(null);
     const [selectedTerritory, setSelectedTerritory] = useState("");
     const [esCreador, setEsCreador] = useState(false);
-    const [length, setLength] = useState(false);
+    const [length, setLength] = useState(null);
     const [dado1, setDado1] = useState(null);
     const [dado2, setDado2] = useState(null);
     const [dado3, setDado3] = useState(null);
@@ -214,12 +213,6 @@ export default function Tablero({
         }
     };
 
-    const tirarDadosIniciales = () => {
-        const nuevosDados = Array.from({ length: length }, () => Math.ceil(Math.random() * 6));
-        setDados(nuevosDados);
-        console.log("Dados iniciales lanzados:", nuevosDados);
-    };
-
     const hayTerritoriosAsignados = () => {
         return tablero?.casillas.some(casilla => casilla.territorio);
     };
@@ -265,6 +258,7 @@ export default function Tablero({
                 <div className='dados'>
                     <div className='elements-container'>
                         <div className='imagenes'>
+                            {/* Dado 1 */}
                             {isRolling1 ? (
                                 <img src={dice_rolling} alt="Rolling" className='elemento' />
                             ) : (
@@ -289,6 +283,8 @@ export default function Tablero({
                                     )}
                                 </>
                             )}
+
+                            {/* Dado 2 */}
                             {isRolling2 ? (
                                 <img src={dice_rolling} alt="Rolling" className='elemento' />
                             ) : (
@@ -313,6 +309,8 @@ export default function Tablero({
                                     )}
                                 </>
                             )}
+
+                            {/* Dado 3 */}
                             {isRolling3 ? (
                                 <img src={dice_rolling} alt="Rolling" className='elemento' />
                             ) : (
@@ -337,58 +335,67 @@ export default function Tablero({
                                     )}
                                 </>
                             )}
-                            {isRolling4 ? (
-                                <img src={dice_rolling} alt="Rolling" className='elemento' />
-                            ) : (
-                                <>
-                                    {(dado4 === null || dado4 === 1) && (
-                                        <img src={dice1} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                    )}
-                                    {dado4 === 2 && (
-                                        <img src={dice2} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                    )}
-                                    {dado4 === 3 && (
-                                        <img src={dice3} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                    )}
-                                    {dado4 === 4 && (
-                                        <img src={dice4} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                    )}
-                                    {dado4 === 5 && (
-                                        <img src={dice5} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                    )}
-                                    {dado4 === 6 && (
-                                        <img src={dice6} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                    )}
-                                </>
+
+                            {/* Dado 4 (se muestra si length >= 3) */}
+                            {length >= 3 && (
+                                isRolling4 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
+                                ) : (
+                                    <>
+                                        {(dado4 === null || dado4 === 1) && (
+                                            <img src={dice1} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                        {dado4 === 2 && (
+                                            <img src={dice2} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                        {dado4 === 3 && (
+                                            <img src={dice3} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                        {dado4 === 4 && (
+                                            <img src={dice4} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                        {dado4 === 5 && (
+                                            <img src={dice5} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                        {dado4 === 6 && (
+                                            <img src={dice6} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                    </>
+                                )
                             )}
-                            {isRolling5 ? (
-                                <img src={dice_rolling} alt="Rolling" className='elemento' />
-                            ) : (
-                                <>
-                                    {(dado5 === null || dado5 === 1) && (
-                                        <img src={dice1} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                    )}
-                                    {dado5 === 2 && (
-                                        <img src={dice2} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                    )}
-                                    {dado5 === 3 && (
-                                        <img src={dice3} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                    )}
-                                    {dado5 === 4 && (
-                                        <img src={dice4} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                    )}
-                                    {dado5 === 5 && (
-                                        <img src={dice5} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                    )}
-                                    {dado5 === 6 && (
-                                        <img src={dice6} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                    )}
-                                </>
+
+                            {/* Dado 5 (se muestra si length === 4) */}
+                            {length === 4 && (
+                                isRolling5 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
+                                ) : (
+                                    <>
+                                        {(dado5 === null || dado5 === 1) && (
+                                            <img src={dice1} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                        {dado5 === 2 && (
+                                            <img src={dice2} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                        {dado5 === 3 && (
+                                            <img src={dice3} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                        {dado5 === 4 && (
+                                            <img src={dice4} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                        {dado5 === 5 && (
+                                            <img src={dice5} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                        {dado5 === 6 && (
+                                            <img src={dice6} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                    </>
+                                )
                             )}
                         </div>
                     </div>
                 </div>
             )}
+
 
             <p style={{ color: 'white' }}>Criterios: {criteriaA1}, {criteriaA2}, {criteriaB1}, {criteriaB2}</p>
 
