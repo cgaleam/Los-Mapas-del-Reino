@@ -60,7 +60,7 @@ export default function Criterios() {
             // Configurar polling para verificar periódicamente el estado
             const intervalId = setInterval(() => {
                 fetchMatchData();
-            }, 1000); // Intervalo de 3 segundos
+            }, 1000); // Intervalo de 1 segundo
     
             // Limpiar el intervalo al desmontar el componente
             return () => clearInterval(intervalId);
