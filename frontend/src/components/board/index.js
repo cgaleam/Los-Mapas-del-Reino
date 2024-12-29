@@ -14,6 +14,22 @@ import dice4 from '../../static/images/components/criterios/dice4.png';
 import dice5 from '../../static/images/components/criterios/dice5.png';
 import dice6 from '../../static/images/components/criterios/dice6.png';
 
+import bosqueImg from '../../static/images/board/forest.jpg';
+import rioImg from '../../static/images/board/river.jpg';
+import puebloImg from '../../static/images/board/village.jpg';
+import montañaImg from '../../static/images/board/mountain.jpg';
+import praderaImg from '../../static/images/board/grassland.jpg';
+import castilloImg from '../../static/images/board/castle.jpg';
+
+const territoryImages = {
+    bosque: bosqueImg,
+    rio: rioImg,
+    pueblo: puebloImg,
+    montaña: montañaImg,
+    pradera: praderaImg,
+    castillo: castilloImg,
+};
+
 export default function Tablero({
     onClose,
     idTablero
@@ -248,12 +264,25 @@ export default function Tablero({
                                 onClick={() => handleHexClick(casilla.q, casilla.r, casilla.s)}
                             >
                                 {(casilla.tipoCasilla !== "EMPTY" || casilla.territorio) && (
-                                    <Text className="hexagon-text">
-                                        {casilla?.territorio
-                                            ? casilla.territorio
-                                            : (casilla?.tipoCasilla === "POWER_INTERROGATION" && "❓") ||
-                                            (casilla?.tipoCasilla === "POWER_PLUSMINUS" && "+1 / -1")}
-                                    </Text>
+                                    <g>
+                                    {casilla.territorio && (
+                                        <image
+                                            href={territoryImages[casilla.territorio]}
+                                            x="-5"
+                                            y="-5"
+                                            width="10"
+                                            height="10"
+                                            //adapta la imagen al hexágono
+                                            clipPath="polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)"
+                                        />
+                                    )}
+                                    {casilla.tipoCasilla === "POWER_INTERROGATION" && (
+                                        <Text className="hexagon-text">❓</Text>
+                                    )}
+                                    {casilla.tipoCasilla === "POWER_PLUSMINUS" && (
+                                        <Text className="hexagon-text">+1 / -1</Text>
+                                    )}
+                                </g>
                                 )}
                             </Hexagon>
                         ))}
