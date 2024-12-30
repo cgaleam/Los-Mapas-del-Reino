@@ -7,15 +7,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.us.dp1.lx_xy_24_25.your_game_name.player.PlayerRepository;
+
 @Service
 public class MatchService {
 
     MatchRepository mr;
+    PlayerRepository pr;
 
 
     @Autowired
-    public MatchService(MatchRepository mr){
+    public MatchService(MatchRepository mr, PlayerRepository pr){
         this.mr=mr;
+        this.pr=pr;
     }
 
     @Transactional(readOnly=true)
@@ -58,4 +62,25 @@ public class MatchService {
     public void delete(Integer id) {
         mr.deleteById(id);
     }
+
+    @Transactional
+    public void addPlayerToMatch(Integer matchId, Integer playerId) {
+
+        Match match = mr.findById(matchId).orElse(null);
+        if (match != null && match.players.size() < 4 && !match.players.contains(pr.findById(playerId).orElse(null))){
+            match.getPlayers().add(pr.findById(playerId).orElse(null));
+            mr.save(match);
+        }
+
+    }
+
+    @Transactional
+    public void removePlayerFromMatch(Integer matchId, Integer playerId) {
+        Match match = mr.findById(matchId).orElse(null);
+        if (match != null) {
+            match.getPlayers().remove(pr.findById(playerId).orElse(null));
+            mr.save(match);
+        }
+    }
+
 }

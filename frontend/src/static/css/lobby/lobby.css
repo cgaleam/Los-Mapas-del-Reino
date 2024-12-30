@@ -55,6 +55,16 @@
 
 .buttons-container {
     margin-top: 14px;
+    display: flex;
+    justify-content: center; /* Centra horizontalmente */
+    gap: 10px; /* Espaciado entre botones */
+    flex-wrap: wrap; /* Permite que los botones se ajusten en varias filas si es necesario */
+}
+
+.buttons-container button {
+    flex: 1 1 auto; /* Hace que todos los botones tengan el mismo tamaño proporcional */
+    max-width: 200px; /* Limita el ancho máximo de cada botón */
+    text-align: center;
 }
 
 .btn-iniciar, .btn-salir {
@@ -78,4 +88,17 @@
 
 .btn-iniciar:hover, .btn-salir:hover {
     opacity: 0.8;
+}
+.players-list {
+    margin-top: 20px;
+}
+
+.players-list ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.players-list li {
+    margin: 5px 0;
+    font-size: 18px;
 }

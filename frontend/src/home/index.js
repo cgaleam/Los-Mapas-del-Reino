@@ -2,35 +2,89 @@ import React, { useState, useEffect } from 'react';
 import '../App.css';
 import '../static/css/home/home.css';
 import logo from '../static/images/LMDR.jpg';
-import { useNavigate, Link} from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import tokenService from '../services/token.service';
 
 export default function Home() {
+    const jwt = tokenService.getLocalAccessToken();
     const user = tokenService.getUser();
     const navigate = useNavigate();
     const [isAdmin, setIsAdmin] = useState(false);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [isInMatch, setIsInMatch] = useState(false);
+    const [matchId, setMatchId] = useState(null);
 
-    const generateLobbyId = () => {
-        return Math.random().toString(36).substr(2, 6).toUpperCase();
+    const checkIfInMatch = async () => {
+        if (!jwt || !user || !user.id) {
+            console.log("No hay token o usuario no autenticado.");
+            return;
+        }
+        const createdMatchesResponse = await fetch(`/api/v1/matches/created`, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${jwt}`,
+                "Content-Type": "application/json",
+            },
+        });
+
+        const createdMatches = await createdMatchesResponse.json();
+
+        const startedMatchesResponse = await fetch(`/api/v1/matches/started`, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${jwt}`,
+                "Content-Type": "application/json",
+            },
+        });
+
+        const startedMatches = await startedMatchesResponse.json();
+
+        const allMatches = [...createdMatches, ...startedMatches];
+
+        const activeMatch = allMatches.find((match) =>
+            match.players.some((player) => player.user.id === user.id)
+        );
+        if (activeMatch) {
+            setIsInMatch(true); 
+            setMatchId(activeMatch.id); 
+            console.log(`Usuario en partida activa con ID: ${activeMatch.id}`);
+        } else {
+            setIsInMatch(false);
+            console.log("Usuario no está en ninguna partida activa.");
+        }
     };
+    
 
-    // Crear lobby simulando un backend con localStorage
-    const crearLobby = () => {
+    const crearLobby = async () => {
         if (!user.username) {
             alert('Por favor, ingresa tu nombre de usuario.');
             return;
         }
-
-        const newLobbyId = generateLobbyId();
-        const lobbies = JSON.parse(localStorage.getItem('lobbies')) || {};
-
-        lobbies[newLobbyId] = { players: [user.username] };
-        localStorage.setItem('lobbies', JSON.stringify(lobbies));
-
-        navigate(`/lobbies/${newLobbyId}`);
+        if (!jwt) {
+            alert('No estás autenticado. Por favor, inicia sesión.');
+            return;
+        }
+    
+            const response = await fetch(`/api/v1/matches`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+            
+    
+            if (!response.ok) {
+                throw new Error('Error al crear la partida');
+            }
+    
+            const matchData = await response.json();
+            const matchId = matchData.id; 
+    
+            navigate(`/lobbies/${matchId}`);
+        
     };
-
+    
 
     useEffect(() => {
         const jwt = JSON.parse(window.localStorage.getItem("jwt"));
@@ -39,47 +93,70 @@ export default function Home() {
         }
     }, []);
 
+
     const handleUnirmePartida = () => {
         if (!user.username) {
             alert('Por favor, ingresa tu nombre de usuario.');
             return;
         }
-        navigate('/joinLobby');
+        
+        navigate('/matchList');
     };
 
     useEffect(() => {
-        if(isLoggedIn && user.roles[0] === "ADMIN"){
+        if (isLoggedIn && user.roles[0] === "ADMIN") {
             setIsAdmin(true);
         }
+        checkIfInMatch();
     }, [user]);
 
-    return(
+    return (
         <div className="home-page-container">
             <div className="hero-div">
                 <h1>Bienvenido a</h1>
                 <img src={logo} alt="Logo del juego" />
                 <h3>¡A por la Victoria!</h3>
-                <div className="buttons-container">
-                    <button onClick={crearLobby} className="btn-crear">
-                        Crear Partida
-                    </button>
-                    <button onClick={handleUnirmePartida} className="btn-unirme">
-                        Unirme a Partida
-                    </button>
+
+                {!isLoggedIn && (
+                    <p>¡Registrate o inicia sesión para jugar!</p>
+                )}
+
+                {isLoggedIn && (
+                    <div className="buttons-container">
+                        {isInMatch ? (
+                        <div>
+                            <p>Ya estás en una partida</p>
+                            <button onClick={() => navigate(`/lobbies/${matchId}`)} className="start-match-button">
+                                Ir al Lobby
+                            </button>
+                        </div>
+                    ) : (
+                        <>
+                            <button onClick={crearLobby} className="btn-crear">
+                                    Crear Partida
+                                </button>
+                                <button onClick={handleUnirmePartida} className="btn-unirme">
+                                    Unirme a Partida
+                                </button>
+                            </>
+                    )}
                 </div>
+                    )
+                }
+                
 
                 {isAdmin && (
                     <div className='admin-tools'>
                         <p>Admin tools:</p>
                         <Link to="/matches/started">
-                            <button className='start-game-button'>Partidas en curso</button>
+                            <button className='start-match-button'>Partidas en curso</button>
                         </Link>
                         <Link to="/matches/finished">
-                            <button className='start-game-button'>Partidas terminadas</button>
+                            <button className='start-match-button'>Partidas terminadas</button>
                         </Link>
                     </div>
-                    )
-                }
+                )}
+
             </div>
         </div>
     );
