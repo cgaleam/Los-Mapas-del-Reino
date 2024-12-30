@@ -47,9 +47,23 @@ export default function Tablero({
     const [criteriaA2, setCriteriaA2] = useState(null);
     const [criteriaB1, setCriteriaB1] = useState(null);
     const [criteriaB2, setCriteriaB2] = useState(null);
-
+    const [dices, setDices] = useState([null]);
+    const [isCurrentActivePlayer, setIsCurrentActivePlayer] = useState(false);
+    const [isCurrentPlayerTurn, setIsCurrentPlayerTurn] = useState(false);
+    const [matchData, setMatchData] = useState(null);
+    const [availableDices, setAvailableDices] = useState([dado1, dado2, dado3, dado4, dado5]);
+    const [activePlayerDice, setActivePlayerDice] = useState(null);
+    const [numTerritorioASeleccionar, setNumTerritorioASeleccionar] = useState(null);
+    
     const lanzarDado1 = () => {
-        if (hasRolled1) return;
+        if (dado1=== 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
+            return;
+        }
+        if (hasRolled1) {
+            setNumTerritorioASeleccionar(dado1);
+            setDado1(0);
+            return;
+        }
         setIsRolling1(true);
         setTimeout(() => {
             setDado1(Math.floor(Math.random() * 6) + 1);
@@ -59,7 +73,14 @@ export default function Tablero({
     };
 
     const lanzarDado2 = () => {
-        if (hasRolled2) return;
+        if (dado1=== 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
+            return;
+        }
+        if (hasRolled2) {
+            setNumTerritorioASeleccionar(dado2);
+            setDado2(0);
+            return;
+        }
         setIsRolling2(true);
         setTimeout(() => {
             setDado2(Math.floor(Math.random() * 6) + 1);
@@ -69,7 +90,14 @@ export default function Tablero({
     };
 
     const lanzarDado3 = () => {
-        if (hasRolled3) return;
+        if (dado1 === 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
+            return;
+        }
+        if (hasRolled3) {
+            setNumTerritorioASeleccionar(dado3);
+            setDado3(0);
+            return;
+        }
         setIsRolling3(true);
         setTimeout(() => {
             setDado3(Math.floor(Math.random() * 6) + 1);
@@ -79,7 +107,14 @@ export default function Tablero({
     };
 
     const lanzarDado4 = () => {
-        if (hasRolled4) return;
+        if (dado1 === 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
+            return;
+        }
+        if (hasRolled4) {
+            setNumTerritorioASeleccionar(dado4);
+            setDado4(0);
+            return;
+        }
         setIsRolling4(true);
         setTimeout(() => {
             setDado4(Math.floor(Math.random() * 6) + 1);
@@ -89,7 +124,14 @@ export default function Tablero({
     };
 
     const lanzarDado5 = () => {
-        if (hasRolled5) return;
+        if (dado1 === 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
+            return;
+        }
+        if (hasRolled5) {
+            setNumTerritorioASeleccionar(dado5);
+            setDado5(0);
+            return;
+        }
         setIsRolling5(true);
         setTimeout(() => {
             setDado5(Math.floor(Math.random() * 6) + 1);
@@ -98,7 +140,37 @@ export default function Tablero({
         }, 3000);
     };
 
+    const escogerDado1 = () => {
+        setNumTerritorioASeleccionar(dado1);
+    };
+
+    const escogerDado2 = () => {
+        setNumTerritorioASeleccionar(dado2);
+    };
+
+    const escogerDado3 = () => {
+        setNumTerritorioASeleccionar(dado3);
+    };
+
+    const escogerDado4 = () => {
+        setNumTerritorioASeleccionar(dado4);
+    };
+
+    const escogerDado5 = () => {
+        setNumTerritorioASeleccionar(dado5);
+    };
+
     const modal = getErrorModal(setVisible, visible, errorMessage);
+
+
+    const handleDiceSelection = (diceValue) => {
+        if (isCurrentPlayerTurn) {
+            setActivePlayerDice(diceValue);
+            setAvailableDices(availableDices.filter(dice => dice !== diceValue));
+        } else {
+            
+        }
+    };
 
     useEffect(() => {
         const generateHexagonCoordinates = (radius) => {
@@ -133,34 +205,92 @@ export default function Tablero({
         setTablero(basicTablero);
     }, []);
 
-    useEffect(() => {
-        const fetchMatchData = async () => {
-            try {
-                const response = await fetch(`/api/v1/matches/${matchId}`, {
-                    method: 'GET',
-                    headers: {
-                        Authorization: `Bearer ${jwt}`,
-                        "Content-Type": "application/json"
-                    },
-                });
-                if (response.ok) {
-                    const data = await response.json();
-                    setEsCreador(Number(data.creator.id) === Number(playerId));
-                    setLength(data.players.length)
-                    setCriteriaA1(data.criteriaA1)
-                    setCriteriaA2(data.criteriaA2)
-                    setCriteriaB1(data.criteriaB1)
-                    setCriteriaB2(data.criteriaB2)
-                } else {
-                    console.error("Error al obtener los datos del match:", response.statusText);
-                }
-            } catch (error) {
-                console.error("Error al realizar el fetch del match:", error);
+    const fetchMatchData = async () => {
+        try {
+            const response = await fetch(`/api/v1/matches/${matchId}`, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+            if (response.ok) {
+                const data = await response.json();
+                setEsCreador(Number(data.creator.id) === Number(playerId));
+                setLength(data.players.length)
+                setCriteriaA1(data.criteriaA1)
+                setCriteriaA2(data.criteriaA2)
+                setCriteriaB1(data.criteriaB1)
+                setCriteriaB2(data.criteriaB2)
+                setDices(data.dice)
+                setIsCurrentPlayerTurn(Number(data.players[data.currentPlayerTurn]?.id) === Number(playerId))
+                setIsCurrentActivePlayer(Number(data.players[data.currentActivePlayer]?.id) === Number(playerId))
+                setMatchData(data)
+            } else {
+                console.error("Error al obtener los datos del match:", response.statusText);
             }
-        };
+        } catch (error) {
+            console.error("Error al realizar el fetch del match:", error);
+        }
 
+    };
+
+
+    useEffect(() => {
         fetchMatchData();
+        if (matchId && playerId) {
+            // Llamada inicial para obtener los datos de la partida
+            fetchMatchData();
+    
+            // Configurar polling para verificar periódicamente el estado
+            const intervalId = setInterval(() => {
+                fetchMatchData();
+            }, 1000); // Intervalo de 1 segundo
+    
+            // Limpiar el intervalo al desmontar el componente
+            return () => clearInterval(intervalId);
+        }
     }, [matchId, playerId]);
+
+    const nextTurn = async () => {
+        try {
+            // Crear el array diceValues a partir de los valores de los dados
+            const diceValues = [dado1, dado2, dado3, dado4, dado5].map((value) => value || null);
+            let activePlayer = Number(matchData.currentActivePlayer);
+            console.log("Dice values:", diceValues); 
+            // Calcular el índice del siguiente jugador
+            const nextTurn =
+                (matchData.currentPlayerTurn + 1) % matchData.players.length;
+            console.log("Next player index:", nextTurn);
+            // Enviar la actualización al backend
+            if(matchData.currentPlayerTurn === matchData.players.length - 1) {
+                activePlayer = (Number(matchData.currentActivePlayer) + 1) % matchData.players.length;
+            }
+            console.log("Active player index:", activePlayer);
+            const response = await fetch(`/api/v1/matches/${matchId}`, {
+                method: "PATCH",
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    currentActivePlayer: activePlayer,
+                    currentPlayerTurn: nextTurn,
+                    dice: diceValues, // Enviar los valores de los dados al backend
+                    
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error("Error al avanzar el turno");
+            }
+            await fetchMatchData(); // Refrescar los datos de la partida
+        } catch (error) {
+            console.error("Error al avanzar el turno:", error);
+        }
+    };
+
+
 
     const handleHexClick = (q, r, s) => {
         console.log(`Click en q:${q}, r:${r}, s:${s}`);
@@ -217,6 +347,9 @@ export default function Tablero({
         return tablero?.casillas.some(casilla => casilla.territorio);
     };
 
+    
+
+
     return (
         <div className="board-container">
             {modal}
@@ -254,7 +387,7 @@ export default function Tablero({
                 </HexGrid>
             </div>
 
-            {esCreador && !hayTerritoriosAsignados() && (
+            {isCurrentPlayerTurn && !hayTerritoriosAsignados() && isCurrentActivePlayer && (
                 <div className='dados'>
                     <div className='elements-container'>
                         <div className='imagenes'>
@@ -263,22 +396,22 @@ export default function Tablero({
                                 <img src={dice_rolling} alt="Rolling" className='elemento' />
                             ) : (
                                 <>
-                                    {(dado1 === null || dado1 === 1) && (
+                                    {(dado1=== null || dado1=== 1) && (
                                         <img src={dice1} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
-                                    {dado1 === 2 && (
+                                    {dado1=== 2 && (
                                         <img src={dice2} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
-                                    {dado1 === 3 && (
+                                    {dado1=== 3 && (
                                         <img src={dice3} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
-                                    {dado1 === 4 && (
+                                    {dado1=== 4 && (
                                         <img src={dice4} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
-                                    {dado1 === 5 && (
+                                    {dado1=== 5 && (
                                         <img src={dice5} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
-                                    {dado1 === 6 && (
+                                    {dado1=== 6 && (
                                         <img src={dice6} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
                                 </>
@@ -392,6 +525,156 @@ export default function Tablero({
                                 )
                             )}
                         </div>
+                        {hasRolled1 && hasRolled2 && hasRolled3 && (hasRolled4 || length < 3) && (hasRolled5 || length < 4) && (
+                                <div>
+                                    <button onClick={nextTurn}>Pasar turno</button>
+                                </div>
+                        )}
+                    </div>
+                </div>
+            )}
+            
+            {isCurrentPlayerTurn && !hayTerritoriosAsignados() && !isCurrentActivePlayer && (
+                <div className='dados'>
+                    <div className='elements-container'>
+                        <div className='imagenes'>
+                            {/* Dado 1 */}
+                            {isRolling1 ? (
+                                <img src={dice_rolling} alt="Rolling" className='elemento' />
+                            ) : (
+                                <>
+                                    {dices[0] === 1 && (
+                                        <img src={dice1} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                    {dices[0]=== 2 && (
+                                        <img src={dice2} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                    {dices[0]=== 3 && (
+                                        <img src={dice3} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                    {dices[0]=== 4 && (
+                                        <img src={dice4} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                    {dices[0]=== 5 && (
+                                        <img src={dice5} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                    {dices[0]=== 6 && (
+                                        <img src={dice6} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                </>
+                            )}
+
+                            {/* Dado 2 */}
+                            {isRolling2 ? (
+                                <img src={dice_rolling} alt="Rolling" className='elemento' />
+                            ) : (
+                                <>
+                                    {dices[1] === 1  && (
+                                        <img src={dice1} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                    {dices[1] === 2 && (
+                                        <img src={dice2} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                    {dices[1] === 3 && (
+                                        <img src={dice3} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                    {dices[1] === 4 && (
+                                        <img src={dice4} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                    {dices[1] === 5 && (
+                                        <img src={dice5} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                    {dices[1] === 6 && (
+                                        <img src={dice6} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                </>
+                            )}
+
+                            {/* Dado 3 */}
+                            {isRolling3 ? (
+                                <img src={dice_rolling} alt="Rolling" className='elemento' />
+                            ) : (
+                                <>
+                                    {(dices[2] === null || dices[2] === 1) && (
+                                        <img src={dice1} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                    {dices[2] === 2 && (
+                                        <img src={dice2} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                    {dices[2] === 3 && (
+                                        <img src={dice3} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                    {dices[2] === 4 && (
+                                        <img src={dice4} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                    {dices[2] === 5 && (
+                                        <img src={dice5} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                    {dices[2] === 6 && (
+                                        <img src={dice6} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                </>
+                            )}
+
+                            {/* Dado 4 (se muestra si length >= 3) */}
+                            {length >= 3 && (
+                                isRolling4 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
+                                ) : (
+                                    <>
+                                        {dices[3] === 1 && (
+                                            <img src={dice1} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                        {dices[3] === 2 && (
+                                            <img src={dice2} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                        {dices[3] === 3 && (
+                                            <img src={dice3} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                        {dices[3] === 4 && (
+                                            <img src={dice4} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                        {dices[3] === 5 && (
+                                            <img src={dice5} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                        {dices[3] === 6 && (
+                                            <img src={dice6} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                    </>
+                                )
+                            )}
+
+                            {/* Dado 5 (se muestra si length === 4) */}
+                            {length === 4 && (
+                                isRolling5 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
+                                ) : (
+                                    <>
+                                        {(dices[4] === null || dices[4] === 1) && (
+                                            <img src={dice1} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                        {dices[4] === 2 && (
+                                            <img src={dice2} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                        {dices[4] === 3 && (
+                                            <img src={dice3} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                        {dices[4] === 4 && (
+                                            <img src={dice4} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                        {dices[4] === 5 && (
+                                            <img src={dice5} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                        {dices[4] === 6 && (
+                                            <img src={dice6} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                    </>
+                                )
+                            )}
+                        </div>
+                                <div>
+                                    <button onClick={nextTurn}>Pasar turno</button>
+                                </div>
                     </div>
                 </div>
             )}
