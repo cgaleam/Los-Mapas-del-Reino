@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import '../../App.css';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { HexGrid, Layout, Hexagon, Text } from "react-hexgrid";
 import '../../static/css/board/board.css';
 import InterrogationModal from "./utils/InterrogationModal";
@@ -64,6 +64,11 @@ export default function Tablero({
     const [criteriaA2, setCriteriaA2] = useState(null);
     const [criteriaB1, setCriteriaB1] = useState(null);
     const [criteriaB2, setCriteriaB2] = useState(null);
+    const navigate = useNavigate();
+
+    const handleLeaveMatch = async () => {
+        navigate('/');
+    };
 
     const lanzarDado1 = () => {
         if (hasRolled1) return;
@@ -243,7 +248,7 @@ export default function Tablero({
     return (
         <div className="board-container">
             {modal}
-
+            <button onClick={handleLeaveMatch} className="btn-salir">Abandonar Partida</button>
             <div className="game-board">
                 <HexGrid width={750} height={700} viewBox="-50 -50 100 100">
                     <Layout
