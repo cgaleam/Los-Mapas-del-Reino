@@ -177,13 +177,13 @@ Como jugador, al colocar la primera loseta del resto de rondas adyacente a algun
 #### H16+E3: Colocar resto de casillas de cada ronda
 Como jugador al colocar el resto de casillas de cada ronda adyacente únicamente a alguna de las casillas previamente colocadas en la misma ronda, se me permite colocarla correctamente y se actualiza el mapa en la base de datos.
 
-#### H16-E1: Colocación de casillas incorrecta durante la partida
+#### H16+E4: Colocación de casillas incorrecta durante la partida
 Como jugador, al colocar una casilla que no es la primera de la primera ronda sin que sea adyacente a alguna otra casilla, se me mostrará un mensaje de error y no se me permitirá colocarla.
 
-#### H16-E2: Colocación de casilla sobre otra casilla
+#### H16+E5: Colocación de casilla sobre otra casilla
 Como jugador, al colocar una casilla sobre otra casilla, se me mostrará un mensaje de error y no se me permitirá colocarla.
 
-#### H16+E3: Colocación de cantidad de casillas inviable
+#### H16+E6: Colocación de cantidad de casillas inviable
 Como jugador, en el momento en el que el mapa está lo suficientemente lleno para que sea imposible colocar el número de casillas indicado con anterioridad, no se me permite colocar ni una casilla.
 
 ### H17-(ISSUE#): Tirar dados []
@@ -248,7 +248,7 @@ Como jugador, al colocar una casilla en la loseta de +1/-1, se me permite acumul
 
 ![H20-2](./images/H20-1 .jpg)
 
-#### H20-E1: Sobrepasar el límite inferior
+#### H20+E3: Sobrepasar el límite inferior
 Como jugador, si intento hacer uso de uno o varios poderes para poder colocar menos de una casilla, el juego no me permite realizar dicha acción, limitando el número de losetas a 1.
 
 ### H21-(ISSUE#): Pantalla de inicio []
