@@ -54,11 +54,9 @@ export default function Tablero({
     const [availableDices, setAvailableDices] = useState([dado1, dado2, dado3, dado4, dado5]);
     const [activePlayerDice, setActivePlayerDice] = useState(null);
     const [numTerritorioASeleccionar, setNumTerritorioASeleccionar] = useState(null);
-    
+    const [dadosInicializados, setDadosInicializados] = useState(false);
+
     const lanzarDado1 = () => {
-        if (dado1=== 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
-            return;
-        }
         if (hasRolled1) {
             setNumTerritorioASeleccionar(dado1);
             setDado1(0);
@@ -69,13 +67,13 @@ export default function Tablero({
             setDado1(Math.floor(Math.random() * 6) + 1);
             setIsRolling1(false);
             setHasRolled1(true);
-        }, 3000);
+        }, 3);
     };
 
     const lanzarDado2 = () => {
-        if (dado1=== 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
-            return;
-        }
+        // if (dado1 === 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
+        //     return;
+        // }
         if (hasRolled2) {
             setNumTerritorioASeleccionar(dado2);
             setDado2(0);
@@ -86,13 +84,13 @@ export default function Tablero({
             setDado2(Math.floor(Math.random() * 6) + 1);
             setIsRolling2(false);
             setHasRolled2(true);
-        }, 3000);
+        }, 3);
     };
 
     const lanzarDado3 = () => {
-        if (dado1 === 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
-            return;
-        }
+        // if (dado1 === 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
+        //     return;
+        // }
         if (hasRolled3) {
             setNumTerritorioASeleccionar(dado3);
             setDado3(0);
@@ -103,13 +101,13 @@ export default function Tablero({
             setDado3(Math.floor(Math.random() * 6) + 1);
             setIsRolling3(false);
             setHasRolled3(true);
-        }, 3000);
+        }, 3);
     };
 
     const lanzarDado4 = () => {
-        if (dado1 === 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
-            return;
-        }
+        // if (dado1 === 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
+        //     return;
+        // }
         if (hasRolled4) {
             setNumTerritorioASeleccionar(dado4);
             setDado4(0);
@@ -120,13 +118,13 @@ export default function Tablero({
             setDado4(Math.floor(Math.random() * 6) + 1);
             setIsRolling4(false);
             setHasRolled4(true);
-        }, 3000);
+        }, 3);
     };
 
     const lanzarDado5 = () => {
-        if (dado1 === 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
-            return;
-        }
+        // if (dado1 === 0 || dado2 === 0 || dado3 === 0 || dado4 === 0 || dado5 === 0) {
+        //     return;
+        // }
         if (hasRolled5) {
             setNumTerritorioASeleccionar(dado5);
             setDado5(0);
@@ -137,7 +135,7 @@ export default function Tablero({
             setDado5(Math.floor(Math.random() * 6) + 1);
             setIsRolling5(false);
             setHasRolled5(true);
-        }, 3000);
+        }, 3);
     };
 
     const escogerDado1 = () => {
@@ -168,7 +166,7 @@ export default function Tablero({
             setActivePlayerDice(diceValue);
             setAvailableDices(availableDices.filter(dice => dice !== diceValue));
         } else {
-            
+
         }
     };
 
@@ -214,26 +212,39 @@ export default function Tablero({
                     "Content-Type": "application/json"
                 },
             });
+    
             if (response.ok) {
                 const data = await response.json();
+    
+                console.log("Fetched match data:", data);
+    
                 setEsCreador(Number(data.creator.id) === Number(playerId));
-                setLength(data.players.length)
-                setCriteriaA1(data.criteriaA1)
-                setCriteriaA2(data.criteriaA2)
-                setCriteriaB1(data.criteriaB1)
-                setCriteriaB2(data.criteriaB2)
-                setDices(data.dice)
-                setIsCurrentPlayerTurn(Number(data.players[data.currentPlayerTurn]?.id) === Number(playerId))
-                setIsCurrentActivePlayer(Number(data.players[data.currentActivePlayer]?.id) === Number(playerId))
-                setMatchData(data)
+                setLength(data.players.length);
+                setCriteriaA1(data.criteriaA1);
+                setCriteriaA2(data.criteriaA2);
+                setCriteriaB1(data.criteriaB1);
+                setCriteriaB2(data.criteriaB2);
+                setDices(data.dice);
+                setIsCurrentPlayerTurn(Number(data.players[data.currentPlayerTurn]?.id) === Number(playerId));
+                setIsCurrentActivePlayer(Number(data.players[data.currentActivePlayer]?.id) === Number(playerId));
+                setMatchData(data);
+    
+                if (Array.isArray(data.dice) && data.dice.length > 0) {
+                    setDado1(data.dice[0]);
+                    setDado2(data.dice[1]);
+                    setDado3(data.dice[2]);
+                    setDado4(data.dice[3]);
+                    setDado5(data.dice[4]);
+                    setDadosInicializados(true);
+                }
             } else {
                 console.error("Error al obtener los datos del match:", response.statusText);
             }
         } catch (error) {
             console.error("Error al realizar el fetch del match:", error);
         }
-
     };
+    
 
 
     useEffect(() => {
@@ -241,12 +252,12 @@ export default function Tablero({
         if (matchId && playerId) {
             // Llamada inicial para obtener los datos de la partida
             fetchMatchData();
-    
+
             // Configurar polling para verificar periódicamente el estado
             const intervalId = setInterval(() => {
                 fetchMatchData();
             }, 1000); // Intervalo de 1 segundo
-    
+
             // Limpiar el intervalo al desmontar el componente
             return () => clearInterval(intervalId);
         }
@@ -254,19 +265,167 @@ export default function Tablero({
 
     const nextTurn = async () => {
         try {
-            // Crear el array diceValues a partir de los valores de los dados
-            const diceValues = [dado1, dado2, dado3, dado4, dado5].map((value) => value || null);
-            let activePlayer = Number(matchData.currentActivePlayer);
-            console.log("Dice values:", diceValues); 
-            // Calcular el índice del siguiente jugador
-            const nextTurn =
-                (matchData.currentPlayerTurn + 1) % matchData.players.length;
-            console.log("Next player index:", nextTurn);
-            // Enviar la actualización al backend
-            if(matchData.currentPlayerTurn === matchData.players.length - 1) {
-                activePlayer = (Number(matchData.currentActivePlayer) + 1) % matchData.players.length;
+            setHasRolled1(false);
+            setHasRolled2(false);
+            setHasRolled3(false);
+            setHasRolled4(false);
+            setHasRolled5(false);
+    
+            const diceValues = [dado1, dado2, dado3, dado4, dado5];
+    
+    
+            // Contar cuántos ceros hay en el array
+            const zerosCount = diceValues.filter((value) => value === 0).length;
+    
+            // Verificar si el número de ceros coincide con el número de jugadores
+            const shouldResetDice = zerosCount === matchData.players.length;
+    
+            if (shouldResetDice) {
+                for (let i = 0; i < diceValues.length; i++) {
+                    diceValues[i] = null; // Poner todos los valores a null
+                }
             }
-            console.log("Active player index:", activePlayer);
+    
+    
+            let activePlayer = Number(matchData.currentActivePlayer);
+            let currentTurn = Number(matchData.currentPlayerTurn);
+            const playerCount = matchData.players.length;
+            let newActivePlayer = 0;
+            let nextTurn = 0;
+
+            if (playerCount === 2) {
+                if (activePlayer === 0 && currentTurn === 0) {
+                    newActivePlayer = 0;
+                    nextTurn = 1;
+                }
+                if (activePlayer === 0 && currentTurn === 1) {
+                    newActivePlayer = 1;
+                    nextTurn = 1;
+                }
+                if (activePlayer === 1 && currentTurn === 1) {
+                    newActivePlayer = 1;
+                    nextTurn = 0;
+                }
+                if (activePlayer === 1 && currentTurn === 0) {
+                    newActivePlayer = 0;
+                    nextTurn = 0;
+                }
+            }
+            if (playerCount === 3) {
+                if (activePlayer === 0 && currentTurn === 0) {
+                    newActivePlayer = 0;
+                    nextTurn = 1;
+                }
+                if (activePlayer === 0 && currentTurn === 1) {
+                    newActivePlayer = 0;
+                    nextTurn = 2;
+                }
+                if (activePlayer === 0 && currentTurn === 2) {
+                    newActivePlayer = 1;
+                    nextTurn = 1;
+                }
+                if (activePlayer === 1 && currentTurn === 1) {
+                    newActivePlayer = 1;
+                    nextTurn = 2;
+                }
+                if (activePlayer === 1 && currentTurn === 2) {
+                    newActivePlayer = 1;
+                    nextTurn = 0;
+                }
+                if (activePlayer === 1 && currentTurn === 0) {
+                    newActivePlayer = 2;
+                    nextTurn = 2;
+                }
+                if (activePlayer === 2 && currentTurn === 2) {
+                    newActivePlayer = 2;
+                    nextTurn = 0;
+                }
+                if (activePlayer === 2 && currentTurn === 0) {
+                    newActivePlayer = 2;
+                    nextTurn = 1;
+                }
+                if (activePlayer === 2 && currentTurn === 1) {
+                    newActivePlayer = 0;
+                    nextTurn = 0;
+                }
+            }
+            if (playerCount === 4) {
+                if (activePlayer === 0 && currentTurn === 0) {
+                    newActivePlayer = 0;
+                    nextTurn = 1;
+                }
+                if (activePlayer === 0 && currentTurn === 1) {
+                    newActivePlayer = 0;
+                    nextTurn = 2;
+                }
+                if (activePlayer === 0 && currentTurn === 2) {
+                    newActivePlayer = 0;
+                    nextTurn = 3;
+                }
+                if (activePlayer === 0 && currentTurn === 3) {
+                    newActivePlayer = 1;
+                    nextTurn = 1;
+                }
+                if (activePlayer === 1 && currentTurn === 1) {
+                    newActivePlayer = 1;
+                    nextTurn = 2;
+                }
+                if (activePlayer === 1 && currentTurn === 2) {
+                    newActivePlayer = 1;
+                    nextTurn = 3;
+                }
+                if (activePlayer === 1 && currentTurn === 3) {
+                    newActivePlayer = 1;
+                    nextTurn = 0;
+                }
+                if (activePlayer === 1 && currentTurn === 0) {
+                    newActivePlayer = 2;
+                    nextTurn = 2;
+                }
+                if (activePlayer === 2 && currentTurn === 2) {
+                    newActivePlayer = 2;
+                    nextTurn = 3;
+                }
+                if (activePlayer === 2 && currentTurn === 3) {
+                    newActivePlayer = 2;
+                    nextTurn = 0;
+                }
+                if (activePlayer === 2 && currentTurn === 0) {
+                    newActivePlayer = 2;
+                    nextTurn = 1;
+                }
+                if (activePlayer === 2 && currentTurn === 1) {
+                    newActivePlayer = 3;
+                    nextTurn = 3;
+                }
+                if (activePlayer === 3 && currentTurn === 3) {
+                    newActivePlayer = 3;
+                    nextTurn = 0;
+                }
+                if (activePlayer === 3 && currentTurn === 0) {
+                    newActivePlayer = 3;
+                    nextTurn = 1;
+                }
+                if (activePlayer === 3 && currentTurn === 1) {
+                    newActivePlayer = 3;
+                    nextTurn = 2;
+                }
+                if (activePlayer === 3 && currentTurn === 2) {
+                    newActivePlayer = 0;
+                    nextTurn = 0;
+                }
+            }
+                
+            // Cambiar los valores de los dados que no sean igual a cero a null si el activePlayer cambia
+            if (newActivePlayer !== matchData.currentActivePlayer) {
+                for (let i = 0; i < diceValues.length; i++) {
+                    if (diceValues[i] !== 0 && diceValues[i] !== null) {
+                        diceValues[i] = null;
+                    }
+                }
+            }
+    
+            // Enviar la actualización al backend
             const response = await fetch(`/api/v1/matches/${matchId}`, {
                 method: "PATCH",
                 headers: {
@@ -274,24 +433,34 @@ export default function Tablero({
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    currentActivePlayer: activePlayer,
+                    currentActivePlayer: newActivePlayer,
                     currentPlayerTurn: nextTurn,
-                    dice: diceValues, // Enviar los valores de los dados al backend
-                    
+                    dice: diceValues,
                 }),
             });
-
+    
             if (!response.ok) {
                 throw new Error("Error al avanzar el turno");
             }
-            await fetchMatchData(); // Refrescar los datos de la partida
+    
+            // Refrescar datos de la partida para asegurarnos de que los estados se actualicen correctamente
+            const updatedData = await response.json();
+            setMatchData(updatedData); // Asegurarte de que el estado tenga los datos más recientes
+            await fetchMatchData(); // Refrescar estados derivados como dices, etc.
+            console.log("Next active player:", newActivePlayer);
+            console.log("Next turn:", nextTurn);
+            setDadosInicializados(false);
         } catch (error) {
             console.error("Error al avanzar el turno:", error);
         }
     };
+    
+    
+    
+    
+    
 
-
-
+    
     const handleHexClick = (q, r, s) => {
         console.log(`Click en q:${q}, r:${r}, s:${s}`);
         setSelectedHex({ q, r, s });
@@ -347,7 +516,7 @@ export default function Tablero({
         return tablero?.casillas.some(casilla => casilla.territorio);
     };
 
-    
+
 
 
     return (
@@ -396,22 +565,22 @@ export default function Tablero({
                                 <img src={dice_rolling} alt="Rolling" className='elemento' />
                             ) : (
                                 <>
-                                    {(dado1=== null || dado1=== 1) && (
+                                    {(dado1 === null || dado1 === 1) && (
                                         <img src={dice1} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
-                                    {dado1=== 2 && (
+                                    {dado1 === 2 && (
                                         <img src={dice2} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
-                                    {dado1=== 3 && (
+                                    {dado1 === 3 && (
                                         <img src={dice3} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
-                                    {dado1=== 4 && (
+                                    {dado1 === 4 && (
                                         <img src={dice4} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
-                                    {dado1=== 5 && (
+                                    {dado1 === 5 && (
                                         <img src={dice5} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
-                                    {dado1=== 6 && (
+                                    {dado1 === 6 && (
                                         <img src={dice6} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
                                     )}
                                 </>
@@ -525,15 +694,13 @@ export default function Tablero({
                                 )
                             )}
                         </div>
-                        {hasRolled1 && hasRolled2 && hasRolled3 && (hasRolled4 || length < 3) && (hasRolled5 || length < 4) && (
-                                <div>
-                                    <button onClick={nextTurn}>Pasar turno</button>
-                                </div>
-                        )}
+                            <div>
+                                <button onClick={nextTurn}>Pasar turno</button>
+                            </div>
                     </div>
                 </div>
             )}
-            
+
             {isCurrentPlayerTurn && !hayTerritoriosAsignados() && !isCurrentActivePlayer && (
                 <div className='dados'>
                     <div className='elements-container'>
@@ -546,19 +713,19 @@ export default function Tablero({
                                     {dices[0] === 1 && (
                                         <img src={dice1} alt="Dado 1" onClick={escogerDado1} className='elemento' />
                                     )}
-                                    {dices[0]=== 2 && (
+                                    {dices[0] === 2 && (
                                         <img src={dice2} alt="Dado 1" onClick={escogerDado1} className='elemento' />
                                     )}
-                                    {dices[0]=== 3 && (
+                                    {dices[0] === 3 && (
                                         <img src={dice3} alt="Dado 1" onClick={escogerDado1} className='elemento' />
                                     )}
-                                    {dices[0]=== 4 && (
+                                    {dices[0] === 4 && (
                                         <img src={dice4} alt="Dado 1" onClick={escogerDado1} className='elemento' />
                                     )}
-                                    {dices[0]=== 5 && (
+                                    {dices[0] === 5 && (
                                         <img src={dice5} alt="Dado 1" onClick={escogerDado1} className='elemento' />
                                     )}
-                                    {dices[0]=== 6 && (
+                                    {dices[0] === 6 && (
                                         <img src={dice6} alt="Dado 1" onClick={escogerDado1} className='elemento' />
                                     )}
                                 </>
@@ -569,7 +736,7 @@ export default function Tablero({
                                 <img src={dice_rolling} alt="Rolling" className='elemento' />
                             ) : (
                                 <>
-                                    {dices[1] === 1  && (
+                                    {dices[1] === 1 && (
                                         <img src={dice1} alt="Dado 2" onClick={escogerDado2} className='elemento' />
                                     )}
                                     {dices[1] === 2 && (
@@ -672,9 +839,9 @@ export default function Tablero({
                                 )
                             )}
                         </div>
-                                <div>
-                                    <button onClick={nextTurn}>Pasar turno</button>
-                                </div>
+                        <div>
+                            <button onClick={nextTurn}>Pasar turno</button>
+                        </div>
                     </div>
                 </div>
             )}
