@@ -59,4 +59,10 @@ public class Match extends BaseEntity{
 
     @Enumerated(EnumType.STRING)
     private Criteria criteriaB2;
+
+    private Integer currentActivePlayer;
+
+    private Integer currentPlayerTurn;
+
+    private List<Integer> dice;
 }

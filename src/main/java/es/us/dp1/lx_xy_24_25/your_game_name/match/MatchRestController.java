@@ -9,9 +9,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -45,13 +47,13 @@ public class MatchRestController {
     }
 
     @GetMapping("{matchId}")
-    public ResponseEntity<Match> findMatchById(@PathVariable("matchId") int matchId){
+    public ResponseEntity<Match> findMatchById(@PathVariable("matchId") int matchId) {
         return new ResponseEntity<>(matchService.findMatchById(matchId).get(), HttpStatus.OK);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<Match> createMatch(){
+    public ResponseEntity<Match> createMatch() {
         Match match = new Match();
         Integer userId = userService.findCurrentUser().getId();
         Player player = playerService.findPlayerByUserId(userId);
@@ -67,18 +69,21 @@ public class MatchRestController {
         match.setCriteriaA2(null);
         match.setCriteriaB1(null);
         match.setCriteriaB2(null);
+        match.setCurrentActivePlayer(0);
+        match.setCurrentPlayerTurn(0);
+        match.setDice(new ArrayList<>());
         matchService.save(match);
         return new ResponseEntity<>(match, HttpStatus.CREATED);
     }
 
     @GetMapping("/player/{playerId}")
-    public ResponseEntity<List<Match>> findMatchsByPlayerId(@PathVariable("playerId") Integer playerId){
+    public ResponseEntity<List<Match>> findMatchsByPlayerId(@PathVariable("playerId") Integer playerId) {
         return new ResponseEntity<>(matchService.findAllMatchesByPlayerId(playerId), HttpStatus.OK);
     }
 
     @PutMapping("/finish/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Match> finishMatch(@PathVariable("id") Integer id){
+    public ResponseEntity<Match> finishMatch(@PathVariable("id") Integer id) {
         Match match = matchService.findMatchById(id).get();
         match.setState(MatchState.FINISHED);
         match.setFinishDate(LocalDateTime.now());
@@ -87,27 +92,27 @@ public class MatchRestController {
     }
 
     @GetMapping("/created")
-public ResponseEntity<List<Match>> findCreatedMatches() {
-    List<Match> matches = matchService.findCreatedMatches();
-    List<Match> filteredMatches = matches.stream()
-        .filter(match -> !match.getPlayers().isEmpty())
-        .toList();
-    return new ResponseEntity<>(filteredMatches, HttpStatus.OK);
-}
+    public ResponseEntity<List<Match>> findCreatedMatches() {
+        List<Match> matches = matchService.findCreatedMatches();
+        List<Match> filteredMatches = matches.stream()
+                .filter(match -> !match.getPlayers().isEmpty())
+                .toList();
+        return new ResponseEntity<>(filteredMatches, HttpStatus.OK);
+    }
 
     @GetMapping("/started")
-    public ResponseEntity<List<Match>> findStartedMatchs(){
+    public ResponseEntity<List<Match>> findStartedMatchs() {
         return new ResponseEntity<>(matchService.findStartedMatches(), HttpStatus.OK);
     }
 
     @GetMapping("/finished")
-    public ResponseEntity<List<Match>> findFinishedMatchs(){
+    public ResponseEntity<List<Match>> findFinishedMatchs() {
         return new ResponseEntity<>(matchService.findFinishedMatches(), HttpStatus.OK);
     }
 
     @PutMapping("/join/{matchId}")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Match> joinMatch(@PathVariable("matchId") Integer matchId){
+    public ResponseEntity<Match> joinMatch(@PathVariable("matchId") Integer matchId) {
         Match match = matchService.findMatchById(matchId).get();
         Integer userId = userService.findCurrentUser().getId();
         Player player = playerService.findPlayerByUserId(userId);
@@ -132,21 +137,55 @@ public ResponseEntity<List<Match>> findCreatedMatches() {
         }
         return new ResponseEntity<>(match, HttpStatus.OK);
     }
-    
+
     @DeleteMapping("{matchId}")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Void> deleteMatch(@PathVariable("matchId") Integer matchId){
+    public ResponseEntity<Void> deleteMatch(@PathVariable("matchId") Integer matchId) {
         matchService.delete(matchId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @PutMapping("/start/{matchId}")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Match> startMatch(@PathVariable("matchId") Integer matchId){
+    public ResponseEntity<Match> startMatch(@PathVariable("matchId") Integer matchId) {
         Match match = matchService.findMatchById(matchId).get();
         match.setState(MatchState.STARTED);
         matchService.save(match);
         return new ResponseEntity<>(match, HttpStatus.OK);
+    }
+
+    @PatchMapping("/{matchId}")
+    public ResponseEntity<Match> updateMatch(
+            @PathVariable Integer matchId,
+            @RequestBody MatchUpdateRequest updateRequest) {
+        try {
+            // Buscar el Match
+            Match match = matchService.findMatchById(matchId).get();
+            if (match == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            }
+
+            // Actualizar los campos según el contenido de MatchUpdateRequest
+            if (updateRequest.getCurrentActivePlayer() != null) {
+                match.setCurrentActivePlayer(updateRequest.getCurrentActivePlayer());
+            }
+
+            if (updateRequest.getCurrentPlayerTurn() != null) {
+                match.setCurrentPlayerTurn(updateRequest.getCurrentPlayerTurn());
+            }
+
+            if (updateRequest.getDice() != null) {
+                match.setDice(updateRequest.getDice());
+            }
+
+            // Guardar los cambios
+            matchService.save(match);
+
+            return ResponseEntity.ok(match);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
 }

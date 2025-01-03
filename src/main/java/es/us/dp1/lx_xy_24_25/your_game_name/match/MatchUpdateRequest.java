@@ -1,0 +1,34 @@
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.util.List;
+
+public class MatchUpdateRequest {
+    private Integer currentActivePlayer; // Índice del jugador activo
+    private Integer currentPlayerTurn;   // Turno actual
+    private List<Integer> dice;          // Resultados de los dados
+
+    // Getters y setters
+    public Integer getCurrentActivePlayer() {
+        return currentActivePlayer;
+    }
+
+    public void setCurrentActivePlayer(Integer currentActivePlayer) {
+        this.currentActivePlayer = currentActivePlayer;
+    }
+
+    public Integer getCurrentPlayerTurn() {
+        return currentPlayerTurn;
+    }
+
+    public void setCurrentPlayerTurn(Integer currentPlayerTurn) {
+        this.currentPlayerTurn = currentPlayerTurn;
+    }
+
+    public List<Integer> getDice() {
+        return dice;
+    }
+
+    public void setDice(List<Integer> dice) {
+        this.dice = dice;
+    }
+}
