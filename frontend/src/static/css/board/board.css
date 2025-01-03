@@ -114,3 +114,34 @@
   margin: 5px; /* separación extra si se necesita */
 }
 
+.turn-screen {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  z-index: 1000;
+}
+
+.turn-screen h2 {
+  margin-bottom: 20px;
+}
+
+.turn-screen button {
+  padding: 10px 20px;
+  font-size: 16px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.turn-screen button:hover {
+  background-color: #45a049;
+}
+
