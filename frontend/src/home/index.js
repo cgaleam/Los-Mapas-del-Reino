@@ -13,6 +13,8 @@ export default function Home() {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [isInMatch, setIsInMatch] = useState(false);
     const [matchId, setMatchId] = useState(null);
+    const [playerId, setPlayerId] = useState(null);
+    
 
     const checkIfInMatch = async () => {
         if (!jwt || !user || !user.id) {
@@ -47,6 +49,7 @@ export default function Home() {
         if (activeMatch) {
             setIsInMatch(true); 
             setMatchId(activeMatch.id); 
+            setPlayerId(activeMatch.players.find((player) => player.user.id === user.id).id);
             console.log(`Usuario en partida activa con ID: ${activeMatch.id}`);
         } else {
             setIsInMatch(false);
@@ -126,24 +129,24 @@ export default function Home() {
                         {isInMatch ? (
                         <div>
                             <p>Ya estás en una partida</p>
-                            <button onClick={() => navigate(`/lobbies/${matchId}`)} className="start-match-button">
-                                Ir al Lobby
-                            </button>
+                            
+                                <button onClick={() => navigate(`/matches/${matchId}/${playerId}`)} className="start-match-button">
+                                    Reconectar partida en juego
+                                </button>
+                            
                         </div>
                     ) : (
                         <>
                             <button onClick={crearLobby} className="btn-crear">
-                                    Crear Partida
-                                </button>
-                                <button onClick={handleUnirmePartida} className="btn-unirme">
-                                    Unirme a Partida
-                                </button>
-                            </>
+                                Crear Partida
+                            </button>
+                            <button onClick={handleUnirmePartida} className="btn-unirme">
+                                Unirme a Partida
+                            </button>
+                        </>
                     )}
                 </div>
-                    )
-                }
-                
+                )}
 
                 {isAdmin && (
                     <div className='admin-tools'>
