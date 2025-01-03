@@ -81,7 +81,7 @@ export default function Tablero({
             setDado1(Math.floor(Math.random() * 6) + 1);
             setIsRolling1(false);
             setHasRolled1(true);
-        }, 3);
+        }, 1000);
     };
 
     const lanzarDado2 = () => {
@@ -99,7 +99,7 @@ export default function Tablero({
             setDado2(Math.floor(Math.random() * 6) + 1);
             setIsRolling2(false);
             setHasRolled2(true);
-        }, 3);
+        }, 1000);
     };
 
     const lanzarDado3 = () => {
@@ -117,7 +117,7 @@ export default function Tablero({
             setDado3(Math.floor(Math.random() * 6) + 1);
             setIsRolling3(false);
             setHasRolled3(true);
-        }, 3);
+        }, 1000);
     };
 
     const lanzarDado4 = () => {
@@ -135,7 +135,7 @@ export default function Tablero({
             setDado4(Math.floor(Math.random() * 6) + 1);
             setIsRolling4(false);
             setHasRolled4(true);
-        }, 3);
+        }, 1000);
     };
 
     const lanzarDado5 = () => {
@@ -153,7 +153,7 @@ export default function Tablero({
             setDado5(Math.floor(Math.random() * 6) + 1);
             setIsRolling5(false);
             setHasRolled5(true);
-        }, 3);
+        }, 1000);
     };
 
     const escogerDado1 = () => {
@@ -906,6 +906,7 @@ export default function Tablero({
                     diceValues = [null, null, null, null, null];
                 }
             }
+            setNumTerritorioASeleccionar(null);
 
             // const diceValues = [dado1, dado2, dado3, dado4, dado5];
             
@@ -1211,7 +1212,9 @@ export default function Tablero({
                             )}
                         </div>
                         <div>
-                            <button onClick={nextTurn}>Pasar turno</button>
+                            {numTerritorioASeleccionar !== null && (
+                                <button onClick={nextTurn}>Pasar turno</button>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -1355,9 +1358,9 @@ export default function Tablero({
                                 )
                             )}
                         </div>
-                        <div>
+                        {numTerritorioASeleccionar !== null && (
                             <button onClick={nextTurn}>Pasar turno</button>
-                        </div>
+                        )}
                     </div>
                 </div>
             )}
