@@ -77,6 +77,7 @@ export default function Tablero({
     const [dadosInicializados, setDadosInicializados] = useState(false);
     const [territoriosColocados, setTerritoriosColocados] = useState(0);
     const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
+    const [bloquearTerritorio, setBloquearTerritorio] = useState(false);
     
 
     const handleStartTurn = () => {
@@ -1059,18 +1060,20 @@ export default function Tablero({
                 setSelectedHex(null);
                 setSelectedTerritory("");
                 setPuedeSeleccionarTerritorios(false);
-
+                setBloquearTerritorio(false)
+            }else{
+                setBloquearTerritorio(true);
             }
+            
         } else {
             alert("Debes seleccionar una casilla adyacente a un territorio ya asignado.");
         }
     };
-    
-    const hayTerritoriosAsignados = () => {
-        return tablero?.casillas.some(casilla => casilla.territorio);
+
+    const handleTerritoryChange = (e) => {
+        setSelectedTerritory(e.target.value);
+        setBloquearTerritorio(true); // Bloquear después de la primera selección
     };
-
-
 
 
     return (
@@ -1463,8 +1466,8 @@ export default function Tablero({
                         Territorio:
                         <select
                             value={selectedTerritory}
-                            onChange={(e) => setSelectedTerritory(e.target.value)}
-                            disabled={!puedeSeleccionarTerritorios}
+                            onChange={handleTerritoryChange}
+                            disabled={!puedeSeleccionarTerritorios || bloquearTerritorio}
                         >
                             <option value="" disabled>
                                 Selecciona un territorio
@@ -1482,8 +1485,8 @@ export default function Tablero({
                 
             </div>
             {numTerritorioASeleccionar !== null && (
-    <button onClick={nextTurn}>Pasar turno</button>
-)}
+                            <button onClick={nextTurn}>Pasar turno</button>
+                        )}
         </div>
         
     );
