@@ -6,6 +6,7 @@ public class MatchUpdateRequest {
     private Integer currentActivePlayer; // Índice del jugador activo
     private Integer currentPlayerTurn;   // Turno actual
     private List<Integer> dice;          // Resultados de los dados
+    private Integer round;
 
     // Getters y setters
     public Integer getCurrentActivePlayer() {
@@ -30,5 +31,13 @@ public class MatchUpdateRequest {
 
     public void setDice(List<Integer> dice) {
         this.dice = dice;
+    }
+
+    public Integer getRound() {
+        return round;
+    }
+
+    public void setRound(Integer round) {
+        this.round = round;
     }
 }

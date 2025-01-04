@@ -73,12 +73,13 @@ export default function Tablero({
     const [dadoApartado, setDadoApartado] = useState(false);
     const [showTurnScreen, setShowTurnScreen] = useState(true);
     const [isTurno, setIsTurno] = useState(false);
+    const [round, setRound] = useState(0);
     const [jugadores1Dado, setJugadores1Dado] = useState(0);
     const [dadosInicializados, setDadosInicializados] = useState(false);
     const [territoriosColocados, setTerritoriosColocados] = useState(0);
     const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
     const [bloquearTerritorio, setBloquearTerritorio] = useState(false);
-    
+
 
     const handleStartTurn = () => {
         setShowTurnScreen(false);
@@ -281,10 +282,7 @@ export default function Tablero({
                 setDado3(dices[2]);
                 setDado4(dices[3]);
                 setDado5(dices[4]);
-            console.log(data.dice);
-            console.log(dado1);
-            console.log(dado2);
-            console.log(dado3);
+                setRound(Number(data.round));
             } else {
                 console.error("Error al obtener los datos del match:", response.statusText);
             }
@@ -303,7 +301,7 @@ export default function Tablero({
 
             // Configurar polling para verificar periódicamente el estado
             const intervalId = setInterval(() => {
-                if(isCurrentPlayerTurn) {
+                if (isCurrentPlayerTurn) {
                     setShouldFetch(false);
                 } else {
                     fetchMatchData();
@@ -326,652 +324,2296 @@ export default function Tablero({
 
             let activePlayer = Number(matchData.currentActivePlayer);
             let currentTurn = Number(matchData.currentPlayerTurn);
+            let round = Number(matchData.round);
             const playerCount = matchData.players.length;
             let newActivePlayer = 0;
             let nextTurn = 0;
+            let nextRound = null;
             let diceValues = [null, null, null, null, null];
 
-            if (playerCount === 2) {
-                if (activePlayer === 0 && currentTurn === 0) {
-                    newActivePlayer = 0;
-                    nextTurn = 1;
-                    if (dado1 === 0) {
-                        diceValues = [0, dado2, dado3, null, null];
+            if (playerCount === 2) { // 2 jugadores
+                if (round === 0) {  // 2 jugadores - Ronda 0
+                    if (activePlayer === 0 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 1;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, null, null];
+                        }
                     }
-                    if (dado2 === 0) {
-                        diceValues = [dado1, 0, dado3, null, null];
+                    if (activePlayer === 0 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                        if (dado1 === 0) {
+                            diceValues = [0, null, null, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [null, 0, null, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [null, null, 0, null, null];
+                        }
                     }
-                    if (dado3 === 0) {
-                        diceValues = [dado1, dado2, 0, null, null];
+                    if (activePlayer === 1 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, null, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, null, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, null, null];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                        diceValues = [null, null, null, null, null];
                     }
                 }
-                if (activePlayer === 0 && currentTurn === 1) {
-                    newActivePlayer = 1;
-                    nextTurn = 1;
-                    if (dado1 === 0) {
-                        diceValues = [0, null, null, null, null];
+
+                if (round === 1) { // 2 jugadores - Ronda 1
+                    if (activePlayer === 1 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 0;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, null, null];
+                        }
                     }
-                    if (dado2 === 0) {
-                        diceValues = [null, 0, null, null, null];
+                    if (activePlayer === 1 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                        if (dado1 === 0) {
+                            diceValues = [0, null, null, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [null, 0, null, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [null, null, 0, null, null];
+                        }
                     }
-                    if (dado3 === 0) {
-                        diceValues = [null, null, 0, null, null];
+                    if (activePlayer === 0 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, null, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, null, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, null, null];
+                        }
                     }
-                }
-                if (activePlayer === 1 && currentTurn === 1) {
-                    newActivePlayer = 1;
-                    nextTurn = 0;
-                    if (dado1 === 0 && dado2 === 0) {
-                        diceValues = [0, 0, dado3, null, null];
+                    if (activePlayer === 0 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                        diceValues = [null, null, null, null, null];
                     }
-                    if (dado1 === 0 && dado3 === 0) {
-                        diceValues = [0, dado2, 0, null, null];
-                    }
-                    if (dado2 === 0 && dado3 === 0) {
-                        diceValues = [dado1, 0, 0, null, null];
-                    }
-                }
-                if (activePlayer === 1 && currentTurn === 0) {
-                    newActivePlayer = 0;
-                    nextTurn = 0;
-                    diceValues = [null, null, null, null, null];
                 }
             }
+
             if (playerCount === 3) {
-                if (activePlayer === 0 && currentTurn === 0) {
-                    newActivePlayer = 0;
-                    nextTurn = 1;
-                    if (dado1 === 0) {
-                        diceValues = [0, dado2, dado3, dado4, null];
+                if (round === 0) {  // 3 jugadores - Ronda 0
+                    if (activePlayer === 0 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 1;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, null];
+                        }
                     }
-                    if (dado2 === 0) {
-                        diceValues = [dado1, 0, dado3, dado4, null];
+                    if (activePlayer === 0 && currentTurn === 1) {
+                        newActivePlayer = 0;
+                        nextTurn = 2;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, null];
+                        }
                     }
-                    if (dado3 === 0) {
-                        diceValues = [dado1, dado2, 0, dado4, null];
+                    if (activePlayer === 0 && currentTurn === 2) {
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                        if (dado1 === 0) {
+                            diceValues = [0, null, null, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [null, 0, null, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [null, null, 0, null, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [null, null, null, 0, null];
+                        }
                     }
-                    if (dado4 === 0) {
-                        diceValues = [dado1, dado2, dado3, 0, null];
+                    if (activePlayer === 1 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, null];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, null];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 2) {
+                        newActivePlayer = 1;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, null];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, null];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, null, null, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, null, 0, null, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, null, null, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [null, 0, 0, null, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [null, 0, null, 0, null];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [null, null, 0, 0, null];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 2) {
+                        newActivePlayer = 2;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, null];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, null];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 1) {
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                        diceValues = [null, null, null, null, null];
                     }
                 }
-                if (activePlayer === 0 && currentTurn === 1) {
-                    newActivePlayer = 0;
-                    nextTurn = 2;
-                    if (dado1 === 0) {
-                        diceValues = [0, dado2, dado3, dado4, null];
+                if (round === 1) {  // 3 jugadores - Ronda 1
+                    if (activePlayer === 1 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 2;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, null];
+                        }
                     }
-                    if (dado2 === 0) {
-                        diceValues = [dado1, 0, dado3, dado4, null];
+                    if (activePlayer === 1 && currentTurn === 2) {
+                        newActivePlayer = 1;
+                        nextTurn = 0;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, null];
+                        }
                     }
-                    if (dado3 === 0) {
-                        diceValues = [dado1, dado2, 0, dado4, null];
+                    if (activePlayer === 1 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 2;
+                        if (dado1 === 0) {
+                            diceValues = [0, null, null, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [null, 0, null, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [null, null, 0, null, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [null, null, null, 0, null];
+                        }
                     }
-                    if (dado4 === 0) {
-                        diceValues = [dado1, dado2, dado3, 0, null];
+                    if (activePlayer === 2 && currentTurn === 2) {
+                        newActivePlayer = 2;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, null];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, null];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, null];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, null];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 1) {
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, null, null, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, null, 0, null, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, null, null, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [null, 0, 0, null, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [null, 0, null, 0, null];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [null, null, 0, 0, null];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, null];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 1) {
+                        newActivePlayer = 0;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, null];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 2) {
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                        diceValues = [null, null, null, null, null];
                     }
                 }
-                if (activePlayer === 0 && currentTurn === 2) {
-                    newActivePlayer = 1;
-                    nextTurn = 1;
-                    if (dado1 === 0) {
-                        diceValues = [0, null, null, null, null];
+                if (round === 2) {  // 3 jugadores - Ronda 2
+                    if (activePlayer === 2 && currentTurn === 2) {
+                        newActivePlayer = 2;
+                        nextTurn = 0;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, null];
+                        }
                     }
-                    if (dado2 === 0) {
-                        diceValues = [null, 0, null, null, null];
+                    if (activePlayer === 2 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 1;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, null];
+                        }
                     }
-                    if (dado3 === 0) {
-                        diceValues = [null, null, 0, null, null];
+                    if (activePlayer === 2 && currentTurn === 1) {
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                        if (dado1 === 0) {
+                            diceValues = [0, null, null, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [null, 0, null, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [null, null, 0, null, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [null, null, null, 0, null];
+                        }
                     }
-                    if (dado4 === 0) {
-                        diceValues = [null, null, null, 0, null];
+                    if (activePlayer === 0 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, null];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, null];
+                        }
                     }
-                }
-                if (activePlayer === 1 && currentTurn === 1) {
-                    newActivePlayer = 1;
-                    nextTurn = 2;
-                    if (dado1 === 0 && dado2 === 0) {
-                        diceValues = [0, 0, dado3, dado4, null];
+                    if (activePlayer === 0 && currentTurn === 1) {
+                        newActivePlayer = 0;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, null];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, null];
+                        }
                     }
-                    if (dado1 === 0 && dado3 === 0) {
-                        diceValues = [0, dado2, 0, dado4, null];
+                    if (activePlayer === 0 && currentTurn === 2) {
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, null, null, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, null, 0, null, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, null, null, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [null, 0, 0, null, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [null, 0, null, 0, null];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [null, null, 0, 0, null];
+                        }
                     }
-                    if (dado1 === 0 && dado4 === 0) {
-                        diceValues = [0, dado2, dado3, 0, null];
+                    if (activePlayer === 1 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, null];
+                        }
                     }
-                    if (dado2 === 0 && dado3 === 0) {
-                        diceValues = [dado1, 0, 0, dado4, null];
+                    if (activePlayer === 1 && currentTurn === 2) {
+                        newActivePlayer = 1;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, null];
+                        }
                     }
-                    if (dado2 === 0 && dado4 === 0) {
-                        diceValues = [dado1, 0, dado3, 0, null];
+                    if (activePlayer === 1 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 2;
+                        diceValues = [null, null, null, null, null];
                     }
-                    if (dado3 === 0 && dado4 === 0) {
-                        diceValues = [dado1, dado2, 0, 0, null];
-                    }
-                }
-                if (activePlayer === 1 && currentTurn === 2) {
-                    newActivePlayer = 1;
-                    nextTurn = 0;
-                    if (dado1 === 0 && dado2 === 0) {
-                        diceValues = [0, 0, dado3, dado4, null];
-                    }
-                    if (dado1 === 0 && dado3 === 0) {
-                        diceValues = [0, dado2, 0, dado4, null];
-                    }
-                    if (dado1 === 0 && dado4 === 0) {
-                        diceValues = [0, dado2, dado3, 0, null];
-                    }
-                    if (dado2 === 0 && dado3 === 0) {
-                        diceValues = [dado1, 0, 0, dado4, null];
-                    }
-                    if (dado2 === 0 && dado4 === 0) {
-                        diceValues = [dado1, 0, dado3, 0, null];
-                    }
-                    if (dado3 === 0 && dado4 === 0) {
-                        diceValues = [dado1, dado2, 0, 0, null];
-                    }
-                }
-                if (activePlayer === 1 && currentTurn === 0) {
-                    newActivePlayer = 2;
-                    nextTurn = 2;
-                    if (dado1 === 0 && dado2 === 0) {
-                        diceValues = [0, 0, null, null, null];
-                    }
-                    if (dado1 === 0 && dado3 === 0) {
-                        diceValues = [0, null, 0, null, null];
-                    }
-                    if (dado1 === 0 && dado4 === 0) {
-                        diceValues = [0, null, null, 0, null];
-                    }
-                    if (dado2 === 0 && dado3 === 0) {
-                        diceValues = [null, 0, 0, null, null];
-                    }
-                    if (dado2 === 0 && dado4 === 0) {
-                        diceValues = [null, 0, null, 0, null];
-                    }
-                    if (dado3 === 0 && dado4 === 0) {
-                        diceValues = [null, null, 0, 0, null];
-                    }
-                }
-                if (activePlayer === 2 && currentTurn === 2) {
-                    newActivePlayer = 2;
-                    nextTurn = 0;
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
-                        diceValues = [0, 0, 0, dado4, null];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
-                        diceValues = [0, 0, dado3, 0, null];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [0, dado2, 0, 0, null];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [dado1, 0, 0, 0, null];
-                    }
-                }
-                if (activePlayer === 2 && currentTurn === 0) {
-                    newActivePlayer = 2;
-                    nextTurn = 1;
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
-                        diceValues = [0, 0, 0, dado4, null];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
-                        diceValues = [0, 0, dado3, 0, null];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [0, dado2, 0, 0, null];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [dado1, 0, 0, 0, null];
-                    }
-                }
-                if (activePlayer === 2 && currentTurn === 1) {
-                    newActivePlayer = 0;
-                    nextTurn = 0;
-                    diceValues = [null, null, null, null, null];
                 }
             }
             if (playerCount === 4) {
-                if (activePlayer === 0 && currentTurn === 0) {
-                    newActivePlayer = 0;
-                    nextTurn = 1;
-                    if (dado1 === 0) {
-                        diceValues = [0, dado2, dado3, dado4, dado5];
+                if (round === 0) {  // 4 jugadores - Ronda 0
+                    if (activePlayer === 0 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 1;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
                     }
-                    if (dado2 === 0) {
-                        diceValues = [dado1, 0, dado3, dado4, dado5];
+                    if (activePlayer === 0 && currentTurn === 1) {
+                        newActivePlayer = 0;
+                        nextTurn = 2;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
                     }
-                    if (dado3 === 0) {
-                        diceValues = [dado1, dado2, 0, dado4, dado5];
+                    if (activePlayer === 0 && currentTurn === 2) {
+                        newActivePlayer = 0;
+                        nextTurn = 3;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
                     }
-                    if (dado4 === 0) {
-                        diceValues = [dado1, dado2, dado3, 0, dado5];
+                    if (activePlayer === 0 && currentTurn === 3) {
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                        if (dado1 === 0) {
+                            diceValues = [0, null, null, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [null, 0, null, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [null, null, 0, null, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [null, null, null, 0, null];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [null, null, null, null, 0];
+                        }
                     }
-                    if (dado5 === 0) {
-                        diceValues = [dado1, dado2, dado3, dado4, 0];
+                    if (activePlayer === 1 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 2) {
+                        newActivePlayer = 1;
+                        nextTurn = 3;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 3) {
+                        newActivePlayer = 1;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, null, null, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, null, 0, null, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, null, null, 0, null];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, null, null, null, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [null, 0, 0, null, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [null, 0, null, 0, null];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, null, null, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [null, null, 0, 0, null];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [null, null, 0, null, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, null, null, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 2) {
+                        newActivePlayer = 2;
+                        nextTurn = 3;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 3) {
+                        newActivePlayer = 2;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 1) {
+                        newActivePlayer = 3;
+                        nextTurn = 3;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, null, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, null, 0, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, null, null, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, null, 0, 0, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, null, 0, null, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, null, null, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [null, 0, 0, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, 0, null, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, null, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, null, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 3) {
+                        newActivePlayer = 3;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 0) {
+                        newActivePlayer = 3;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 1) {
+                        newActivePlayer = 3;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 2) {
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                        diceValues = [null, null, null, null, null];
                     }
                 }
-                if (activePlayer === 0 && currentTurn === 1) {
-                    newActivePlayer = 0;
-                    nextTurn = 2;
-                    if (dado1 === 0) {
-                        diceValues = [0, dado2, dado3, dado4, dado5];
+                if (round === 1) {  // 4 jugadores - Ronda 1
+                    if (activePlayer === 1 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 2;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
                     }
-                    if (dado2 === 0) {
-                        diceValues = [dado1, 0, dado3, dado4, dado5];
+                    if (activePlayer === 1 && currentTurn === 2) {
+                        newActivePlayer = 1;
+                        nextTurn = 3;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
                     }
-                    if (dado3 === 0) {
-                        diceValues = [dado1, dado2, 0, dado4, dado5];
+                    if (activePlayer === 1 && currentTurn === 3) {
+                        newActivePlayer = 1;
+                        nextTurn = 0;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
                     }
-                    if (dado4 === 0) {
-                        diceValues = [dado1, dado2, dado3, 0, dado5];
+                    if (activePlayer === 1 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 2;
+                        if (dado1 === 0) {
+                            diceValues = [0, null, null, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [null, 0, null, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [null, null, 0, null, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [null, null, null, 0, null];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [null, null, null, null, 0];
+                        }
                     }
-                    if (dado5 === 0) {
-                        diceValues = [dado1, dado2, dado3, dado4, 0];
+                    if (activePlayer === 2 && currentTurn === 2) {
+                        newActivePlayer = 2;
+                        nextTurn = 3;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 3) {
+                        newActivePlayer = 2;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 1) {
+                        newActivePlayer = 3;
+                        nextTurn = 3;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, null, null, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, null, 0, null, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, null, null, 0, null];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, null, null, null, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [null, 0, 0, null, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [null, 0, null, 0, null];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, null, null, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [null, null, 0, 0, null];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [null, null, 0, null, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, null, null, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 3) {
+                        newActivePlayer = 3;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 0) {
+                        newActivePlayer = 3;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 1) {
+                        newActivePlayer = 3;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 2) {
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, null, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, null, 0, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, null, null, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, null, 0, 0, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, null, 0, null, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, null, null, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [null, 0, 0, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, 0, null, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, null, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, null, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 1) {
+                        newActivePlayer = 0;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 2) {
+                        newActivePlayer = 0;
+                        nextTurn = 3;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 3) {
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                        diceValues = [null, null, null, null, null];
                     }
                 }
-                if (activePlayer === 0 && currentTurn === 2) {
-                    newActivePlayer = 0;
-                    nextTurn = 3;
-                    if (dado1 === 0) {
-                        diceValues = [0, dado2, dado3, dado4, dado5];
+                if (round === 2) {  // 4 jugadores - Ronda 2
+                    if (activePlayer === 2 && currentTurn === 2) {
+                        newActivePlayer = 2;
+                        nextTurn = 3;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
                     }
-                    if (dado2 === 0) {
-                        diceValues = [dado1, 0, dado3, dado4, dado5];
+                    if (activePlayer === 2 && currentTurn === 3) {
+                        newActivePlayer = 2;
+                        nextTurn = 0;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
                     }
-                    if (dado3 === 0) {
-                        diceValues = [dado1, dado2, 0, dado4, dado5];
+                    if (activePlayer === 2 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 1;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
                     }
-                    if (dado4 === 0) {
-                        diceValues = [dado1, dado2, dado3, 0, dado5];
+                    if (activePlayer === 2 && currentTurn === 1) {
+                        newActivePlayer = 3;
+                        nextTurn = 3;
+                        if (dado1 === 0) {
+                            diceValues = [0, null, null, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [null, 0, null, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [null, null, 0, null, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [null, null, null, 0, null];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [null, null, null, null, 0];
+                        }
                     }
-                    if (dado5 === 0) {
-                        diceValues = [dado1, dado2, dado3, dado4, 0];
+                    if (activePlayer === 3 && currentTurn === 3) {
+                        newActivePlayer = 3;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 0) {
+                        newActivePlayer = 3;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 1) {
+                        newActivePlayer = 3;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 2) {
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, null, null, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, null, 0, null, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, null, null, 0, null];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, null, null, null, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [null, 0, 0, null, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [null, 0, null, 0, null];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, null, null, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [null, null, 0, 0, null];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [null, null, 0, null, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, null, null, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 1) {
+                        newActivePlayer = 0;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 2) {
+                        newActivePlayer = 0;
+                        nextTurn = 3;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 3) {
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, null, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, null, 0, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, null, null, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, null, 0, 0, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, null, 0, null, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, null, null, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [null, 0, 0, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, 0, null, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, null, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, null, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 2) {
+                        newActivePlayer = 1;
+                        nextTurn = 3;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 3) {
+                        newActivePlayer = 1;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 2;
+                        diceValues = [null, null, null, null, null];
                     }
                 }
-                if (activePlayer === 0 && currentTurn === 3) {
-                    newActivePlayer = 1;
-                    nextTurn = 1;
-                    if (dado1 === 0) {
-                        diceValues = [0, null, null, null, null];
+                if (round === 3) {  // 4 jugadores - Ronda 3
+                    if (activePlayer === 3 && currentTurn === 3) {
+                        newActivePlayer = 3;
+                        nextTurn = 0;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 0) {
+                        newActivePlayer = 3;
+                        nextTurn = 1;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 1) {
+                        newActivePlayer = 3;
+                        nextTurn = 2;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, dado5];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, dado5];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, dado5];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, dado5];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, dado4, 0];
+                        }
+                    }
+                    if (activePlayer === 3 && currentTurn === 2) {
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                        if (dado1 === 0) {
+                            diceValues = [0, null, null, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [null, 0, null, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [null, null, 0, null, null];
+                        }
+                        if (dado4 === 0) {
+                            diceValues = [null, null, null, 0, null];
+                        }
+                        if (dado5 === 0) {
+                            diceValues = [null, null, null, null, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 1) {
+                        newActivePlayer = 0;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 2) {
+                        newActivePlayer = 0;
+                        nextTurn = 3;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, dado5];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, dado4, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, dado5];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, dado4, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, dado3, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 3) {
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, null, null, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, null, 0, null, null];
+                        }
+                        if (dado1 === 0 && dado4 === 0) {
+                            diceValues = [0, null, null, 0, null];
+                        }
+                        if (dado1 === 0 && dado5 === 0) {
+                            diceValues = [0, null, null, null, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [null, 0, 0, null, null];
+                        }
+                        if (dado2 === 0 && dado4 === 0) {
+                            diceValues = [null, 0, null, 0, null];
+                        }
+                        if (dado2 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, null, null, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0) {
+                            diceValues = [null, null, 0, 0, null];
+                        }
+                        if (dado3 === 0 && dado5 === 0) {
+                            diceValues = [null, null, 0, null, 0];
+                        }
+                        if (dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, null, null, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 2) {
+                        newActivePlayer = 1;
+                        nextTurn = 3;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 3) {
+                        newActivePlayer = 1;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, dado4, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, dado3, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, dado2, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, dado3, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [dado1, 0, 0, 0, dado5];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, dado4, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, dado3, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, dado2, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 2;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
+                            diceValues = [0, 0, 0, null, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, null, 0, null];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, null, null, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, null, 0, 0, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, null, 0, null, 0];
+                        }
+                        if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, null, null, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [null, 0, 0, 0, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, 0, null, 0];
+                        }
+                        if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, 0, null, 0, 0];
+                        }
+                        if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [null, null, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 2) {
+                        newActivePlayer = 2;
+                        nextTurn = 3;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 3) {
+                        newActivePlayer = 2;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 0) {
+                        newActivePlayer = 2;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
+                            diceValues = [0, 0, 0, 0, dado5];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, 0, dado4, 0];
+                        }
+                        if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, 0, dado3, 0, 0];
+                        }
+                        if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [0, dado2, 0, 0, 0];
+                        }
+                        if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
+                            diceValues = [dado1, 0, 0, 0, 0];
+                        }
+                    }
+                    if (activePlayer === 2 && currentTurn === 1) {
+                        newActivePlayer = 3;
+                        nextTurn = 3;
+                        diceValues = [null, null, null, null, null];
                     }
-                    if (dado2 === 0) {
-                        diceValues = [null, 0, null, null, null];
-                    }
-                    if (dado3 === 0) {
-                        diceValues = [null, null, 0, null, null];
-                    }
-                    if (dado4 === 0) {
-                        diceValues = [null, null, null, 0, null];
-                    }
-                    if (dado5 === 0) {
-                        diceValues = [null, null, null, null, 0];
-                    }
-                }
-                if (activePlayer === 1 && currentTurn === 1) {
-                    newActivePlayer = 1;
-                    nextTurn = 2;
-                    if (dado1 === 0 && dado2 === 0) {
-                        diceValues = [0, 0, dado3, dado4, dado5];
-                    }
-                    if (dado1 === 0 && dado3 === 0) {
-                        diceValues = [0, dado2, 0, dado4, dado5];
-                    }
-                    if (dado1 === 0 && dado4 === 0) {
-                        diceValues = [0, dado2, dado3, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, dado3, dado4, 0];
-                    }
-                    if (dado2 === 0 && dado3 === 0) {
-                        diceValues = [dado1, 0, 0, dado4, dado5];
-                    }
-                    if (dado2 === 0 && dado4 === 0) {
-                        diceValues = [dado1, 0, dado3, 0, dado5];
-                    }
-                    if (dado2 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, dado3, dado4, 0];
-                    }
-                    if (dado3 === 0 && dado4 === 0) {
-                        diceValues = [dado1, dado2, 0, 0, dado5];
-                    }
-                    if (dado3 === 0 && dado5 === 0) {
-                        diceValues = [dado1, dado2, 0, dado4, 0];
-                    }
-                    if (dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, dado2, dado3, 0, 0];
-                    }
-                }
-                if (activePlayer === 1 && currentTurn === 2) {
-                    newActivePlayer = 1;
-                    nextTurn = 3;
-                    if (dado1 === 0 && dado2 === 0) {
-                        diceValues = [0, 0, dado3, dado4, dado5];
-                    }
-                    if (dado1 === 0 && dado3 === 0) {
-                        diceValues = [0, dado2, 0, dado4, dado5];
-                    }
-                    if (dado1 === 0 && dado4 === 0) {
-                        diceValues = [0, dado2, dado3, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, dado3, dado4, 0];
-                    }
-                    if (dado2 === 0 && dado3 === 0) {
-                        diceValues = [dado1, 0, 0, dado4, dado5];
-                    }
-                    if (dado2 === 0 && dado4 === 0) {
-                        diceValues = [dado1, 0, dado3, 0, dado5];
-                    }
-                    if (dado2 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, dado3, dado4, 0];
-                    }
-                    if (dado3 === 0 && dado4 === 0) {
-                        diceValues = [dado1, dado2, 0, 0, dado5];
-                    }
-                    if (dado3 === 0 && dado5 === 0) {
-                        diceValues = [dado1, dado2, 0, dado4, 0];
-                    }
-                    if (dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, dado2, dado3, 0, 0];
-                    }
-                }
-                if (activePlayer === 1 && currentTurn === 3) {
-                    newActivePlayer = 1;
-                    nextTurn = 0;
-                    if (dado1 === 0 && dado2 === 0) {
-                        diceValues = [0, 0, dado3, dado4, dado5];
-                    }
-                    if (dado1 === 0 && dado3 === 0) {
-                        diceValues = [0, dado2, 0, dado4, dado5];
-                    }
-                    if (dado1 === 0 && dado4 === 0) {
-                        diceValues = [0, dado2, dado3, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, dado3, dado4, 0];
-                    }
-                    if (dado2 === 0 && dado3 === 0) {
-                        diceValues = [dado1, 0, 0, dado4, dado5];
-                    }
-                    if (dado2 === 0 && dado4 === 0) {
-                        diceValues = [dado1, 0, dado3, 0, dado5];
-                    }
-                    if (dado2 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, dado3, dado4, 0];
-                    }
-                    if (dado3 === 0 && dado4 === 0) {
-                        diceValues = [dado1, dado2, 0, 0, dado5];
-                    }
-                    if (dado3 === 0 && dado5 === 0) {
-                        diceValues = [dado1, dado2, 0, dado4, 0];
-                    }
-                    if (dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, dado2, dado3, 0, 0];
-                    }
-                }
-                if (activePlayer === 1 && currentTurn === 0) {
-                    newActivePlayer = 2;
-                    nextTurn = 2;
-                    if (dado1 === 0 && dado2 === 0) {
-                        diceValues = [0, 0, null, null, null];
-                    }
-                    if (dado1 === 0 && dado3 === 0) {
-                        diceValues = [0, null, 0, null, null];
-                    }
-                    if (dado1 === 0 && dado4 === 0) {
-                        diceValues = [0, null, null, 0, null];
-                    }
-                    if (dado1 === 0 && dado5 === 0) {
-                        diceValues = [0, null, null, null, 0];
-                    }
-                    if (dado2 === 0 && dado3 === 0) {
-                        diceValues = [null, 0, 0, null, null];
-                    }
-                    if (dado2 === 0 && dado4 === 0) {
-                        diceValues = [null, 0, null, 0, null];
-                    }
-                    if (dado2 === 0 && dado5 === 0) {
-                        diceValues = [null, 0, null, null, 0];
-                    }
-                    if (dado3 === 0 && dado4 === 0) {  
-                        diceValues = [null, null, 0, 0, null];
-                    }
-                    if (dado3 === 0 && dado5 === 0) {
-                        diceValues = [null, null, 0, null, 0];
-                    }
-                    if (dado4 === 0 && dado5 === 0) {
-                        diceValues = [null, null, null, 0, 0];
-                    }
-                }
-                if (activePlayer === 2 && currentTurn === 2) {
-                    newActivePlayer = 2;
-                    nextTurn = 3;
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
-                        diceValues = [0, 0, 0, dado4, dado5];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
-                        diceValues = [0, 0, dado3, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
-                        diceValues = [0, 0, dado3, dado4, 0];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [0, dado2, 0, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, 0, dado4, 0];
-                    }
-                    if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, dado3, 0, 0];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [dado1, 0, 0, 0, dado5];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, 0, dado4, 0];
-                    }
-                    if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, dado3, 0, 0];
-                    }
-                    if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, dado2, 0, 0, 0];
-                    }
-                }
-                if (activePlayer === 2 && currentTurn === 3) {
-                    newActivePlayer = 2;
-                    nextTurn = 0;
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
-                        diceValues = [0, 0, 0, dado4, dado5];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
-                        diceValues = [0, 0, dado3, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
-                        diceValues = [0, 0, dado3, dado4, 0];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [0, dado2, 0, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, 0, dado4, 0];
-                    }
-                    if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, dado3, 0, 0];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [dado1, 0, 0, 0, dado5];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, 0, dado4, 0];
-                    }
-                    if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, dado3, 0, 0];
-                    }
-                    if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, dado2, 0, 0, 0];
-                    }
-                }
-                if (activePlayer === 2 && currentTurn === 0) {
-                    newActivePlayer = 2;
-                    nextTurn = 1;
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
-                        diceValues = [0, 0, 0, dado4, dado5];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
-                        diceValues = [0, 0, dado3, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
-                        diceValues = [0, 0, dado3, dado4, 0];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [0, dado2, 0, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, 0, dado4, 0];
-                    }
-                    if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, dado3, 0, 0];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [dado1, 0, 0, 0, dado5];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, 0, dado4, 0];
-                    }
-                    if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, dado3, 0, 0];
-                    }
-                    if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, dado2, 0, 0, 0];
-                    }
-                }
-                if (activePlayer === 2 && currentTurn === 1) {
-                    newActivePlayer = 3;
-                    nextTurn = 3;
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0) {
-                        diceValues = [0, 0, 0, null, null];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado4 === 0) {
-                        diceValues = [0, 0, null, 0, null];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado5 === 0) {
-                        diceValues = [0, 0, null, null, 0];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [0, null, 0, 0, null];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado5 === 0) {
-                        diceValues = [0, null, 0, null, 0];
-                    }
-                    if (dado1 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [0, null, null, 0, 0];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [null, 0, 0, 0, null];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado5 === 0) {
-                        diceValues = [null, 0, 0, null, 0];
-                    }
-                    if (dado2 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [null, 0, null, 0, 0];
-                    }
-                    if (dado3 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [null, null, 0, 0, 0];
-                    }
-                }
-                if (activePlayer === 3 && currentTurn === 3) {
-                    newActivePlayer = 3;
-                    nextTurn = 0;
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [0, 0, 0, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
-                        diceValues = [0, 0, 0, dado4, 0];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [0, 0, dado3, 0, 0];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, 0, 0, 0];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, 0, 0, 0];
-                    }
-                }
-                if (activePlayer === 3 && currentTurn === 0) {
-                    newActivePlayer = 3;
-                    nextTurn = 1;
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [0, 0, 0, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
-                        diceValues = [0, 0, 0, dado4, 0];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [0, 0, dado3, 0, 0];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, 0, 0, 0];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, 0, 0, 0];
-                    }
-                }
-                if (activePlayer === 3 && currentTurn === 1) {
-                    newActivePlayer = 3;
-                    nextTurn = 2;
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado4 === 0) {
-                        diceValues = [0, 0, 0, 0, dado5];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado3 === 0 && dado5 === 0) {
-                        diceValues = [0, 0, 0, dado4, 0];
-                    }
-                    if (dado1 === 0 && dado2 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [0, 0, dado3, 0, 0];
-                    }
-                    if (dado1 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [0, dado2, 0, 0, 0];
-                    }
-                    if (dado2 === 0 && dado3 === 0 && dado4 === 0 && dado5 === 0) {
-                        diceValues = [dado1, 0, 0, 0, 0];
-                    }
-                }
-                if (activePlayer === 3 && currentTurn === 2) {
-                    newActivePlayer = 0;
-                    nextTurn = 0;
-                    diceValues = [null, null, null, null, null];
                 }
             }
             setNumTerritorioASeleccionar(null);
 
-            // const diceValues = [dado1, dado2, dado3, dado4, dado5];
-            
-            // // Contar cuántos ceros hay en el array
-            // const zerosCount = diceValues.filter((value) => value === 0).length;
+            if (playerCount === 2) {
+                if (round === 0) {
+                    if (newActivePlayer === 0 && nextTurn === 0) {
+                        nextRound = 1;
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                    } else nextRound = 0;
+                }
+                if (round === 1) {
+                    if (newActivePlayer === 1 && nextTurn === 1) {
+                        nextRound = 0;
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                    } else nextRound = 1;
+                }
+            }
 
-            // // Verificar si el número de ceros coincide con el número de jugadores
-            // const shouldResetDice = zerosCount === matchData.players.length;
-    
-            // if(shouldResetDice) {
-            //     setJugadores1Dado(jugadores1Dado + 1);
-            //     if(jugadores1Dado === matchData.players.length) {
-            //         for (let i = 0; i < diceValues.length; i++) {
-            //             diceValues[i] = null;
-            //         }
-            //         setJugadores1Dado(0);
-            //     }
-            // }
+            if (playerCount === 3) {
+                if (round === 0) {
+                    if (newActivePlayer === 0 && nextTurn === 0) {
+                        nextRound = 1;
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                    } else nextRound = 0;
+                }
+                if (round === 1) {
+                    if (newActivePlayer === 1 && nextTurn === 1) {
+                        nextRound = 2;
+                        newActivePlayer = 2;
+                        nextTurn = 2;
+                    } else nextRound = 1;
+                }
+                if (round === 2) {
+                    if (newActivePlayer === 2 && nextTurn === 2) {
+                        nextRound = 0;
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                    } else nextRound = 2;
+                }
+            }
 
-            // // Cambiar los valores de los dados que no sean igual a cero a null si el activePlayer cambia
-            // if (newActivePlayer !== activePlayer) {
-            //     for (let i = 0; i < diceValues.length; i++) {
-            //         if (diceValues[i] !== 0) {
-            //             diceValues[i] = null;
-            //         }
-            //     }
-            // }
+            if (playerCount === 4) {
+                if (round === 0) {
+                    if (newActivePlayer === 0 && nextTurn === 0) {
+                        nextRound = 1;
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                    } else nextRound = 0;
+                }
+                if (round === 1) {
+                    if (newActivePlayer === 1 && nextTurn === 1) {
+                        nextRound = 2;
+                        newActivePlayer = 2;
+                        nextTurn = 2;
+                    } else nextRound = 1;
+                }
+                if (round === 2) {
+                    if (newActivePlayer === 2 && nextTurn === 2) {
+                        nextRound = 3;
+                        newActivePlayer = 3;
+                        nextTurn = 3;
+                    } else nextRound = 2;
+                }
+                if (round === 3) {
+                    if (newActivePlayer === 3 && nextTurn === 3) {
+                        nextRound = 0;
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                    }
+                }
+            }
 
-            // Enviar la actualización al backend
+
+            // Actualizacion del backend
             const response = await fetch(`/api/v1/matches/${matchId}`, {
                 method: "PATCH",
                 headers: {
@@ -982,6 +2624,7 @@ export default function Tablero({
                     currentActivePlayer: newActivePlayer,
                     currentPlayerTurn: nextTurn,
                     dice: diceValues,
+                    round: nextRound,
                 }),
             });
 
@@ -1000,11 +2643,6 @@ export default function Tablero({
             console.error("Error al avanzar el turno:", error);
         }
     };
-
-
-
-
-
 
 
     const handleHexClick = (q, r, s) => {
