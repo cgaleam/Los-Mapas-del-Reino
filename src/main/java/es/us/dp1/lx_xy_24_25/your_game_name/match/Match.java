@@ -65,4 +65,6 @@ public class Match extends BaseEntity{
     private Integer currentPlayerTurn;
 
     private List<Integer> dice;
+
+    private Integer round;
 }
