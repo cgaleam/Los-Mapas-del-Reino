@@ -1123,14 +1123,14 @@ export default function Tablero({
                 </HexGrid>
             </div>
 
-            {showTurnScreen && isCurrentPlayerTurn && !hayTerritoriosAsignados() && (
+            {showTurnScreen && isCurrentPlayerTurn && (
             <div className="turn-screen">
                 <h2>¡Es tu turno!</h2>
                 <button onClick={handleStartTurn}>¡Comenzar!</button>
             </div>
             )}
 
-            {!showTurnScreen && isCurrentPlayerTurn && !hayTerritoriosAsignados() && isCurrentActivePlayer && (
+            {!showTurnScreen && isCurrentPlayerTurn && isCurrentActivePlayer && (
                 <div className='dados'>
                     <div className='elements-container'>
                         <div className='imagenes'>
@@ -1277,7 +1277,7 @@ export default function Tablero({
                 </div>
             )}
 
-            {!showTurnScreen && isCurrentPlayerTurn && !hayTerritoriosAsignados() && !isCurrentActivePlayer && (
+            {!showTurnScreen && isCurrentPlayerTurn && !isCurrentActivePlayer && (
                 <div className='dados'>
                     <div className='elements-container'>
                         <div className='imagenes'>
