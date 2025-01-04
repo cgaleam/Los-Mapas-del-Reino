@@ -138,7 +138,7 @@ export default function Criterios() {
             setDadoA1(Math.floor(Math.random() * 6) + 1);
             setIsRollingA1(false);
             setHasRolledA1(true);
-        }, 3);
+        }, 1000);
     };
 
     const lanzarDadoA2 = () => {
@@ -155,7 +155,7 @@ export default function Criterios() {
             setDadoA2(newDadoA2);
             setIsRollingA2(false);
             setHasRolledA2(true);
-        }, 3);
+        }, 1000);
     };
 
     const lanzarDadoB1 = () => {
@@ -165,7 +165,7 @@ export default function Criterios() {
             setDadoB1(Math.floor(Math.random() * 6) + 1);
             setIsRollingB1(false);
             setHasRolledB1(true);
-        }, 3);
+        }, 1000);
     };
 
     const lanzarDadoB2 = () => {
@@ -182,7 +182,7 @@ export default function Criterios() {
             setDadoB2(newDadoB2);
             setIsRollingB2(false);
             setHasRolledB2(true);
-        }, 3);
+        }, 1000);
     };
 
     const crearTablero = async () => {

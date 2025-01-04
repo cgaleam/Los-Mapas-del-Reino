@@ -73,10 +73,13 @@ export default function Tablero({
     const [dadoApartado, setDadoApartado] = useState(false);
     const [showTurnScreen, setShowTurnScreen] = useState(true);
     const [isTurno, setIsTurno] = useState(false);
+    const [round, setRound] = useState(0);
     const [jugadores1Dado, setJugadores1Dado] = useState(0);
     const [dadosInicializados, setDadosInicializados] = useState(false);
-    const [round, setRound] = useState(0);
-
+    const [territoriosColocados, setTerritoriosColocados] = useState(0);
+    const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
+    const [bloquearTerritorio, setBloquearTerritorio] = useState(false);
+    
     const handleStartTurn = () => {
         setShowTurnScreen(false);
         setDadosInicializados(true);
@@ -97,6 +100,7 @@ export default function Tablero({
             setNumTerritorioASeleccionar(dado1);
             setDado1(0);
             setDadoApartado(true);
+            setPuedeSeleccionarTerritorios(true);
             return;
         }
         setIsRolling1(true);
@@ -104,7 +108,7 @@ export default function Tablero({
             setDado1(Math.floor(Math.random() * 6) + 1);
             setIsRolling1(false);
             setHasRolled1(true);
-        }, 3);
+        }, 1000);
     };
 
     const lanzarDado2 = () => {
@@ -115,6 +119,7 @@ export default function Tablero({
             setNumTerritorioASeleccionar(dado2);
             setDado2(0);
             setDadoApartado(true);
+            setPuedeSeleccionarTerritorios(true);
             return;
         }
         setIsRolling2(true);
@@ -122,7 +127,7 @@ export default function Tablero({
             setDado2(Math.floor(Math.random() * 6) + 1);
             setIsRolling2(false);
             setHasRolled2(true);
-        }, 3);
+        }, 1000);
     };
 
     const lanzarDado3 = () => {
@@ -133,6 +138,7 @@ export default function Tablero({
             setNumTerritorioASeleccionar(dado3);
             setDado3(0);
             setDadoApartado(true);
+            setPuedeSeleccionarTerritorios(true);
             return;
         }
         setIsRolling3(true);
@@ -140,7 +146,7 @@ export default function Tablero({
             setDado3(Math.floor(Math.random() * 6) + 1);
             setIsRolling3(false);
             setHasRolled3(true);
-        }, 3);
+        }, 1000);
     };
 
     const lanzarDado4 = () => {
@@ -151,6 +157,7 @@ export default function Tablero({
             setNumTerritorioASeleccionar(dado4);
             setDado4(0);
             setDadoApartado(true);
+            setPuedeSeleccionarTerritorios(true);
             return;
         }
         setIsRolling4(true);
@@ -158,7 +165,7 @@ export default function Tablero({
             setDado4(Math.floor(Math.random() * 6) + 1);
             setIsRolling4(false);
             setHasRolled4(true);
-        }, 3);
+        }, 1000);
     };
 
     const lanzarDado5 = () => {
@@ -169,6 +176,7 @@ export default function Tablero({
             setNumTerritorioASeleccionar(dado5);
             setDado5(0);
             setDadoApartado(true);
+            setPuedeSeleccionarTerritorios(true);
             return;
         }
         setIsRolling5(true);
@@ -176,27 +184,32 @@ export default function Tablero({
             setDado5(Math.floor(Math.random() * 6) + 1);
             setIsRolling5(false);
             setHasRolled5(true);
-        }, 3);
+        }, 1000);
     };
 
     const escogerDado1 = () => {
         setNumTerritorioASeleccionar(dado1);
+        setPuedeSeleccionarTerritorios(true);
     };
 
     const escogerDado2 = () => {
         setNumTerritorioASeleccionar(dado2);
+        setPuedeSeleccionarTerritorios(true);
     };
 
     const escogerDado3 = () => {
         setNumTerritorioASeleccionar(dado3);
+        setPuedeSeleccionarTerritorios(true);
     };
 
     const escogerDado4 = () => {
         setNumTerritorioASeleccionar(dado4);
+        setPuedeSeleccionarTerritorios(true);
     };
 
     const escogerDado5 = () => {
         setNumTerritorioASeleccionar(dado5);
+        setPuedeSeleccionarTerritorios(true);
     };
 
     const modal = getErrorModal(setVisible, visible, errorMessage);
@@ -2524,6 +2537,7 @@ export default function Tablero({
                     }
                 }
             }
+            setNumTerritorioASeleccionar(null);
 
             if (playerCount === 2) {
                 if (round === 0) {
@@ -2657,15 +2671,16 @@ export default function Tablero({
     };
 
     const handleAssignTerritory = () => {
-        if (!selectedHex || !selectedTerritory) return;
-
+        if (!selectedHex || !selectedTerritory || !puedeSeleccionarTerritorios) return;
+    
         if (isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s) || tablero.casillas.every((casilla) => !casilla.territorio)) {
             setTablero((prevTablero) => {
                 const updatedCasillas = prevTablero.casillas.map((casilla) => {
                     if (
                         casilla.q === selectedHex.q &&
                         casilla.r === selectedHex.r &&
-                        casilla.s === selectedHex.s
+                        casilla.s === selectedHex.s &&
+                        !casilla.territorio
                     ) {
                         return { ...casilla, territorio: selectedTerritory };
                     }
@@ -2673,19 +2688,29 @@ export default function Tablero({
                 });
                 return { ...prevTablero, casillas: updatedCasillas };
             });
-
-            setSelectedHex(null);
-            setSelectedTerritory("");
+    
+            setTerritoriosColocados(territoriosColocados + 1);
+    
+            if (territoriosColocados + 1 === numTerritorioASeleccionar) {
+                setNumTerritorioASeleccionar(0);
+                setTerritoriosColocados(0);
+                setSelectedHex(null);
+                setSelectedTerritory("");
+                setPuedeSeleccionarTerritorios(false);
+                setBloquearTerritorio(false)
+            }else{
+                setBloquearTerritorio(true);
+            }
+            
         } else {
             alert("Debes seleccionar una casilla adyacente a un territorio ya asignado.");
         }
     };
 
-    const hayTerritoriosAsignados = () => {
-        return tablero?.casillas.some(casilla => casilla.territorio);
+    const handleTerritoryChange = (e) => {
+        setSelectedTerritory(e.target.value);
+        setBloquearTerritorio(true); // Bloquear después de la primera selección
     };
-
-
 
 
     return (
@@ -2738,14 +2763,14 @@ export default function Tablero({
                 </HexGrid>
             </div>
 
-            {showTurnScreen && isCurrentPlayerTurn && !hayTerritoriosAsignados() && (
+            {showTurnScreen && isCurrentPlayerTurn && (
             <div className="turn-screen">
                 <h2>¡Es tu turno!</h2>
                 <button onClick={handleStartTurn}>¡Comenzar!</button>
             </div>
             )}
 
-            {!showTurnScreen && isCurrentPlayerTurn && !hayTerritoriosAsignados() && isCurrentActivePlayer && (
+            {!showTurnScreen && isCurrentPlayerTurn && isCurrentActivePlayer && (
                 <div className='dados'>
                     <div className='elements-container'>
                         <div className='imagenes'>
@@ -2884,13 +2909,15 @@ export default function Tablero({
                             )}
                         </div>
                         <div>
-                            <button onClick={nextTurn}>Pasar turno</button>
+                            {numTerritorioASeleccionar !== null && (
+                                <button onClick={nextTurn}>Pasar turno</button>
+                            )}
                         </div>
                     </div>
                 </div>
             )}
 
-            {!showTurnScreen && isCurrentPlayerTurn && !hayTerritoriosAsignados() && !isCurrentActivePlayer && (
+            {!showTurnScreen && isCurrentPlayerTurn && !isCurrentActivePlayer && (
                 <div className='dados'>
                     <div className='elements-container'>
                         <div className='imagenes'>
@@ -3028,9 +3055,9 @@ export default function Tablero({
                                 )
                             )}
                         </div>
-                        <div>
+                        {numTerritorioASeleccionar !== null && (
                             <button onClick={nextTurn}>Pasar turno</button>
-                        </div>
+                        )}
                     </div>
                 </div>
             )}
@@ -3076,7 +3103,8 @@ export default function Tablero({
                         Territorio:
                         <select
                             value={selectedTerritory}
-                            onChange={(e) => setSelectedTerritory(e.target.value)}
+                            onChange={handleTerritoryChange}
+                            disabled={!puedeSeleccionarTerritorios || bloquearTerritorio}
                         >
                             <option value="" disabled>
                                 Selecciona un territorio
@@ -3089,9 +3117,14 @@ export default function Tablero({
                             <option value="castillo">Castillo</option>
                         </select>
                     </label>
-                    <button type="submit">Asignar Territorio</button>
+                    <button type="submit" disabled={!puedeSeleccionarTerritorios}>Asignar Territorio</button>
                 </form>
+                
             </div>
+            {numTerritorioASeleccionar !== null && (
+                            <button onClick={nextTurn}>Pasar turno</button>
+                        )}
         </div>
+        
     );
 }
