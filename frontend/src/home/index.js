@@ -29,6 +29,12 @@ export default function Home() {
             },
         });
 
+        if (!createdMatchesResponse.ok) {
+            console.error("Error al obtener partidas creadas:", createdMatchesResponse.status);
+            alert("Credenciales caducadas. Por favor, inicie sesión de nuevo.");
+            return;
+        }
+
         const createdMatches = await createdMatchesResponse.json();
 
         const startedMatchesResponse = await fetch(`/api/v1/matches/started`, {
@@ -38,6 +44,12 @@ export default function Home() {
                 "Content-Type": "application/json",
             },
         });
+
+        if (!startedMatchesResponse.ok) {
+            console.error("Error al obtener partidas iniciadas:", startedMatchesResponse.status);
+            alert("Credenciales caducadas. Por favor, inicie sesión de nuevo.");
+            return;
+        }
 
         const startedMatches = await startedMatchesResponse.json();
 
@@ -111,7 +123,7 @@ export default function Home() {
             setIsAdmin(true);
         }
         checkIfInMatch();
-    }, [user]);
+    }, [isLoggedIn]);
 
     return (
         <div className="home-page-container">
