@@ -21,6 +21,8 @@ import montañaImg from '../../static/images/board/mountain.jpg';
 import praderaImg from '../../static/images/board/grassland.jpg';
 import castilloImg from '../../static/images/board/castle.jpg';
 
+import Modal from "./modal.js";
+
 const territoryImages = {
     bosque: bosqueImg,
     rio: rioImg,
@@ -79,6 +81,7 @@ export default function Tablero({
     const [territoriosColocados, setTerritoriosColocados] = useState(0);
     const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
     const [bloquearTerritorio, setBloquearTerritorio] = useState(false);
+    const [showModal, setShowModal] = useState(false);
     
     const handleStartTurn = () => {
         setShowTurnScreen(false);
@@ -2682,6 +2685,9 @@ export default function Tablero({
                         casilla.s === selectedHex.s &&
                         !casilla.territorio
                     ) {
+                        if(casilla.tipoCasilla === "POWER_PLUSMINUS"){
+                            setShowModal(true);
+                        }
                         return { ...casilla, territorio: selectedTerritory };
                     }
                     return casilla;
@@ -2690,7 +2696,7 @@ export default function Tablero({
             });
     
             setTerritoriosColocados(territoriosColocados + 1);
-    
+            
             if (territoriosColocados + 1 === numTerritorioASeleccionar) {
                 setNumTerritorioASeleccionar(0);
                 setTerritoriosColocados(0);
@@ -2716,7 +2722,6 @@ export default function Tablero({
     return (
         <div className="board-container">
             {modal}
-            <button onClick={handleLeaveMatch} className="btn-salir">Abandonar Partida</button>
             <div className="game-board">
                 <HexGrid width={750} height={700} viewBox="-50 -50 100 100">
                     <Layout
@@ -2908,11 +2913,6 @@ export default function Tablero({
                                 )
                             )}
                         </div>
-                        <div>
-                            {numTerritorioASeleccionar !== null && (
-                                <button onClick={nextTurn}>Pasar turno</button>
-                            )}
-                        </div>
                     </div>
                 </div>
             )}
@@ -3055,9 +3055,6 @@ export default function Tablero({
                                 )
                             )}
                         </div>
-                        {numTerritorioASeleccionar !== null && (
-                            <button onClick={nextTurn}>Pasar turno</button>
-                        )}
                     </div>
                 </div>
             )}
@@ -3121,9 +3118,30 @@ export default function Tablero({
                 </form>
                 
             </div>
-            {numTerritorioASeleccionar !== null && (
-                            <button onClick={nextTurn}>Pasar turno</button>
-                        )}
+            <div
+                className={`button-container ${numTerritorioASeleccionar !== null ? "two-buttons" : "single-button"
+                    }`}
+            >
+                {numTerritorioASeleccionar !== null && (
+                    <button className="game-button" onClick={nextTurn}>
+                        Pasar turno
+                    </button>
+                )}
+                <button className="game-button" onClick={handleLeaveMatch}>
+                    Abandonar Partida
+                </button>
+            </div>
+            {showModal && (
+                <Modal
+                    isOpen={showModal}
+                    onClose={() => setShowModal(false)}
+                    onConfirm={(value) => {
+                        setNumTerritorioASeleccionar((prev) => Math.max(0, prev + value));
+                        setShowModal(false);
+                    }}
+                />
+            )}
+
         </div>
         
     );
