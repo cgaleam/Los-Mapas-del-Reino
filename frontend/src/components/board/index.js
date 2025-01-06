@@ -38,7 +38,10 @@ export default function Tablero({
 }) {
     const jwt = tokenService.getLocalAccessToken();
     const { matchId, playerId } = useParams();
-    const [tablero, setTablero] = useState(null);
+    const [tablero, setTablero] = useState(() => {
+        const savedTablero = localStorage.getItem("tablero");
+        return savedTablero ? JSON.parse(savedTablero) : { casillas: [] };
+    });
     const [hoveredHex, setHoveredHex] = useState(null);
     const [visible, setVisible] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
@@ -82,7 +85,7 @@ export default function Tablero({
     const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
     const [bloquearTerritorio, setBloquearTerritorio] = useState(false);
     const [showModal, setShowModal] = useState(false);
-    
+
     const handleStartTurn = () => {
         setShowTurnScreen(false);
         setDadosInicializados(true);
@@ -237,18 +240,29 @@ export default function Tablero({
                         tipoCasilla = "POWER_PLUSMINUS";
                     }
 
-                    coordinates.push({ q, r, s, tipoCasilla });
+                    coordinates.push({ q, r, s, tipoCasilla, territorio: null });
                 }
             }
             return coordinates;
         };
 
-        const basicTablero = {
-            casillas: generateHexagonCoordinates(4),
-        };
-
-        setTablero(basicTablero);
+        const savedTablero = localStorage.getItem("tablero");
+    
+        if (savedTablero) {
+            setTablero(JSON.parse(savedTablero));
+        }else {
+            const basicTablero = {
+                casillas: generateHexagonCoordinates(4),
+            };
+            setTablero(basicTablero);
+    
+            localStorage.setItem("tablero", JSON.stringify(basicTablero));
+        }
     }, []);
+
+    useEffect(() => {
+        localStorage.setItem("tablero", JSON.stringify(tablero));
+    }, [tablero]);
 
     const fetchMatchData = async () => {
         try {
@@ -2692,7 +2706,12 @@ export default function Tablero({
                     }
                     return casilla;
                 });
-                return { ...prevTablero, casillas: updatedCasillas };
+
+                const updatedTablero = { ...prevTablero, casillas: updatedCasillas };
+
+                localStorage.setItem("tablero", JSON.stringify(updatedTablero));
+    
+                return updatedTablero;
             });
     
             setTerritoriosColocados(territoriosColocados + 1);
@@ -2707,7 +2726,7 @@ export default function Tablero({
             }else{
                 setBloquearTerritorio(true);
             }
-            
+
         } else {
             alert("Debes seleccionar una casilla adyacente a un territorio ya asignado.");
         }
