@@ -38,10 +38,7 @@ export default function Tablero({
 }) {
     const jwt = tokenService.getLocalAccessToken();
     const { matchId, playerId } = useParams();
-    const [tablero, setTablero] = useState(() => {
-        const savedTablero = localStorage.getItem("tablero");
-        return savedTablero ? JSON.parse(savedTablero) : { casillas: [] };
-    });
+    const [tablero, setTablero] = useState(null);
     const [hoveredHex, setHoveredHex] = useState(null);
     const [visible, setVisible] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
@@ -92,11 +89,6 @@ export default function Tablero({
     };
 
     const navigate = useNavigate();
-
-    const handleLeaveMatch = async () => {
-        navigate('/');
-    };
-
 
     const lanzarDado1 = () => {
         if (dadoApartado) {
@@ -220,49 +212,113 @@ export default function Tablero({
 
     const modal = getErrorModal(setVisible, visible, errorMessage);
 
-    useEffect(() => {
-        const generateHexagonCoordinates = (radius) => {
-            const coordinates = [];
-            for (let q = -radius; q <= radius; q++) {
-                for (let r = Math.max(-radius, -q - radius); r <= Math.min(radius, -q + radius); r++) {
-                    const s = -q - r;
-                    let tipoCasilla = "EMPTY";
+    const saveBoard = (tablero) => {
+        localStorage.setItem("tablero", JSON.stringify(tablero));
+    };
 
-                    // Reglas para tipo de casilla
-                    if (q === 0 && r === 0 && s === 0) {
-                        tipoCasilla = "POWER_INTERROGATION";
-                    } else if (
-                        (q === 0 && r === -3 && s === 3) ||
-                        (q === 3 && r === -3 && s === 0) ||
-                        (q === -3 && r === 3 && s === 0) ||
-                        (q === 0 && r === 3 && s === -3)
-                    ) {
-                        tipoCasilla = "POWER_PLUSMINUS";
-                    }
+    const loadBoard = () => {
+        const tableroGuardado = localStorage.getItem("tablero");
+        return tableroGuardado ? JSON.parse(tableroGuardado) : null;
+    };
 
-                    coordinates.push({ q, r, s, tipoCasilla, territorio: null });
+    const generateHexagonCoordinates = (radius) => {
+        const coordinates = [];
+        for (let q = -radius; q <= radius; q++) {
+            for (let r = Math.max(-radius, -q - radius); r <= Math.min(radius, -q + radius); r++) {
+                const s = -q - r;
+                let tipoCasilla = "EMPTY";
+
+                // Reglas para tipo de casilla
+                if (q === 0 && r === 0 && s === 0) {
+                    tipoCasilla = "POWER_INTERROGATION";
+                } else if (
+                    (q === 0 && r === -3 && s === 3) ||
+                    (q === 3 && r === -3 && s === 0) ||
+                    (q === -3 && r === 3 && s === 0) ||
+                    (q === 0 && r === 3 && s === -3)
+                ) {
+                    tipoCasilla = "POWER_PLUSMINUS";
                 }
-            }
-            return coordinates;
-        };
 
-        const savedTablero = localStorage.getItem("tablero");
-    
-        if (savedTablero) {
-            setTablero(JSON.parse(savedTablero));
-        }else {
+                coordinates.push({ q, r, s, tipoCasilla, territorio: null });
+            }
+        }
+        return coordinates;
+    }
+
+    useEffect(() => {
+        const tableroGuardado = loadBoard();
+        if (tableroGuardado) {
+            setTablero(tableroGuardado);
+        } else {
             const basicTablero = {
                 casillas: generateHexagonCoordinates(4),
             };
             setTablero(basicTablero);
-    
-            localStorage.setItem("tablero", JSON.stringify(basicTablero));
+            saveBoard(basicTablero);
         }
     }, []);
 
-    useEffect(() => {
-        localStorage.setItem("tablero", JSON.stringify(tablero));
-    }, [tablero]);
+    const finalizarPartida = async () => {
+        localStorage.removeItem("tablero");
+        const basicTablero = {
+            casillas: generateHexagonCoordinates(4),
+        };
+        setTablero(basicTablero);
+        saveBoard(basicTablero);
+        try {
+            const getBoardIdResponse = await fetch(`/api/v1/boards`, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+
+            if (getBoardIdResponse.ok) {
+                const boardData = await getBoardIdResponse.json();
+                const playerBoard = boardData.find(board => board.player.id == playerId);
+                if (playerBoard) {
+                    const boardId = playerBoard.id;
+                    const deleteBoardResponse = await fetch(`/api/v1/boards/${boardId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            Authorization: `Bearer ${jwt}`,
+                            "Content-Type": "application/json"
+                        },
+                    });
+
+                    if (deleteBoardResponse.ok) {
+                        try {
+                            const leaveMatchResponse = await fetch(`/api/v1/matches/leave/${matchId}`, {
+                                method: 'PUT',
+                                headers: {
+                                    Authorization: `Bearer ${jwt}`,
+                                    "Content-Type": "application/json"
+                                },
+                            });
+
+                            if (leaveMatchResponse.ok) {
+                                navigate(`/`);
+                            } else {
+                                console.error("Error al dejar la partida:", leaveMatchResponse.status);
+                            }
+                        } catch (error) {
+                            console.error("Error al realizar la solicitud para dejar la partida:", error);
+                        }
+                    } else {
+                        console.error("Error al eliminar el tablero del backend.");
+                    }
+                } else {
+                    console.error("No se encontró el tablero del jugador.");
+                }
+            } else {
+                console.error("Error al obtener los tableros del backend.");
+            }
+        } catch (error) {
+            console.error("Error al realizar la solicitud de eliminación:", error);
+        }
+    };
 
     const fetchMatchData = async () => {
         try {
@@ -314,6 +370,7 @@ export default function Tablero({
         if (matchId && playerId && shouldFetch) {
             // Llamada inicial para obtener los datos de la partida
             fetchMatchData();
+            console.log(tablero);
 
             // Configurar polling para verificar periódicamente el estado
             const intervalId = setInterval(() => {
@@ -2690,7 +2747,10 @@ export default function Tablero({
     const handleAssignTerritory = () => {
         if (!selectedHex || !selectedTerritory || !puedeSeleccionarTerritorios) return;
     
-        if (isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s) || tablero.casillas.every((casilla) => !casilla.territorio)) {
+        if (
+            isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s) || 
+            tablero.casillas.every((casilla) => !casilla.territorio)
+        ) {
             setTablero((prevTablero) => {
                 const updatedCasillas = prevTablero.casillas.map((casilla) => {
                     if (
@@ -2709,7 +2769,7 @@ export default function Tablero({
 
                 const updatedTablero = { ...prevTablero, casillas: updatedCasillas };
 
-                localStorage.setItem("tablero", JSON.stringify(updatedTablero));
+                saveBoard(updatedTablero);
     
                 return updatedTablero;
             });
@@ -2722,16 +2782,15 @@ export default function Tablero({
                 setSelectedHex(null);
                 setSelectedTerritory("");
                 setPuedeSeleccionarTerritorios(false);
-                setBloquearTerritorio(false)
-            }else{
+                setBloquearTerritorio(false);
+            } else {
                 setBloquearTerritorio(true);
             }
-
         } else {
             alert("Debes seleccionar una casilla adyacente a un territorio ya asignado.");
         }
     };
-
+    
     const handleTerritoryChange = (e) => {
         setSelectedTerritory(e.target.value);
         setBloquearTerritorio(true); // Bloquear después de la primera selección
@@ -3146,7 +3205,7 @@ export default function Tablero({
                         Pasar turno
                     </button>
                 )}
-                <button className="game-button" onClick={handleLeaveMatch}>
+                <button className="game-button" onClick={finalizarPartida}>
                     Abandonar Partida
                 </button>
             </div>
