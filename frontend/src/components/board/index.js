@@ -79,7 +79,8 @@ export default function Tablero({
     const [territoriosColocados, setTerritoriosColocados] = useState(0);
     const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
     const [bloquearTerritorio, setBloquearTerritorio] = useState(false);
-
+    const [ultimoTerritorioColocado, setUltimoTerritorioColocado] = useState(null);
+    const [esPrimerTerritorioDelTurno, setEsPrimerTerritorioDelTurno] = useState(true);
 
     const handleStartTurn = () => {
         setShowTurnScreen(false);
@@ -2651,56 +2652,70 @@ export default function Tablero({
     };
 
     const isNeighborOccupied = (q, r, s) => {
-        const neighbors = [
-            { q: q + 1, r: r - 1, s: s },
-            { q: q - 1, r: r + 1, s: s },
-            { q: q, r: r - 1, s: s + 1 },
-            { q: q, r: r + 1, s: s - 1 },
-            { q: q + 1, r: r, s: s - 1 },
-            { q: q - 1, r: r, s: s + 1 },
-        ];
+    const neighbors = [
+        { q: q + 1, r: r - 1, s: s },
+        { q: q - 1, r: r + 1, s: s },
+        { q: q, r: r - 1, s: s + 1 },
+        { q: q, r: r + 1, s: s - 1 },
+        { q: q + 1, r: r, s: s - 1 },
+        { q: q - 1, r: r, s: s + 1 },
+    ];
 
-        return neighbors.some((neighbor) =>
-            tablero.casillas.some(
-                (casilla) =>
-                    casilla.q === neighbor.q &&
-                    casilla.r === neighbor.r &&
-                    casilla.s === neighbor.s &&
-                    casilla.territorio
-            )
-        );
-    };
+    return neighbors.some((neighbor) => 
+        tablero.casillas.some((casilla) => 
+            casilla.q === neighbor.q && casilla.r === neighbor.r && casilla.s === neighbor.s && casilla.territorio
+        )
+    );
+};
+
+const isNeighborOfLastPlaced = (q, r, s) => {
+    if (!ultimoTerritorioColocado) return true; // Permitir si no hay último territorio colocado
+
+    const neighbors = [
+        { q: ultimoTerritorioColocado.q + 1, r: ultimoTerritorioColocado.r - 1, s: ultimoTerritorioColocado.s },
+        { q: ultimoTerritorioColocado.q - 1, r: ultimoTerritorioColocado.r + 1, s: ultimoTerritorioColocado.s },
+        { q: ultimoTerritorioColocado.q, r: ultimoTerritorioColocado.r - 1, s: ultimoTerritorioColocado.s + 1 },
+        { q: ultimoTerritorioColocado.q, r: ultimoTerritorioColocado.r + 1, s: ultimoTerritorioColocado.s - 1 },
+        { q: ultimoTerritorioColocado.q + 1, r: ultimoTerritorioColocado.r, s: ultimoTerritorioColocado.s - 1 },
+        { q: ultimoTerritorioColocado.q - 1, r: ultimoTerritorioColocado.r, s: ultimoTerritorioColocado.s + 1 },
+    ];
+
+    return neighbors.some((neighbor) => neighbor.q === q && neighbor.r === r && neighbor.s === s);
+};
+
 
     const handleAssignTerritory = () => {
         if (!selectedHex || !selectedTerritory || !puedeSeleccionarTerritorios) return;
-    
-        if (isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s) || tablero.casillas.every((casilla) => !casilla.territorio)) {
-            setTablero((prevTablero) => {
-                const updatedCasillas = prevTablero.casillas.map((casilla) => {
-                    if (
-                        casilla.q === selectedHex.q &&
-                        casilla.r === selectedHex.r &&
-                        casilla.s === selectedHex.s &&
-                        !casilla.territorio
-                    ) {
-                        return { ...casilla, territorio: selectedTerritory };
-                    }
-                    return casilla;
-                });
-                return { ...prevTablero, casillas: updatedCasillas };
+        
+        const esAdyacente = esPrimerTerritorioDelTurno
+        ? isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s)
+        : isNeighborOfLastPlaced(selectedHex.q, selectedHex.r, selectedHex.s);
+
+        if (esAdyacente || tablero.casillas.every((casilla) => !casilla.territorio)) {
+        setTablero((prevTablero) => {
+            const updatedCasillas = prevTablero.casillas.map((casilla) => {
+                if (casilla.q === selectedHex.q && casilla.r === selectedHex.r && casilla.s === selectedHex.s) {
+                    return { ...casilla, territorio: selectedTerritory };
+                }
+                return casilla;
             });
+            return { ...prevTablero, casillas: updatedCasillas };
+        });
     
             setTerritoriosColocados(territoriosColocados + 1);
-    
+            setUltimoTerritorioColocado({ q: selectedHex.q, r: selectedHex.r, s: selectedHex.s });
+
             if (territoriosColocados + 1 === numTerritorioASeleccionar) {
                 setNumTerritorioASeleccionar(0);
                 setTerritoriosColocados(0);
                 setSelectedHex(null);
                 setSelectedTerritory("");
                 setPuedeSeleccionarTerritorios(false);
+                setEsPrimerTerritorioDelTurno(true); // Resetear para el próximo turno
                 setBloquearTerritorio(false)
             }else{
                 setBloquearTerritorio(true);
+                setEsPrimerTerritorioDelTurno(false); // Ya no es el primer territorio del turno
             }
             
         } else {
