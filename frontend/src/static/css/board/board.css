@@ -19,6 +19,7 @@
   fill: rgba(180, 180, 180, 0.2);
   stroke: #000;
   stroke-width: 0.8;
+  transition: stroke 0.3s ease, filter 0.3s ease;
 }
 
 .hexagon-hover {
@@ -77,3 +78,71 @@
   margin-top: 20px; /* Separación de los formularios */
   color: #ffffff; /* Cambia el color del texto en todo el contenedor */
 }
+
+.territory-image {
+  display: block;
+  margin: auto;
+}
+
+.dados {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+}
+
+.elements-container {
+  display: flex;
+  flex-direction: column; /* Coloca los hijos (texto y .imagenes) en columna */
+  align-items: center; /* Centra los hijos horizontalmente */
+  padding: 20px;
+  border-radius: 15px;
+  background-color: rgba(249, 249, 249, 0.295);
+}
+
+.imagenes {
+  display: flex; /* Hace que las imágenes estén en fila */
+  gap: 15px; /* Espacio entre las imágenes */
+  justify-content: center; /* Centra las imágenes horizontalmente */
+}
+
+.elemento {
+  width: 100px; /* ajusta el tamaño de los elementos */
+  height: 100px;
+  display: flex; /* centra el contenido interno */
+  justify-content: center;
+  align-items: center;
+  font-size: 14px; /* tamaño del texto */
+  margin: 5px; /* separación extra si se necesita */
+}
+
+.turn-screen {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  z-index: 1000;
+}
+
+.turn-screen h2 {
+  margin-bottom: 20px;
+}
+
+.turn-screen button {
+  padding: 10px 20px;
+  font-size: 16px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.turn-screen button:hover {
+  background-color: #45a049;
+}
+

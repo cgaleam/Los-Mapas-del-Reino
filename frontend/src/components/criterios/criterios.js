@@ -29,6 +29,65 @@ export default function Criterios() {
     const [hasRolledB1, setHasRolledB1] = useState(false);
     const [hasRolledB2, setHasRolledB2] = useState(false);
     const [playerId, setPlayerId] = useState(null);
+    const [isCreator, setIsCreator] = useState(false);
+    const [isStarted, setIsStarted] = useState(false);
+
+    useEffect(() => {
+        const fetchMatchData = async () => {
+            try {
+                const response = await fetch(`/api/v1/matches/${matchId}`, {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${jwt}`,
+                        "Content-Type": "application/json"
+                    },
+                });
+                const data = await response.json();
+                console.log('Datos de la partida:', data);
+                setIsCreator(data.creator.id === playerId);
+                if (data.criteriaA1 !== null && data.criteriaB1 !== null && data.criteriaA2 !== null && data.criteriaB2 !== null) {
+                    setIsStarted(true);
+                }
+            } catch (error) {
+                console.error('Error al obtener los datos de la partida:', error);
+            }
+        };
+    
+        if (matchId && playerId) {
+            // Llamada inicial para obtener los datos de la partida
+            fetchMatchData();
+    
+            // Configurar polling para verificar periódicamente el estado
+            const intervalId = setInterval(() => {
+                fetchMatchData();
+            }, 1000); // Intervalo de 1 segundo
+    
+            // Limpiar el intervalo al desmontar el componente
+            return () => clearInterval(intervalId);
+        }
+    }, [matchId, playerId, jwt]);
+    
+
+    const Criteria = {
+        UNO: 'UNO',
+        DOS: 'DOS',
+        TRES: 'TRES',
+        CUATRO: 'CUATRO',
+        CINCO: 'CINCO',
+        SEIS: 'SEIS'
+    };
+    
+    const getCriteriaFromDice = (diceValue) => {
+        switch (diceValue) {
+            case 1: return Criteria.UNO;
+            case 2: return Criteria.DOS;
+            case 3: return Criteria.TRES;
+            case 4: return Criteria.CUATRO;
+            case 5: return Criteria.CINCO;
+            case 6: return Criteria.SEIS;
+            default: return null;
+        }
+    };
 
     useEffect(() => {
         async function checkBoard() {
@@ -79,7 +138,7 @@ export default function Criterios() {
             setDadoA1(Math.floor(Math.random() * 6) + 1);
             setIsRollingA1(false);
             setHasRolledA1(true);
-        }, 3000);
+        }, 1000);
     };
 
     const lanzarDadoA2 = () => {
@@ -96,7 +155,7 @@ export default function Criterios() {
             setDadoA2(newDadoA2);
             setIsRollingA2(false);
             setHasRolledA2(true);
-        }, 3000);
+        }, 1000);
     };
 
     const lanzarDadoB1 = () => {
@@ -106,7 +165,7 @@ export default function Criterios() {
             setDadoB1(Math.floor(Math.random() * 6) + 1);
             setIsRollingB1(false);
             setHasRolledB1(true);
-        }, 3000);
+        }, 1000);
     };
 
     const lanzarDadoB2 = () => {
@@ -123,154 +182,182 @@ export default function Criterios() {
             setDadoB2(newDadoB2);
             setIsRollingB2(false);
             setHasRolledB2(true);
-        }, 3000);
+        }, 1000);
     };
 
     const crearTablero = async () => {
-        // Verificar si matchId y playerId existen en localStorage
-        console.log(matchId);
-        console.log(playerId)
-
+        const criteriaA1 = getCriteriaFromDice(dadoA1);
+        const criteriaA2 = getCriteriaFromDice(dadoA2);
+        const criteriaB1 = getCriteriaFromDice(dadoB1);
+        const criteriaB2 = getCriteriaFromDice(dadoB2);
+    
+        const boardRequest = {
+            matchId: matchId,
+            playerId: playerId,
+            criteriaA1: criteriaA1, // Solo se envía si eres el primero
+            criteriaA2: criteriaA2,
+            criteriaB1: criteriaB1,
+            criteriaB2: criteriaB2,
+        };
+    
         try {
-            const response = await fetch(`/api/v1/boards?matchId=${matchId}&playerId=${playerId}`, {
+            const response = await fetch(`/api/v1/boards`, {
                 method: 'POST',
                 headers: {
                     Authorization: `Bearer ${jwt}`,
                     "Content-Type": "application/json",
                 },
+                body: JSON.stringify(boardRequest),
             });
-
-            if (!response.ok) {
-                throw new Error('Error al crear el tablero');
+    
+            if (response.status === 409) {
+                alert('Ya tienes un tablero para esta partida.');
+                const existingBoard = await response.json();
+                console.log('Tablero existente:', existingBoard);
+                navigate(`/matches/${matchId}/${playerId}`);
+            } else if (response.status === 201) {
+                const boardData = await response.json();
+                console.log('Tablero creado:', boardData);
+                navigate(`/matches/${matchId}/${playerId}`);
             }
-
-            const boardData = await response.json();
-
-            // Redirigir a la pantalla del jugador correspondiente
-            navigate(`/matches/${matchId}/${playerId}`);
         } catch (error) {
             console.error('Error al crear el tablero:', error);
-            alert('Hubo un problema al crear el tablero.');
         }
     };
+    
     
         
 
     return (
         <div className='home-page-container'>
-            <p>¡Comienza la partida!</p>
-            <p>El anfitrión debe lanzar los dados para elegir los criterios</p>
-            <div className='criterios'>
-            <div className='elements-container'>
-                <p className='texto'>Criterio A</p>
-            <div className='imagenes'>
-            {isRollingA1 ? (
-                <img src={dice_rolling} alt="Rolling" className='elemento'/>
+            {isCreator ? (
+                <>
+                    <p>¡Comienza la partida!</p>
+                    <p>El anfitrión debe lanzar los dados para elegir los criterios</p>
+                    <div className='criterios'>
+                        <div className='elements-container'>
+                            <p className='texto'>Criterio A</p>
+                            <div className='imagenes'>
+                                {isRollingA1 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento'/>
+                                ) : (
+                                    <>
+                                        {(dadoA1 === null || dadoA1 === 1) && (
+                                            <img src={dice1} alt="Dado A1" onClick={lanzarDadoA1} className='elemento' />
+                                        )}
+                                        {dadoA1 === 2 && (
+                                            <img src={dice2} alt="Dado A1" onClick={lanzarDadoA1} className='elemento' />
+                                        )}
+                                        {dadoA1 === 3 && (
+                                            <img src={dice3} alt="Dado A1" onClick={lanzarDadoA1} className='elemento'/>
+                                        )}
+                                        {dadoA1 === 4 && (
+                                            <img src={dice4} alt="Dado A1" onClick={lanzarDadoA1} className='elemento'/>
+                                        )}
+                                        {dadoA1 === 5 && (
+                                            <img src={dice5} alt="Dado A1" onClick={lanzarDadoA1} className='elemento'/>
+                                        )}
+                                        {dadoA1 === 6 && (
+                                            <img src={dice6} alt="Dado A1" onClick={lanzarDadoA1} className='elemento'/>
+                                        )}
+                                    </>
+                                )}
+                                {isRollingA2 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento'/>
+                                ) : (
+                                    <>
+                                        {(dadoA2 === null || dadoA2 === 1) && (
+                                            <img src={dice1} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
+                                        )}
+                                        {dadoA2 === 2 && (
+                                            <img src={dice2} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
+                                        )}
+                                        {dadoA2 === 3 && (
+                                            <img src={dice3} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
+                                        )}
+                                        {dadoA2 === 4 && (
+                                            <img src={dice4} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
+                                        )}
+                                        {dadoA2 === 5 && (
+                                            <img src={dice5} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
+                                        )}
+                                        {dadoA2 === 6 && (
+                                            <img src={dice6} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                        <div className='elements-container'>
+                            <p className='texto'>Criterio B</p>
+                            <div className='imagenes'>
+                                {isRollingB1 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento'/>
+                                ) : (
+                                    <>
+                                        {(dadoB1 === null || dadoB1 === 1) && (
+                                            <img src={dice1} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
+                                        )}
+                                        {dadoB1 === 2 && (
+                                            <img src={dice2} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
+                                        )}
+                                        {dadoB1 === 3 && (
+                                            <img src={dice3} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
+                                        )}
+                                        {dadoB1 === 4 && (
+                                            <img src={dice4} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
+                                        )}
+                                        {dadoB1 === 5 && (
+                                            <img src={dice5} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
+                                        )}
+                                        {dadoB1 === 6 && (
+                                            <img src={dice6} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
+                                        )}
+                                    </>
+                                )}
+                                {isRollingB2 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento'/>
+                                ) : (
+                                    <>
+                                        {(dadoB2 === null || dadoB2 === 1) && (
+                                            <img src={dice1} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
+                                        )}
+                                        {dadoB2 === 2 && (
+                                            <img src={dice2} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
+                                        )}
+                                        {dadoB2 === 3 && (
+                                            <img src={dice3} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
+                                        )}
+                                        {dadoB2 === 4 && (
+                                            <img src={dice4} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
+                                        )}
+                                        {dadoB2 === 5 && (
+                                            <img src={dice5} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
+                                        )}
+                                        {dadoB2 === 6 && (
+                                            <img src={dice6} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                    <button onClick={crearTablero} className="btn-crear">
+                        Crear Tablero
+                    </button>
+                </>
             ) : (
                 <>
-                    {(dadoA1 === null || dadoA1 === 1) && (
-                        <img src={dice1} alt="Dado A1" onClick={lanzarDadoA1} className='elemento' />
-                    )}
-                    {dadoA1 === 2 && (
-                        <img src={dice2} alt="Dado A1" onClick={lanzarDadoA1} className='elemento' />
-                    )}
-                    {dadoA1 === 3 && (
-                        <img src={dice3} alt="Dado A1" onClick={lanzarDadoA1} className='elemento'/>
-                    )}
-                    {dadoA1 === 4 && (
-                        <img src={dice4} alt="Dado A1" onClick={lanzarDadoA1} className='elemento'/>
-                    )}
-                    {dadoA1 === 5 && (
-                        <img src={dice5} alt="Dado A1" onClick={lanzarDadoA1} className='elemento'/>
-                    )}
-                    {dadoA1 === 6 && (
-                        <img src={dice6} alt="Dado A1" onClick={lanzarDadoA1} className='elemento'/>
+                    {isStarted ? (
+                        <button onClick={crearTablero} className="btn-crear">
+                        Crear Tablero
+                    </button>
+                    ) : (
+                        <p>Esperando a que el anfitrión elija los criterios...</p>
                     )}
                 </>
             )}
-            {isRollingA2 ? (
-                <img src={dice_rolling} alt="Rolling" className='elemento'/>
-            ) : (
-                <>
-                    {(dadoA2 === null || dadoA2 === 1) && (
-                        <img src={dice1} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
-                    )}
-                    {dadoA2 === 2 && (
-                        <img src={dice2} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
-                    )}
-                    {dadoA2 === 3 && (
-                        <img src={dice3} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
-                    )}
-                    {dadoA2 === 4 && (
-                        <img src={dice4} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
-                    )}
-                    {dadoA2 === 5 && (
-                        <img src={dice5} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
-                    )}
-                    {dadoA2 === 6 && (
-                        <img src={dice6} alt="Dado A2" onClick={lanzarDadoA2} className='elemento'/>
-                    )}
-                </>
-            )}
-            </div>
-            </div>
-            <div className='elements-container'>
-                <p className='texto'>Criterio B</p>
-            <div className='imagenes'>
-            {isRollingB1 ? (
-                <img src={dice_rolling} alt="Rolling" className='elemento'/>
-            ) : (
-                <>
-                    {(dadoB1 === null || dadoB1 === 1) && (
-                        <img src={dice1} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
-                    )}
-                    {dadoB1 === 2 && (
-                        <img src={dice2} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
-                    )}
-                    {dadoB1 === 3 && (
-                        <img src={dice3} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
-                    )}
-                    {dadoB1 === 4 && (
-                        <img src={dice4} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
-                    )}
-                    {dadoB1 === 5 && (
-                        <img src={dice5} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
-                    )}
-                    {dadoB1 === 6 && (
-                        <img src={dice6} alt="Dado B1" onClick={lanzarDadoB1} className='elemento'/>
-                    )}
-                </>
-            )}
-            {isRollingB2 ? (
-                <img src={dice_rolling} alt="Rolling" className='elemento'/>
-            ) : (
-                <>
-                    {(dadoB2 === null || dadoB2 === 1) && (
-                        <img src={dice1} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
-                    )}
-                    {dadoB2 === 2 && (
-                        <img src={dice2} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
-                    )}
-                    {dadoB2 === 3 && (
-                        <img src={dice3} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
-                    )}
-                    {dadoB2 === 4 && (
-                        <img src={dice4} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
-                    )}
-                    {dadoB2 === 5 && (
-                        <img src={dice5} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
-                    )}
-                    {dadoB2 === 6 && (
-                        <img src={dice6} alt="Dado B2" onClick={lanzarDadoB2} className='elemento'/>
-                    )}
-                </>
-            )}
-            </div>
-            </div>
-            </div>
-            <button onClick={crearTablero} className="btn-crear">
-                Crear Tablero
-            </button>
         </div>
     );
+    
 }

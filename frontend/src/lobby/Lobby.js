@@ -21,7 +21,7 @@ export default function Lobby() {
     const [selectedMatch, setSelectedMatch] = useState(null);
 
     useEffect(() => {
-        const interval = setInterval(fetchMatch, 5000);
+        const interval = setInterval(fetchMatch, 1000);
         fetchMatch();
 
         return () => clearInterval(interval);
