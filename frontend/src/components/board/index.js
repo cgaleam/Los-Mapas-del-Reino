@@ -282,6 +282,7 @@ export default function Tablero({
                 setDado4(dices[3]);
                 setDado5(dices[4]);
                 setRound(Number(data.round));
+                setSelectedTerritory(data.territory);
             } else {
                 console.error("Error al obtener los datos del match:", response.statusText);
             }
@@ -329,6 +330,7 @@ export default function Tablero({
             let nextTurn = 0;
             let nextRound = null;
             let diceValues = [null, null, null, null, null];
+            let newTerritory = selectedTerritory;
 
             if (playerCount === 2) { // 2 jugadores
                 if (round === 0) {  // 2 jugadores - Ronda 0
@@ -2624,6 +2626,7 @@ export default function Tablero({
                     currentPlayerTurn: nextTurn,
                     dice: diceValues,
                     round: nextRound,
+                    territory: newTerritory,
                 }),
             });
 
@@ -2636,6 +2639,7 @@ export default function Tablero({
             setMatchData(updatedData); // Asegurarte de que el estado tenga los datos más recientes
             await fetchMatchData(); // Refrescar estados derivados como dices, etc.
             console.log("Dados enviados:", diceValues);
+            console.log("Territorio asignado:", newTerritory);
             setShowTurnScreen(true);
             setShouldFetch(true);
         } catch (error) {
@@ -2695,7 +2699,6 @@ export default function Tablero({
                 setNumTerritorioASeleccionar(0);
                 setTerritoriosColocados(0);
                 setSelectedHex(null);
-                setSelectedTerritory("");
                 setPuedeSeleccionarTerritorios(false);
                 setBloquearTerritorio(false)
             }else{
@@ -2709,6 +2712,7 @@ export default function Tablero({
 
     const handleTerritoryChange = (e) => {
         setSelectedTerritory(e.target.value);
+        console.log(e.target.value);
         setBloquearTerritorio(true); // Bloquear después de la primera selección
     };
 
@@ -2767,6 +2771,7 @@ export default function Tablero({
             <div className="turn-screen">
                 <h2>¡Es tu turno!</h2>
                 <button onClick={handleStartTurn}>¡Comenzar!</button>
+                <p>TERRITORIO A DIBUJAR: {selectedTerritory}</p>
             </div>
             )}
 
@@ -2909,7 +2914,7 @@ export default function Tablero({
                             )}
                         </div>
                         <div>
-                            {numTerritorioASeleccionar !== null && (
+                            {numTerritorioASeleccionar !== null && territoriosColocados === numTerritorioASeleccionar &&(
                                 <button onClick={nextTurn}>Pasar turno</button>
                             )}
                         </div>
@@ -3055,7 +3060,7 @@ export default function Tablero({
                                 )
                             )}
                         </div>
-                        {numTerritorioASeleccionar !== null && (
+                        {numTerritorioASeleccionar !== null && territoriosColocados === numTerritorioASeleccionar &&(
                             <button onClick={nextTurn}>Pasar turno</button>
                         )}
                     </div>
@@ -3099,12 +3104,13 @@ export default function Tablero({
                             placeholder="Selecciona una casilla"
                         />
                     </label>
-                    <label>
+                    {isCurrentActivePlayer && (
+                        <label>
                         Territorio:
                         <select
                             value={selectedTerritory}
                             onChange={handleTerritoryChange}
-                            disabled={!puedeSeleccionarTerritorios || bloquearTerritorio}
+                            disabled={!puedeSeleccionarTerritorios || bloquearTerritorio || !isCurrentActivePlayer}
                         >
                             <option value="" disabled>
                                 Selecciona un territorio
@@ -3117,13 +3123,11 @@ export default function Tablero({
                             <option value="castillo">Castillo</option>
                         </select>
                     </label>
+                    )}
                     <button type="submit" disabled={!puedeSeleccionarTerritorios}>Asignar Territorio</button>
                 </form>
                 
             </div>
-            {numTerritorioASeleccionar !== null && (
-                            <button onClick={nextTurn}>Pasar turno</button>
-                        )}
         </div>
         
     );
