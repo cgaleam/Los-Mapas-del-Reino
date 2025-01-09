@@ -2686,7 +2686,18 @@ const isNeighborOfLastPlaced = (q, r, s) => {
 
     const handleAssignTerritory = () => {
         if (!selectedHex || !selectedTerritory || !puedeSeleccionarTerritorios) return;
+
+        // Verificar si la casilla ya tiene un territorio
+        const casillaSeleccionada = tablero.casillas.find(
+            (casilla) => casilla.q === selectedHex.q && casilla.r === selectedHex.r && casilla.s === selectedHex.s
+        );
+
+        if (casillaSeleccionada && casillaSeleccionada.territorio) {
+            alert("No puedes colocar un territorio en una casilla que ya tiene un territorio.");
+            return;
+        }
         
+        //Restricciones de adyacendcia
         const esAdyacente = esPrimerTerritorioDelTurno
         ? isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s)
         : isNeighborOfLastPlaced(selectedHex.q, selectedHex.r, selectedHex.s);
@@ -2711,7 +2722,7 @@ const isNeighborOfLastPlaced = (q, r, s) => {
                 setSelectedHex(null);
                 setSelectedTerritory("");
                 setPuedeSeleccionarTerritorios(false);
-                setEsPrimerTerritorioDelTurno(true); // Resetear para el próximo turno
+                setEsPrimerTerritorioDelTurno(true); 
                 setBloquearTerritorio(false)
             }else{
                 setBloquearTerritorio(true);
@@ -2719,7 +2730,8 @@ const isNeighborOfLastPlaced = (q, r, s) => {
             }
             
         } else {
-            alert("Debes seleccionar una casilla adyacente a un territorio ya asignado.");
+            //si es el primero en colocar es a un territorio adyacente cualquiera, sino al último colocado
+            alert("Debes seleccionar una casilla adyacente a un territorio ya asignado o al último colocado.");
         }
     };
 
