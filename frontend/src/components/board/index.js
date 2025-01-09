@@ -82,6 +82,7 @@ export default function Tablero({
     const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
     const [bloquearTerritorio, setBloquearTerritorio] = useState(false);
     const [showModal, setShowModal] = useState(false);
+    const [puntuacionInterrogacion, setPuntuacionInterrogacion] = useState(0);
 
     const handleStartTurn = () => {
         setShowTurnScreen(false);
@@ -89,6 +90,15 @@ export default function Tablero({
     };
 
     const navigate = useNavigate();
+
+    const criterioMap = {
+        UNO: "1",
+        DOS: "2",
+        TRES: "3",
+        CUATRO: "4",
+        CINCO: "5",
+        SEIS: "6",
+    };
 
     const lanzarDado1 = () => {
         if (dadoApartado) {
@@ -210,6 +220,288 @@ export default function Tablero({
         setPuedeSeleccionarTerritorios(true);
     };
 
+    
+    const getNeighbors = (tablero, q, r, s) => {
+        const directions = [
+            { q: 1, r: -1, s: 0 },
+            { q: 1, r: 0, s: -1 },
+            { q: 0, r: 1, s: -1 },
+            { q: -1, r: 1, s: 0 },
+            { q: -1, r: 0, s: 1 },
+            { q: 0, r: -1, s: 1 },
+        ];
+        return directions
+            .map(dir => tablero.casillas.find(casilla =>
+                casilla.q === q + dir.q && casilla.r === r + dir.r && casilla.s === s + dir.s
+            ))
+            .filter(vecino => vecino);
+    };
+
+    const groupByLine = (tablero) => {
+        return Object.values(tablero.casillas.reduce((acc, casilla) => {
+            if (!acc[casilla.r]) acc[casilla.r] = [];
+            acc[casilla.r].push(casilla);
+            return acc;
+        }, {}));
+    };
+
+    const isOnBorder = (tablero, q, r, s) => {
+        const maxQ = Math.max(...tablero.casillas.map(c => c.q));
+        const minQ = Math.min(...tablero.casillas.map(c => c.q));
+        const maxR = Math.max(...tablero.casillas.map(c => c.r));
+        const minR = Math.min(...tablero.casillas.map(c => c.r));
+        const maxS = Math.max(...tablero.casillas.map(c => c.s));
+        const minS = Math.min(...tablero.casillas.map(c => c.s));
+        return q === maxQ || q === minQ || r === maxR || r === minR || s === maxS || s === minS;
+    };
+
+    const getTerritoryGroups = (tablero, territorioBuscado) => {
+        const visited = new Set();
+        const groups = [];
+
+        const dfs = (casilla, grupo) => {
+            const key = `${casilla.q},${casilla.r},${casilla.s}`;
+            if (visited.has(key)) return;
+            visited.add(key);
+            grupo.push(casilla);
+
+            const neighbors = tablero.casillas.filter(c => {
+                if (c.territorio !== territorioBuscado) return false;
+                return isNeighbor(casilla.q, casilla.r, casilla.s, c.q, c.r, c.s);
+            });
+
+            for (const neighbor of neighbors) {
+                dfs(neighbor, grupo);
+            }
+        };
+
+        for (const casilla of tablero.casillas) {
+            if (casilla.territorio === territorioBuscado) {
+                const key = `${casilla.q},${casilla.r},${casilla.s}`;
+                if (!visited.has(key)) {
+                    const grupo = [];
+                    dfs(casilla, grupo);
+                    groups.push(grupo);
+                }
+            }
+        }
+        return groups;
+    };
+
+
+    function connectOppositeSides(tablero, territorio, eje) {
+        const values = tablero.casillas.map(c => c[eje]);
+        const minVal = Math.min(...values);
+        const maxVal = Math.max(...values);
+        const edgeMin = tablero.casillas.filter(c =>
+          c[eje] === minVal && c.territorio === territorio
+        );
+        const edgeMax = tablero.casillas.filter(c =>
+          c[eje] === maxVal && c.territorio === territorio
+        );
+        if (edgeMin.length === 0 || edgeMax.length === 0) {
+          return false;
+        }
+        const visited = new Set();
+        function dfs(actual) {
+          if (edgeMax.some(b => b.q === actual.q && b.r === actual.r && b.s === actual.s)) {
+            return true;
+          }
+          visited.add(`${actual.q},${actual.r},${actual.s}`);
+          const neighbors = tablero.casillas.filter(c => {
+            if (c.territorio !== territorio) return false;
+            const key = `${c.q},${c.r},${c.s}`;
+            if (visited.has(key)) return false;
+            return isNeighbor(actual.q, actual.r, actual.s, c.q, c.r, c.s);
+          });
+          for (const n of neighbors) {
+            if (dfs(n)) return true;
+          }
+          return false;
+        }
+        for (const start of edgeMin) {
+          if (dfs(start)) {
+            return true;
+          }
+        }
+        return false;
+      }    
+    
+    const isNeighbor = (q1, r1, s1, q2, r2, s2) => {
+        const diffs = [
+            { dq: 1, dr: -1, ds: 0 },
+            { dq: 1, dr: 0, ds: -1 },
+            { dq: 0, dr: 1, ds: -1 },
+            { dq: -1, dr: 1, ds: 0 },
+            { dq: -1, dr: 0, ds: 1 },
+            { dq: 0, dr: -1, ds: 1 },
+        ];
+        return diffs.some(diff => q1 + diff.dq === q2 && r1 + diff.dr === r2 && s1 + diff.ds === s2);
+    };
+
+    const criterios = {
+        "A1": (tablero) => {
+            // 2PV por cada castillo rodeado por 6 casillas QUE NO ESTEN VACIAS
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "castillo") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const todosLlenos = vecinos.every(vecino => vecino.territorio);
+                    if (todosLlenos) {
+                        score += 2;
+                    }
+                }
+                return score;
+            }, 0);
+        },
+        "A2": (tablero) => {
+            // 3 PV por cada pradera adyacente a una montaña y un río, +1 extra si también conecta con un bosque
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "pradera") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const tienemontaña = vecinos.some(vecino => vecino.territorio === "montaña");
+                    const tienerio = vecinos.some(vecino => vecino.territorio === "rio");
+                    const tienebosque = vecinos.some(vecino => vecino.territorio === "bosque");
+                    if (tienemontaña && tienerio) {
+                        score += 3;
+                        if (tienebosque) {
+                            score += 1;
+                        }
+                    }
+                }
+                return score;
+            }, 0);
+        },
+        "A3": (tablero) => {
+            // 2 PV por cada bosque en el grupo más pequeño (mínimo 2 grupos de bosques)
+            const bosqueGrupos = getTerritoryGroups(tablero, "bosque");
+            if (bosqueGrupos.length < 2) return 0;
+            const grupoMasPequeño = Math.min(...bosqueGrupos.map(grupo => grupo.length));
+            return grupoMasPequeño * 2;
+        },
+        "A4": (tablero) => {
+            // 2 PV por cada línea donde aparezcan praderas y ríos
+            const filas = groupByLine(tablero);
+            return filas.reduce((score, fila) => {
+                const tienepradera = fila.some(casilla => casilla.territorio === "pradera");
+                const tienerio = fila.some(casilla => casilla.territorio === "rio");
+                if (tienepradera && tienerio) {
+                    score += 2;
+                }
+                return score;
+            }, 0);
+        },
+        "A5": (tablero) => {
+            // 5 PV por cada grupo de pueblos
+            const groups = getTerritoryGroups(tablero, "pueblo");
+            const puebloGroups = groups.filter(group => group[0]?.territorio === "pueblo");
+            return puebloGroups.length * 5;
+        },
+        "A6": (tablero) => {
+            // 1 PV por cada montaña en los bordes del mapa
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "montaña" && isOnBorder(tablero, casilla.q, casilla.r, casilla.s)) {
+                    score += 1;
+                }
+                return score;
+            }, 0);
+        },
+        "B1": (tablero) => {
+            // 1 PV por cada montaña en el grupo más grande (mínimo 2 grupos)
+            const montanaGrupos = getTerritoryGroups(tablero, "montaña");
+            if (montanaGrupos.length < 2) return 0;
+            const grupoMasGrande = Math.max(...montanaGrupos.map(grupo => grupo.length));
+            return grupoMasGrande;
+        },
+        "B2": (tablero) => {
+            // 1 PV por cada pradera conectada con al menos un pueblo y +3 PV si también conecta con 2 castillos
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "pradera") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const conectapueblo = vecinos.some(vecino => vecino.territorio === "pueblo");
+                    const castillosConectados = vecinos.filter(vecino => vecino.territorio === "castillo").length;
+                    if (conectapueblo) {
+                        score += 1;
+                        if (castillosConectados >= 2) {
+                            score += 3;
+                        }
+                    }
+                }
+                return score;
+            }, 0);
+        },
+        "B3": (tablero) => {
+            // 10 PV por conectar dos caras opuestas del mapa con bosques
+            const territory = "bosque";
+            let score = 0;
+            if (connectOppositeSides(tablero, territory, "q")) {
+                score += 10;
+            }
+            if (connectOppositeSides(tablero, territory, "r")) {
+                score += 10;
+            }
+            if (connectOppositeSides(tablero, territory, "s")) {
+                score += 10;
+            }
+            return score;
+        },
+        "B4": (tablero) => {
+            // 12 PV por cada castillo que conecte con un territorio de cada tipo
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "castillo") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const tiposConectados = new Set(vecinos.map(vecino => vecino.territorio));
+                    if (["pradera", "bosque", "rio", "montaña", "pueblo"].every(tipo => tiposConectados.has(tipo))) {
+                        score += 12;
+                    }
+                }
+                return score;
+            }, 0);
+        },
+        "B5": (tablero) => {
+            // 2 PV por cada río que conecte con al menos dos bosques
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "rio") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const bosquesConectados = vecinos.filter(vecino => vecino.territorio === "bosque").length;
+                    if (bosquesConectados >= 2) {
+                        score += 2;
+                    }
+                }
+                return score;
+            }, 0);
+        },
+        "B6": (tablero) => {
+            // 8 PV por cada pueblo que conecte con río, bosque o montaña y ningún otro pueblo
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "pueblo") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const tieneRio = vecinos.some(v => v.territorio === "rio");
+                    const tieneBosque = vecinos.some(v => v.territorio === "bosque");
+                    const tieneMontana = vecinos.some(v => v.territorio === "montaña");
+                    const noConectaPueblo = vecinos.every(v => v.territorio !== "pueblo");
+                    if (tieneRio && tieneBosque && tieneMontana && noConectaPueblo) {
+                        score += 8;
+                    }
+                }
+                return score;
+            }, 0);
+        },
+    };
+   
+    const puntuacionActual =
+        (criterios[criteriaA1] ? criterios[criteriaA1](tablero) : 0)
+        + (criterios[criteriaA2] ? criterios[criteriaA2](tablero) : 0)
+        + (criterios[criteriaB1] ? criterios[criteriaB1](tablero) : 0)
+        + (criterios[criteriaB2] ? criterios[criteriaB2](tablero) : 0);
+
+    // const calcularPuntuacionFinal = () => {
+    //     const puntuacionNormal = calcularPuntuacion(tablero, criteriaA1, criteriaA2, criteriaB1, criteriaB2);
+    
+    //     const puntuacionFinal = puntuacionNormal + puntuacionInterrogacion;
+    
+    //     return puntuacionFinal;
+    // };
+    
     const modal = getErrorModal(setVisible, visible, errorMessage);
 
     const saveBoard = (tablero) => {
@@ -337,10 +629,10 @@ export default function Tablero({
     
                 setEsCreador(Number(data.creator.id) === Number(playerId));
                 setLength(data.players.length);
-                setCriteriaA1(data.criteriaA1);
-                setCriteriaA2(data.criteriaA2);
-                setCriteriaB1(data.criteriaB1);
-                setCriteriaB2(data.criteriaB2);
+                setCriteriaA1(`A${criterioMap[data.criteriaA1]}`);
+                setCriteriaA2(`A${criterioMap[data.criteriaA2]}`);
+                setCriteriaB1(`B${criterioMap[data.criteriaB1]}`);
+                setCriteriaB2(`B${criterioMap[data.criteriaB2]}`);
                 setDices(data.dice);
                 if (data.dice.length === 0) {
                     setDices([null, null, null, null, null]);
@@ -370,7 +662,6 @@ export default function Tablero({
         if (matchId && playerId && shouldFetch) {
             // Llamada inicial para obtener los datos de la partida
             fetchMatchData();
-            console.log(tablero);
 
             // Configurar polling para verificar periódicamente el estado
             const intervalId = setInterval(() => {
@@ -378,6 +669,18 @@ export default function Tablero({
                     setShouldFetch(false);
                 } else {
                     fetchMatchData();
+                    console.log(puntuacionActual);
+                    const puntuacionA1 = criterios[criteriaA1](tablero);
+                    console.log(puntuacionA1);
+                    const puntuacionA2 = criterios[criteriaA2](tablero);
+                    console.log(puntuacionA2);
+                    const puntuacionB1 = criterios[criteriaB1](tablero);
+                    console.log(puntuacionB1);
+                    const puntuacionB2 = criterios[criteriaB2](tablero);
+                    console.log(puntuacionB2);
+                    const puntuacionB3 = criterios["B3"](tablero);
+                    console.log(puntuacionB2);
+
                 }
             }, 1000); // Intervalo de 1 segundo
 
@@ -2760,8 +3063,15 @@ export default function Tablero({
                         !casilla.territorio
                     ) {
                         if(casilla.tipoCasilla === "POWER_PLUSMINUS"){
+                            console.log(numTerritorioASeleccionar);
                             setShowModal(true);
                         }
+                        if (casilla.tipoCasilla === "POWER_INTERROGATION") {
+                            // const puntuacionActual = calcularPuntuacion(tablero, criteriaA1, criteriaA2, criteriaB1, criteriaB2);
+                            setPuntuacionInterrogacion(puntuacionActual);
+                            console.log("Puntuación Interrogación:", puntuacionInterrogacion);
+                        }
+                        console.log(numTerritorioASeleccionar);
                         return { ...casilla, territorio: selectedTerritory };
                     }
                     return casilla;
