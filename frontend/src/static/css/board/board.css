@@ -146,3 +146,33 @@
   background-color: #45a049;
 }
 
+/* Estilo general para el contenedor de botones */
+.button-container {
+  display: flex;
+  justify-content: center; /* Centra los elementos horizontalmente */
+  gap: 10px; /* Espaciado entre botones */
+  margin-top: 20px; /* Separación superior */
+}
+
+/* Estilo para cuando hay dos botones */
+.button-container.two-buttons {
+  justify-content: center; /* Ambos botones estarán centrados */
+}
+
+/* Estilo para cuando hay un solo botón */
+.button-container.single-button {
+  justify-content: center; /* El botón único estará centrado */
+}
+
+/* Estilo para los botones */
+.game-button {
+  padding: 10px 20px;
+  font-size: 14px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  background-color: #333333; /* Cambiar color si es necesario */
+  color: white;
+  transition: background-color 0.3s ease;
+}
+

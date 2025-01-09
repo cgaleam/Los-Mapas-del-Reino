@@ -21,6 +21,8 @@ import montañaImg from '../../static/images/board/mountain.jpg';
 import praderaImg from '../../static/images/board/grassland.jpg';
 import castilloImg from '../../static/images/board/castle.jpg';
 
+import Modal from "./modal.js";
+
 const territoryImages = {
     bosque: bosqueImg,
     rio: rioImg,
@@ -79,6 +81,9 @@ export default function Tablero({
     const [territoriosColocados, setTerritoriosColocados] = useState(0);
     const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
     const [bloquearTerritorio, setBloquearTerritorio] = useState(false);
+    const [showModal, setShowModal] = useState(false);
+    const [puntuacionInterrogacion, setPuntuacionInterrogacion] = useState(0);
+
     const [ultimoTerritorioColocado, setUltimoTerritorioColocado] = useState(null);
     const [esPrimerTerritorioDelTurno, setEsPrimerTerritorioDelTurno] = useState(true);
 
@@ -89,10 +94,14 @@ export default function Tablero({
 
     const navigate = useNavigate();
 
-    const handleLeaveMatch = async () => {
-        navigate('/');
+    const criterioMap = {
+        UNO: "1",
+        DOS: "2",
+        TRES: "3",
+        CUATRO: "4",
+        CINCO: "5",
+        SEIS: "6",
     };
-
 
     const lanzarDado1 = () => {
         if (dadoApartado) {
@@ -214,40 +223,397 @@ export default function Tablero({
         setPuedeSeleccionarTerritorios(true);
     };
 
-    const modal = getErrorModal(setVisible, visible, errorMessage);
+    
+    const getNeighbors = (tablero, q, r, s) => {
+        const directions = [
+            { q: 1, r: -1, s: 0 },
+            { q: 1, r: 0, s: -1 },
+            { q: 0, r: 1, s: -1 },
+            { q: -1, r: 1, s: 0 },
+            { q: -1, r: 0, s: 1 },
+            { q: 0, r: -1, s: 1 },
+        ];
+        return directions
+            .map(dir => tablero.casillas.find(casilla =>
+                casilla.q === q + dir.q && casilla.r === r + dir.r && casilla.s === s + dir.s
+            ))
+            .filter(vecino => vecino);
+    };
 
-    useEffect(() => {
-        const generateHexagonCoordinates = (radius) => {
-            const coordinates = [];
-            for (let q = -radius; q <= radius; q++) {
-                for (let r = Math.max(-radius, -q - radius); r <= Math.min(radius, -q + radius); r++) {
-                    const s = -q - r;
-                    let tipoCasilla = "EMPTY";
+    const groupByLine = (tablero) => {
+        return Object.values(tablero.casillas.reduce((acc, casilla) => {
+            if (!acc[casilla.r]) acc[casilla.r] = [];
+            acc[casilla.r].push(casilla);
+            return acc;
+        }, {}));
+    };
 
-                    // Reglas para tipo de casilla
-                    if (q === 0 && r === 0 && s === 0) {
-                        tipoCasilla = "POWER_INTERROGATION";
-                    } else if (
-                        (q === 0 && r === -3 && s === 3) ||
-                        (q === 3 && r === -3 && s === 0) ||
-                        (q === -3 && r === 3 && s === 0) ||
-                        (q === 0 && r === 3 && s === -3)
-                    ) {
-                        tipoCasilla = "POWER_PLUSMINUS";
-                    }
+    const isOnBorder = (tablero, q, r, s) => {
+        const maxQ = Math.max(...tablero.casillas.map(c => c.q));
+        const minQ = Math.min(...tablero.casillas.map(c => c.q));
+        const maxR = Math.max(...tablero.casillas.map(c => c.r));
+        const minR = Math.min(...tablero.casillas.map(c => c.r));
+        const maxS = Math.max(...tablero.casillas.map(c => c.s));
+        const minS = Math.min(...tablero.casillas.map(c => c.s));
+        return q === maxQ || q === minQ || r === maxR || r === minR || s === maxS || s === minS;
+    };
 
-                    coordinates.push({ q, r, s, tipoCasilla });
-                }
+    const getTerritoryGroups = (tablero, territorioBuscado) => {
+        const visited = new Set();
+        const groups = [];
+
+        const dfs = (casilla, grupo) => {
+            const key = `${casilla.q},${casilla.r},${casilla.s}`;
+            if (visited.has(key)) return;
+            visited.add(key);
+            grupo.push(casilla);
+
+            const neighbors = tablero.casillas.filter(c => {
+                if (c.territorio !== territorioBuscado) return false;
+                return isNeighbor(casilla.q, casilla.r, casilla.s, c.q, c.r, c.s);
+            });
+
+            for (const neighbor of neighbors) {
+                dfs(neighbor, grupo);
             }
-            return coordinates;
         };
 
+        for (const casilla of tablero.casillas) {
+            if (casilla.territorio === territorioBuscado) {
+                const key = `${casilla.q},${casilla.r},${casilla.s}`;
+                if (!visited.has(key)) {
+                    const grupo = [];
+                    dfs(casilla, grupo);
+                    groups.push(grupo);
+                }
+            }
+        }
+        return groups;
+    };
+
+
+    function connectOppositeSides(tablero, territorio, eje) {
+        const values = tablero.casillas.map(c => c[eje]);
+        const minVal = Math.min(...values);
+        const maxVal = Math.max(...values);
+        const edgeMin = tablero.casillas.filter(c =>
+          c[eje] === minVal && c.territorio === territorio
+        );
+        const edgeMax = tablero.casillas.filter(c =>
+          c[eje] === maxVal && c.territorio === territorio
+        );
+        if (edgeMin.length === 0 || edgeMax.length === 0) {
+          return false;
+        }
+        const visited = new Set();
+        function dfs(actual) {
+          if (edgeMax.some(b => b.q === actual.q && b.r === actual.r && b.s === actual.s)) {
+            return true;
+          }
+          visited.add(`${actual.q},${actual.r},${actual.s}`);
+          const neighbors = tablero.casillas.filter(c => {
+            if (c.territorio !== territorio) return false;
+            const key = `${c.q},${c.r},${c.s}`;
+            if (visited.has(key)) return false;
+            return isNeighbor(actual.q, actual.r, actual.s, c.q, c.r, c.s);
+          });
+          for (const n of neighbors) {
+            if (dfs(n)) return true;
+          }
+          return false;
+        }
+        for (const start of edgeMin) {
+          if (dfs(start)) {
+            return true;
+          }
+        }
+        return false;
+      }    
+    
+    const isNeighbor = (q1, r1, s1, q2, r2, s2) => {
+        const diffs = [
+            { dq: 1, dr: -1, ds: 0 },
+            { dq: 1, dr: 0, ds: -1 },
+            { dq: 0, dr: 1, ds: -1 },
+            { dq: -1, dr: 1, ds: 0 },
+            { dq: -1, dr: 0, ds: 1 },
+            { dq: 0, dr: -1, ds: 1 },
+        ];
+        return diffs.some(diff => q1 + diff.dq === q2 && r1 + diff.dr === r2 && s1 + diff.ds === s2);
+    };
+
+    const criterios = {
+        "A1": (tablero) => {
+            // 2PV por cada castillo rodeado por 6 casillas QUE NO ESTEN VACIAS
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "castillo") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const todosLlenos = vecinos.every(vecino => vecino.territorio);
+                    if (todosLlenos) {
+                        score += 2;
+                    }
+                }
+                return score;
+            }, 0);
+        },
+        "A2": (tablero) => {
+            // 3 PV por cada pradera adyacente a una montaña y un río, +1 extra si también conecta con un bosque
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "pradera") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const tienemontaña = vecinos.some(vecino => vecino.territorio === "montaña");
+                    const tienerio = vecinos.some(vecino => vecino.territorio === "rio");
+                    const tienebosque = vecinos.some(vecino => vecino.territorio === "bosque");
+                    if (tienemontaña && tienerio) {
+                        score += 3;
+                        if (tienebosque) {
+                            score += 1;
+                        }
+                    }
+                }
+                return score;
+            }, 0);
+        },
+        "A3": (tablero) => {
+            // 2 PV por cada bosque en el grupo más pequeño (mínimo 2 grupos de bosques)
+            const bosqueGrupos = getTerritoryGroups(tablero, "bosque");
+            if (bosqueGrupos.length < 2) return 0;
+            const grupoMasPequeño = Math.min(...bosqueGrupos.map(grupo => grupo.length));
+            return grupoMasPequeño * 2;
+        },
+        "A4": (tablero) => {
+            // 2 PV por cada línea donde aparezcan praderas y ríos
+            const filas = groupByLine(tablero);
+            return filas.reduce((score, fila) => {
+                const tienepradera = fila.some(casilla => casilla.territorio === "pradera");
+                const tienerio = fila.some(casilla => casilla.territorio === "rio");
+                if (tienepradera && tienerio) {
+                    score += 2;
+                }
+                return score;
+            }, 0);
+        },
+        "A5": (tablero) => {
+            // 5 PV por cada grupo de pueblos
+            const groups = getTerritoryGroups(tablero, "pueblo");
+            const puebloGroups = groups.filter(group => group[0]?.territorio === "pueblo");
+            return puebloGroups.length * 5;
+        },
+        "A6": (tablero) => {
+            // 1 PV por cada montaña en los bordes del mapa
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "montaña" && isOnBorder(tablero, casilla.q, casilla.r, casilla.s)) {
+                    score += 1;
+                }
+                return score;
+            }, 0);
+        },
+        "B1": (tablero) => {
+            // 1 PV por cada montaña en el grupo más grande (mínimo 2 grupos)
+            const montanaGrupos = getTerritoryGroups(tablero, "montaña");
+            if (montanaGrupos.length < 2) return 0;
+            const grupoMasGrande = Math.max(...montanaGrupos.map(grupo => grupo.length));
+            return grupoMasGrande;
+        },
+        "B2": (tablero) => {
+            // 1 PV por cada pradera conectada con al menos un pueblo y +3 PV si también conecta con 2 castillos
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "pradera") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const conectapueblo = vecinos.some(vecino => vecino.territorio === "pueblo");
+                    const castillosConectados = vecinos.filter(vecino => vecino.territorio === "castillo").length;
+                    if (conectapueblo) {
+                        score += 1;
+                        if (castillosConectados >= 2) {
+                            score += 3;
+                        }
+                    }
+                }
+                return score;
+            }, 0);
+        },
+        "B3": (tablero) => {
+            // 10 PV por conectar dos caras opuestas del mapa con bosques
+            const territory = "bosque";
+            let score = 0;
+            if (connectOppositeSides(tablero, territory, "q")) {
+                score += 10;
+            }
+            if (connectOppositeSides(tablero, territory, "r")) {
+                score += 10;
+            }
+            if (connectOppositeSides(tablero, territory, "s")) {
+                score += 10;
+            }
+            return score;
+        },
+        "B4": (tablero) => {
+            // 12 PV por cada castillo que conecte con un territorio de cada tipo
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "castillo") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const tiposConectados = new Set(vecinos.map(vecino => vecino.territorio));
+                    if (["pradera", "bosque", "rio", "montaña", "pueblo"].every(tipo => tiposConectados.has(tipo))) {
+                        score += 12;
+                    }
+                }
+                return score;
+            }, 0);
+        },
+        "B5": (tablero) => {
+            // 2 PV por cada río que conecte con al menos dos bosques
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "rio") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const bosquesConectados = vecinos.filter(vecino => vecino.territorio === "bosque").length;
+                    if (bosquesConectados >= 2) {
+                        score += 2;
+                    }
+                }
+                return score;
+            }, 0);
+        },
+        "B6": (tablero) => {
+            // 8 PV por cada pueblo que conecte con río, bosque o montaña y ningún otro pueblo
+            return tablero.casillas.reduce((score, casilla) => {
+                if (casilla.territorio === "pueblo") {
+                    const vecinos = getNeighbors(tablero, casilla.q, casilla.r, casilla.s);
+                    const tieneRio = vecinos.some(v => v.territorio === "rio");
+                    const tieneBosque = vecinos.some(v => v.territorio === "bosque");
+                    const tieneMontana = vecinos.some(v => v.territorio === "montaña");
+                    const noConectaPueblo = vecinos.every(v => v.territorio !== "pueblo");
+                    if (tieneRio && tieneBosque && tieneMontana && noConectaPueblo) {
+                        score += 8;
+                    }
+                }
+                return score;
+            }, 0);
+        },
+    };
+   
+    const puntuacionActual =
+        (criterios[criteriaA1] ? criterios[criteriaA1](tablero) : 0)
+        + (criterios[criteriaA2] ? criterios[criteriaA2](tablero) : 0)
+        + (criterios[criteriaB1] ? criterios[criteriaB1](tablero) : 0)
+        + (criterios[criteriaB2] ? criterios[criteriaB2](tablero) : 0);
+
+    // const calcularPuntuacionFinal = () => {
+    //     const puntuacionNormal = calcularPuntuacion(tablero, criteriaA1, criteriaA2, criteriaB1, criteriaB2);
+    
+    //     const puntuacionFinal = puntuacionNormal + puntuacionInterrogacion;
+    
+    //     return puntuacionFinal;
+    // };
+    
+    const modal = getErrorModal(setVisible, visible, errorMessage);
+
+    const saveBoard = (tablero) => {
+        localStorage.setItem("tablero", JSON.stringify(tablero));
+    };
+
+    const loadBoard = () => {
+        const tableroGuardado = localStorage.getItem("tablero");
+        return tableroGuardado ? JSON.parse(tableroGuardado) : null;
+    };
+
+    const generateHexagonCoordinates = (radius) => {
+        const coordinates = [];
+        for (let q = -radius; q <= radius; q++) {
+            for (let r = Math.max(-radius, -q - radius); r <= Math.min(radius, -q + radius); r++) {
+                const s = -q - r;
+                let tipoCasilla = "EMPTY";
+
+                // Reglas para tipo de casilla
+                if (q === 0 && r === 0 && s === 0) {
+                    tipoCasilla = "POWER_INTERROGATION";
+                } else if (
+                    (q === 0 && r === -3 && s === 3) ||
+                    (q === 3 && r === -3 && s === 0) ||
+                    (q === -3 && r === 3 && s === 0) ||
+                    (q === 0 && r === 3 && s === -3)
+                ) {
+                    tipoCasilla = "POWER_PLUSMINUS";
+                }
+
+                coordinates.push({ q, r, s, tipoCasilla, territorio: null });
+            }
+        }
+        return coordinates;
+    }
+
+    useEffect(() => {
+        const tableroGuardado = loadBoard();
+        if (tableroGuardado) {
+            setTablero(tableroGuardado);
+        } else {
+            const basicTablero = {
+                casillas: generateHexagonCoordinates(4),
+            };
+            setTablero(basicTablero);
+            saveBoard(basicTablero);
+        }
+    }, []);
+
+    const finalizarPartida = async () => {
+        localStorage.removeItem("tablero");
         const basicTablero = {
             casillas: generateHexagonCoordinates(4),
         };
-
         setTablero(basicTablero);
-    }, []);
+        saveBoard(basicTablero);
+        try {
+            const getBoardIdResponse = await fetch(`/api/v1/boards`, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+
+            if (getBoardIdResponse.ok) {
+                const boardData = await getBoardIdResponse.json();
+                const playerBoard = boardData.find(board => board.player.id == playerId);
+                if (playerBoard) {
+                    const boardId = playerBoard.id;
+                    const deleteBoardResponse = await fetch(`/api/v1/boards/${boardId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            Authorization: `Bearer ${jwt}`,
+                            "Content-Type": "application/json"
+                        },
+                    });
+
+                    if (deleteBoardResponse.ok) {
+                        try {
+                            const leaveMatchResponse = await fetch(`/api/v1/matches/leave/${matchId}`, {
+                                method: 'PUT',
+                                headers: {
+                                    Authorization: `Bearer ${jwt}`,
+                                    "Content-Type": "application/json"
+                                },
+                            });
+
+                            if (leaveMatchResponse.ok) {
+                                navigate(`/`);
+                            } else {
+                                console.error("Error al dejar la partida:", leaveMatchResponse.status);
+                            }
+                        } catch (error) {
+                            console.error("Error al realizar la solicitud para dejar la partida:", error);
+                        }
+                    } else {
+                        console.error("Error al eliminar el tablero del backend.");
+                    }
+                } else {
+                    console.error("No se encontró el tablero del jugador.");
+                }
+            } else {
+                console.error("Error al obtener los tableros del backend.");
+            }
+        } catch (error) {
+            console.error("Error al realizar la solicitud de eliminación:", error);
+        }
+    };
 
     const fetchMatchData = async () => {
         try {
@@ -266,10 +632,10 @@ export default function Tablero({
     
                 setEsCreador(Number(data.creator.id) === Number(playerId));
                 setLength(data.players.length);
-                setCriteriaA1(data.criteriaA1);
-                setCriteriaA2(data.criteriaA2);
-                setCriteriaB1(data.criteriaB1);
-                setCriteriaB2(data.criteriaB2);
+                setCriteriaA1(`A${criterioMap[data.criteriaA1]}`);
+                setCriteriaA2(`A${criterioMap[data.criteriaA2]}`);
+                setCriteriaB1(`B${criterioMap[data.criteriaB1]}`);
+                setCriteriaB2(`B${criterioMap[data.criteriaB2]}`);
                 setDices(data.dice);
                 if (data.dice.length === 0) {
                     setDices([null, null, null, null, null]);
@@ -2706,11 +3072,26 @@ const isNeighborOfLastPlaced = (q, r, s) => {
         setTablero((prevTablero) => {
             const updatedCasillas = prevTablero.casillas.map((casilla) => {
                 if (casilla.q === selectedHex.q && casilla.r === selectedHex.r && casilla.s === selectedHex.s) {
+                    if(casilla.tipoCasilla === "POWER_PLUSMINUS"){
+                        console.log(numTerritorioASeleccionar);
+                        setShowModal(true);
+                    }
+                    if (casilla.tipoCasilla === "POWER_INTERROGATION") {
+                        // const puntuacionActual = calcularPuntuacion(tablero, criteriaA1, criteriaA2, criteriaB1, criteriaB2);
+                        setPuntuacionInterrogacion(puntuacionActual);
+                        console.log("Puntuación Interrogación:", puntuacionInterrogacion);
+                    }
+                    console.log(numTerritorioASeleccionar);
                     return { ...casilla, territorio: selectedTerritory };
                 }
                 return casilla;
             });
-            return { ...prevTablero, casillas: updatedCasillas };
+
+            const updatedTablero = { ...prevTablero, casillas: updatedCasillas };
+
+            saveBoard(updatedTablero);
+    
+            return updatedTablero;
         });
     
             setTerritoriosColocados(territoriosColocados + 1);
@@ -2722,19 +3103,18 @@ const isNeighborOfLastPlaced = (q, r, s) => {
                 setSelectedHex(null);
                 setSelectedTerritory("");
                 setPuedeSeleccionarTerritorios(false);
-                setEsPrimerTerritorioDelTurno(true); 
+                setEsPrimerTerritorioDelTurno(true);
                 setBloquearTerritorio(false)
             }else{
                 setBloquearTerritorio(true);
                 setEsPrimerTerritorioDelTurno(false); // Ya no es el primer territorio del turno
             }
-            
         } else {
             //si es el primero en colocar es a un territorio adyacente cualquiera, sino al último colocado
             alert("Debes seleccionar una casilla adyacente a un territorio ya asignado o al último colocado.");
         }
     };
-
+    
     const handleTerritoryChange = (e) => {
         setSelectedTerritory(e.target.value);
         setBloquearTerritorio(true); // Bloquear después de la primera selección
@@ -2744,7 +3124,6 @@ const isNeighborOfLastPlaced = (q, r, s) => {
     return (
         <div className="board-container">
             {modal}
-            <button onClick={handleLeaveMatch} className="btn-salir">Abandonar Partida</button>
             <div className="game-board">
                 <HexGrid width={750} height={700} viewBox="-50 -50 100 100">
                     <Layout
@@ -2936,11 +3315,6 @@ const isNeighborOfLastPlaced = (q, r, s) => {
                                 )
                             )}
                         </div>
-                        <div>
-                            {numTerritorioASeleccionar !== null && (
-                                <button onClick={nextTurn}>Pasar turno</button>
-                            )}
-                        </div>
                     </div>
                 </div>
             )}
@@ -3083,9 +3457,6 @@ const isNeighborOfLastPlaced = (q, r, s) => {
                                 )
                             )}
                         </div>
-                        {numTerritorioASeleccionar !== null && (
-                            <button onClick={nextTurn}>Pasar turno</button>
-                        )}
                     </div>
                 </div>
             )}
@@ -3149,9 +3520,30 @@ const isNeighborOfLastPlaced = (q, r, s) => {
                 </form>
                 
             </div>
-            {numTerritorioASeleccionar !== null && (
-                            <button onClick={nextTurn}>Pasar turno</button>
-                        )}
+            <div
+                className={`button-container ${numTerritorioASeleccionar !== null ? "two-buttons" : "single-button"
+                    }`}
+            >
+                {numTerritorioASeleccionar !== null && (
+                    <button className="game-button" onClick={nextTurn}>
+                        Pasar turno
+                    </button>
+                )}
+                <button className="game-button" onClick={finalizarPartida}>
+                    Abandonar Partida
+                </button>
+            </div>
+            {showModal && (
+                <Modal
+                    isOpen={showModal}
+                    onClose={() => setShowModal(false)}
+                    onConfirm={(value) => {
+                        setNumTerritorioASeleccionar((prev) => Math.max(0, prev + value));
+                        setShowModal(false);
+                    }}
+                />
+            )}
+
         </div>
         
     );
