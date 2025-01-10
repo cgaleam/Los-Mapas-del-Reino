@@ -3,6 +3,7 @@ import '../../App.css';
 import { useParams, useNavigate } from 'react-router-dom';
 import { HexGrid, Layout, Hexagon, Text } from "react-hexgrid";
 import '../../static/css/board/board.css';
+import "../../static/css/board/modal.css";
 import InterrogationModal from "./utils/InterrogationModal";
 import getErrorModal from "../../util/getErrorModal";
 import tokenService from '../../services/token.service';
@@ -22,6 +23,7 @@ import praderaImg from '../../static/images/board/grassland.jpg';
 import castilloImg from '../../static/images/board/castle.jpg';
 
 import Modal from "./modal.js";
+import ModalPoderInterrogacion from "./modalPoderInterrogacion.js";
 
 const territoryImages = {
     bosque: bosqueImg,
@@ -82,6 +84,7 @@ export default function Tablero({
     const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
     const [bloquearTerritorio, setBloquearTerritorio] = useState(false);
     const [showModal, setShowModal] = useState(false);
+    const [modalPoderInterrogacionVisible, setModalPoderInterrogacionVisible] = useState(false);
     const [puntuacionInterrogacion, setPuntuacionInterrogacion] = useState(0);
 
     const [ultimoTerritorioColocado, setUltimoTerritorioColocado] = useState(null);
@@ -223,7 +226,7 @@ export default function Tablero({
         setPuedeSeleccionarTerritorios(true);
     };
 
-    
+
     const getNeighbors = (tablero, q, r, s) => {
         const directions = [
             { q: 1, r: -1, s: 0 },
@@ -297,39 +300,39 @@ export default function Tablero({
         const minVal = Math.min(...values);
         const maxVal = Math.max(...values);
         const edgeMin = tablero.casillas.filter(c =>
-          c[eje] === minVal && c.territorio === territorio
+            c[eje] === minVal && c.territorio === territorio
         );
         const edgeMax = tablero.casillas.filter(c =>
-          c[eje] === maxVal && c.territorio === territorio
+            c[eje] === maxVal && c.territorio === territorio
         );
         if (edgeMin.length === 0 || edgeMax.length === 0) {
-          return false;
+            return false;
         }
         const visited = new Set();
         function dfs(actual) {
-          if (edgeMax.some(b => b.q === actual.q && b.r === actual.r && b.s === actual.s)) {
-            return true;
-          }
-          visited.add(`${actual.q},${actual.r},${actual.s}`);
-          const neighbors = tablero.casillas.filter(c => {
-            if (c.territorio !== territorio) return false;
-            const key = `${c.q},${c.r},${c.s}`;
-            if (visited.has(key)) return false;
-            return isNeighbor(actual.q, actual.r, actual.s, c.q, c.r, c.s);
-          });
-          for (const n of neighbors) {
-            if (dfs(n)) return true;
-          }
-          return false;
+            if (edgeMax.some(b => b.q === actual.q && b.r === actual.r && b.s === actual.s)) {
+                return true;
+            }
+            visited.add(`${actual.q},${actual.r},${actual.s}`);
+            const neighbors = tablero.casillas.filter(c => {
+                if (c.territorio !== territorio) return false;
+                const key = `${c.q},${c.r},${c.s}`;
+                if (visited.has(key)) return false;
+                return isNeighbor(actual.q, actual.r, actual.s, c.q, c.r, c.s);
+            });
+            for (const n of neighbors) {
+                if (dfs(n)) return true;
+            }
+            return false;
         }
         for (const start of edgeMin) {
-          if (dfs(start)) {
-            return true;
-          }
+            if (dfs(start)) {
+                return true;
+            }
         }
         return false;
-      }    
-    
+    }
+
     const isNeighbor = (q1, r1, s1, q2, r2, s2) => {
         const diffs = [
             { dq: 1, dr: -1, ds: 0 },
@@ -490,21 +493,22 @@ export default function Tablero({
             }, 0);
         },
     };
-   
+
     const puntuacionActual =
         (criterios[criteriaA1] ? criterios[criteriaA1](tablero) : 0)
         + (criterios[criteriaA2] ? criterios[criteriaA2](tablero) : 0)
         + (criterios[criteriaB1] ? criterios[criteriaB1](tablero) : 0)
         + (criterios[criteriaB2] ? criterios[criteriaB2](tablero) : 0);
 
-    // const calcularPuntuacionFinal = () => {
-    //     const puntuacionNormal = calcularPuntuacion(tablero, criteriaA1, criteriaA2, criteriaB1, criteriaB2);
-    
-    //     const puntuacionFinal = puntuacionNormal + puntuacionInterrogacion;
-    
-    //     return puntuacionFinal;
-    // };
-    
+    function calcularPuntuacion(tablero, criterios) {
+        return (
+            (criterios[criteriaA1] ? criterios[criteriaA1](tablero) : 0) +
+            (criterios[criteriaA2] ? criterios[criteriaA2](tablero) : 0) +
+            (criterios[criteriaB1] ? criterios[criteriaB1](tablero) : 0) +
+            (criterios[criteriaB2] ? criterios[criteriaB2](tablero) : 0)
+        );
+    }
+
     const modal = getErrorModal(setVisible, visible, errorMessage);
 
     const saveBoard = (tablero) => {
@@ -615,6 +619,20 @@ export default function Tablero({
         }
     };
 
+    const PoderInterrogacionModal = ({ isVisible, onClose, message }) => {
+        if (!isVisible) return null;
+
+        return (
+            <div className="modal-overlay">
+                <div className="modal-content">
+                    <p>¡Poder utilizado correctamente!
+                        Tu puntuación en el poder es de: {puntuacionInterrogacion}</p>
+                    <button onClick={onClose}>Cerrar</button>
+                </div>
+            </div>
+        );
+    };
+
     const fetchMatchData = async () => {
         try {
             const response = await fetch(`/api/v1/matches/${matchId}`, {
@@ -624,12 +642,12 @@ export default function Tablero({
                     "Content-Type": "application/json"
                 },
             });
-    
+
             if (response.ok) {
                 const data = await response.json();
-    
+
                 console.log("Fetched match data:", data);
-    
+
                 setEsCreador(Number(data.creator.id) === Number(playerId));
                 setLength(data.players.length);
                 setCriteriaA1(`A${criterioMap[data.criteriaA1]}`);
@@ -657,7 +675,7 @@ export default function Tablero({
             console.error("Error al realizar el fetch del match:", error);
         }
     };
-    
+
     const [shouldFetch, setShouldFetch] = useState(true);
 
     useEffect(() => {
@@ -3018,37 +3036,58 @@ export default function Tablero({
     };
 
     const isNeighborOccupied = (q, r, s) => {
-    const neighbors = [
-        { q: q + 1, r: r - 1, s: s },
-        { q: q - 1, r: r + 1, s: s },
-        { q: q, r: r - 1, s: s + 1 },
-        { q: q, r: r + 1, s: s - 1 },
-        { q: q + 1, r: r, s: s - 1 },
-        { q: q - 1, r: r, s: s + 1 },
-    ];
+        const neighbors = [
+            { q: q + 1, r: r - 1, s: s },
+            { q: q - 1, r: r + 1, s: s },
+            { q: q, r: r - 1, s: s + 1 },
+            { q: q, r: r + 1, s: s - 1 },
+            { q: q + 1, r: r, s: s - 1 },
+            { q: q - 1, r: r, s: s + 1 },
+        ];
 
-    return neighbors.some((neighbor) => 
-        tablero.casillas.some((casilla) => 
-            casilla.q === neighbor.q && casilla.r === neighbor.r && casilla.s === neighbor.s && casilla.territorio
-        )
-    );
-};
+        return neighbors.some((neighbor) =>
+            tablero.casillas.some((casilla) =>
+                casilla.q === neighbor.q && casilla.r === neighbor.r && casilla.s === neighbor.s && casilla.territorio
+            )
+        );
+    };
 
-const isNeighborOfLastPlaced = (q, r, s) => {
-    if (!ultimoTerritorioColocado) return true; // Permitir si no hay último territorio colocado
+    const isNeighborOfLastPlaced = (q, r, s) => {
+        if (!ultimoTerritorioColocado) return true; // Permitir si no hay último territorio colocado
 
-    const neighbors = [
-        { q: ultimoTerritorioColocado.q + 1, r: ultimoTerritorioColocado.r - 1, s: ultimoTerritorioColocado.s },
-        { q: ultimoTerritorioColocado.q - 1, r: ultimoTerritorioColocado.r + 1, s: ultimoTerritorioColocado.s },
-        { q: ultimoTerritorioColocado.q, r: ultimoTerritorioColocado.r - 1, s: ultimoTerritorioColocado.s + 1 },
-        { q: ultimoTerritorioColocado.q, r: ultimoTerritorioColocado.r + 1, s: ultimoTerritorioColocado.s - 1 },
-        { q: ultimoTerritorioColocado.q + 1, r: ultimoTerritorioColocado.r, s: ultimoTerritorioColocado.s - 1 },
-        { q: ultimoTerritorioColocado.q - 1, r: ultimoTerritorioColocado.r, s: ultimoTerritorioColocado.s + 1 },
-    ];
+        const neighbors = [
+            { q: ultimoTerritorioColocado.q + 1, r: ultimoTerritorioColocado.r - 1, s: ultimoTerritorioColocado.s },
+            { q: ultimoTerritorioColocado.q - 1, r: ultimoTerritorioColocado.r + 1, s: ultimoTerritorioColocado.s },
+            { q: ultimoTerritorioColocado.q, r: ultimoTerritorioColocado.r - 1, s: ultimoTerritorioColocado.s + 1 },
+            { q: ultimoTerritorioColocado.q, r: ultimoTerritorioColocado.r + 1, s: ultimoTerritorioColocado.s - 1 },
+            { q: ultimoTerritorioColocado.q + 1, r: ultimoTerritorioColocado.r, s: ultimoTerritorioColocado.s - 1 },
+            { q: ultimoTerritorioColocado.q - 1, r: ultimoTerritorioColocado.r, s: ultimoTerritorioColocado.s + 1 },
+        ];
 
-    return neighbors.some((neighbor) => neighbor.q === q && neighbor.r === r && neighbor.s === s);
-};
+        return neighbors.some((neighbor) => neighbor.q === q && neighbor.r === r && neighbor.s === s);
+    };
 
+    const handlePowerInterrogation = (casilla) => {
+        setTablero((prevTablero) => {
+            const updatedCasillas = prevTablero.casillas.map((c) =>
+                c.q === casilla.q && c.r === casilla.r && c.s === casilla.s
+                    ? { ...c, territorio: selectedTerritory }
+                    : c
+            );
+
+            const updatedTablero = { ...prevTablero, casillas: updatedCasillas };
+
+            const puntuacionActual = calcularPuntuacion(updatedTablero, criterios);
+            setPuntuacionInterrogacion(puntuacionActual);
+
+            console.log("Puntuación Interrogación calculada:", puntuacionActual);
+
+            saveBoard(updatedTablero);
+            return updatedTablero;
+        });
+
+        setModalPoderInterrogacionVisible(true);
+    };
 
     const handleAssignTerritory = () => {
         if (!selectedHex || !selectedTerritory || !puedeSeleccionarTerritorios) return;
@@ -3062,38 +3101,35 @@ const isNeighborOfLastPlaced = (q, r, s) => {
             alert("No puedes colocar un territorio en una casilla que ya tiene un territorio.");
             return;
         }
-        
+
         //Restricciones de adyacendcia
         const esAdyacente = esPrimerTerritorioDelTurno
-        ? isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s)
-        : isNeighborOfLastPlaced(selectedHex.q, selectedHex.r, selectedHex.s);
+            ? isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s)
+            : isNeighborOfLastPlaced(selectedHex.q, selectedHex.r, selectedHex.s);
 
         if (esAdyacente || tablero.casillas.every((casilla) => !casilla.territorio)) {
-        setTablero((prevTablero) => {
-            const updatedCasillas = prevTablero.casillas.map((casilla) => {
-                if (casilla.q === selectedHex.q && casilla.r === selectedHex.r && casilla.s === selectedHex.s) {
-                    if(casilla.tipoCasilla === "POWER_PLUSMINUS"){
+            setTablero((prevTablero) => {
+                const updatedCasillas = prevTablero.casillas.map((casilla) => {
+                    if (casilla.q === selectedHex.q && casilla.r === selectedHex.r && casilla.s === selectedHex.s) {
+                        if (casilla.tipoCasilla === "POWER_PLUSMINUS") {
+                            setShowModal(true);
+                        }
+                        if (casilla.tipoCasilla === "POWER_INTERROGATION") {
+                            handlePowerInterrogation(casilla);
+                        }
                         console.log(numTerritorioASeleccionar);
-                        setShowModal(true);
+                        return { ...casilla, territorio: selectedTerritory };
                     }
-                    if (casilla.tipoCasilla === "POWER_INTERROGATION") {
-                        // const puntuacionActual = calcularPuntuacion(tablero, criteriaA1, criteriaA2, criteriaB1, criteriaB2);
-                        setPuntuacionInterrogacion(puntuacionActual);
-                        console.log("Puntuación Interrogación:", puntuacionInterrogacion);
-                    }
-                    console.log(numTerritorioASeleccionar);
-                    return { ...casilla, territorio: selectedTerritory };
-                }
-                return casilla;
+                    return casilla;
+                });
+
+                const updatedTablero = { ...prevTablero, casillas: updatedCasillas };
+
+                saveBoard(updatedTablero);
+
+                return updatedTablero;
             });
 
-            const updatedTablero = { ...prevTablero, casillas: updatedCasillas };
-
-            saveBoard(updatedTablero);
-    
-            return updatedTablero;
-        });
-    
             setTerritoriosColocados(territoriosColocados + 1);
             setUltimoTerritorioColocado({ q: selectedHex.q, r: selectedHex.r, s: selectedHex.s });
 
@@ -3105,7 +3141,7 @@ const isNeighborOfLastPlaced = (q, r, s) => {
                 setPuedeSeleccionarTerritorios(false);
                 setEsPrimerTerritorioDelTurno(true);
                 setBloquearTerritorio(false)
-            }else{
+            } else {
                 setBloquearTerritorio(true);
                 setEsPrimerTerritorioDelTurno(false); // Ya no es el primer territorio del turno
             }
@@ -3114,7 +3150,7 @@ const isNeighborOfLastPlaced = (q, r, s) => {
             alert("Debes seleccionar una casilla adyacente a un territorio ya asignado o al último colocado.");
         }
     };
-    
+
     const handleTerritoryChange = (e) => {
         setSelectedTerritory(e.target.value);
         setBloquearTerritorio(true); // Bloquear después de la primera selección
@@ -3145,24 +3181,24 @@ const isNeighborOfLastPlaced = (q, r, s) => {
                             >
                                 {(casilla.tipoCasilla !== "EMPTY" || casilla.territorio) && (
                                     <g>
-                                    {casilla.territorio && (
-                                        <image
-                                            href={territoryImages[casilla.territorio]}
-                                            x="-5"
-                                            y="-5"
-                                            width="10"
-                                            height="10"
-                                            //adapta la imagen al hexágono
-                                            clipPath="polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)"
-                                        />
-                                    )}
-                                    {casilla.tipoCasilla === "POWER_INTERROGATION" && (
-                                        <Text className="hexagon-text">❓</Text>
-                                    )}
-                                    {casilla.tipoCasilla === "POWER_PLUSMINUS" && (
-                                        <Text className="hexagon-text">+1 / -1</Text>
-                                    )}
-                                </g>
+                                        {casilla.territorio && (
+                                            <image
+                                                href={territoryImages[casilla.territorio]}
+                                                x="-5"
+                                                y="-5"
+                                                width="10"
+                                                height="10"
+                                                //adapta la imagen al hexágono
+                                                clipPath="polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)"
+                                            />
+                                        )}
+                                        {casilla.tipoCasilla === "POWER_INTERROGATION" && (
+                                            <Text className="hexagon-text">❓</Text>
+                                        )}
+                                        {casilla.tipoCasilla === "POWER_PLUSMINUS" && (
+                                            <Text className="hexagon-text">+1 / -1</Text>
+                                        )}
+                                    </g>
                                 )}
                             </Hexagon>
                         ))}
@@ -3171,10 +3207,10 @@ const isNeighborOfLastPlaced = (q, r, s) => {
             </div>
 
             {showTurnScreen && isCurrentPlayerTurn && (
-            <div className="turn-screen">
-                <h2>¡Es tu turno!</h2>
-                <button onClick={handleStartTurn}>¡Comenzar!</button>
-            </div>
+                <div className="turn-screen">
+                    <h2>¡Es tu turno!</h2>
+                    <button onClick={handleStartTurn}>¡Comenzar!</button>
+                </div>
             )}
 
             {!showTurnScreen && isCurrentPlayerTurn && isCurrentActivePlayer && (
@@ -3518,7 +3554,7 @@ const isNeighborOfLastPlaced = (q, r, s) => {
                     </label>
                     <button type="submit" disabled={!puedeSeleccionarTerritorios}>Asignar Territorio</button>
                 </form>
-                
+
             </div>
             <div
                 className={`button-container ${numTerritorioASeleccionar !== null ? "two-buttons" : "single-button"
@@ -3543,8 +3579,14 @@ const isNeighborOfLastPlaced = (q, r, s) => {
                     }}
                 />
             )}
+            {modalPoderInterrogacionVisible &&(
+                <ModalPoderInterrogacion
+                    isVisible={modalPoderInterrogacionVisible}
+                    onClose={() => setModalPoderInterrogacionVisible(false)}
+                    message={`${puntuacionInterrogacion} puntos`}
+                />)}
 
         </div>
-        
+
     );
 }
