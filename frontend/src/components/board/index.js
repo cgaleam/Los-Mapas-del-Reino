@@ -15,12 +15,12 @@ import dice4 from '../../static/images/components/criterios/dice4.png';
 import dice5 from '../../static/images/components/criterios/dice5.png';
 import dice6 from '../../static/images/components/criterios/dice6.png';
 
-import bosqueImg from '../../static/images/board/forest.jpg';
-import rioImg from '../../static/images/board/river.jpg';
-import puebloImg from '../../static/images/board/village.jpg';
-import montañaImg from '../../static/images/board/mountain.jpg';
-import praderaImg from '../../static/images/board/grassland.jpg';
-import castilloImg from '../../static/images/board/castle.jpg';
+import bosqueImg from '../../static/images/board/forest.png';
+import rioImg from '../../static/images/board/river.png';
+import puebloImg from '../../static/images/board/village.png';
+import montañaImg from '../../static/images/board/mountain.png';
+import praderaImg from '../../static/images/board/grassland.png';
+import castilloImg from '../../static/images/board/castle.png';
 
 import Modal from "./modal.js";
 import ModalPoderInterrogacion from "./modalPoderInterrogacion.js";
@@ -225,6 +225,8 @@ export default function Tablero({
         setNumTerritorioASeleccionar(dado5);
         setPuedeSeleccionarTerritorios(true);
     };
+
+    
 
 
     const getNeighbors = (tablero, q, r, s) => {
@@ -3184,10 +3186,10 @@ export default function Tablero({
                                         {casilla.territorio && (
                                             <image
                                                 href={territoryImages[casilla.territorio]}
-                                                x="-5"
-                                                y="-5"
-                                                width="10"
-                                                height="10"
+                                                x="-5.5"
+                                                y="-5.5"
+                                                width="11"
+                                                height="11"
                                                 //adapta la imagen al hexágono
                                                 clipPath="polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)"
                                             />
