@@ -86,9 +86,9 @@ export default function Tablero({
     const [showModal, setShowModal] = useState(false);
     const [modalPoderInterrogacionVisible, setModalPoderInterrogacionVisible] = useState(false);
     const [puntuacionInterrogacion, setPuntuacionInterrogacion] = useState(0);
-
     const [ultimoTerritorioColocado, setUltimoTerritorioColocado] = useState(null);
     const [esPrimerTerritorioDelTurno, setEsPrimerTerritorioDelTurno] = useState(true);
+    const [tiempoRestante, setTiempoRestante] = useState(60);
 
     const handleStartTurn = () => {
         setShowTurnScreen(false);
@@ -226,7 +226,7 @@ export default function Tablero({
         setPuedeSeleccionarTerritorios(true);
     };
 
-    
+
 
 
     const getNeighbors = (tablero, q, r, s) => {
@@ -670,6 +670,9 @@ export default function Tablero({
                 setDado4(dices[3]);
                 setDado5(dices[4]);
                 setRound(Number(data.round));
+                console.log(dado1)
+                console.log(dado2)
+                console.log(dado3)
             } else {
                 console.error("Error al obtener los datos del match:", response.statusText);
             }
@@ -708,6 +711,7 @@ export default function Tablero({
             setHasRolled4(false);
             setHasRolled5(false);
             setDadoApartado(false);
+            setTiempoRestante(60);
 
             let activePlayer = Number(matchData.currentActivePlayer);
             let currentTurn = Number(matchData.currentPlayerTurn);
@@ -3158,6 +3162,26 @@ export default function Tablero({
         setBloquearTerritorio(true); // Bloquear después de la primera selección
     };
 
+    useEffect(() => {
+        const temporizador = setInterval(() => {
+            setTiempoRestante((prevTime) => {
+                if (!isCurrentActivePlayer && isCurrentPlayerTurn) {
+                    if (prevTime === 0) {
+                        nextTurn();
+                    } else {
+                        return prevTime - 1;
+                    }
+                } else {
+                    return 60;
+                }
+            });
+        }, 1000);
+
+        return () => clearInterval(temporizador);
+    }, [isCurrentPlayerTurn, nextTurn, isCurrentActivePlayer]);
+
+
+
 
     return (
         <div className="board-container">
@@ -3499,8 +3523,10 @@ export default function Tablero({
                 </div>
             )}
 
-
+            <div>
             <p style={{ color: 'white' }}>Criterios: {criteriaA1}, {criteriaA2}, {criteriaB1}, {criteriaB2}</p>
+            {isCurrentPlayerTurn && !isCurrentActivePlayer && (<p style={{ color: 'white' }}>Tiempo restante: {tiempoRestante}</p>)}
+            </div>
 
             <div className="form-container">
                 <form
@@ -3581,7 +3607,7 @@ export default function Tablero({
                     }}
                 />
             )}
-            {modalPoderInterrogacionVisible &&(
+            {modalPoderInterrogacionVisible && (
                 <ModalPoderInterrogacion
                     isVisible={modalPoderInterrogacionVisible}
                     onClose={() => setModalPoderInterrogacionVisible(false)}
