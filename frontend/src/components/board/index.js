@@ -88,7 +88,10 @@ export default function Tablero({
     const [puntuacionInterrogacion, setPuntuacionInterrogacion] = useState(0);
     const [ultimoTerritorioColocado, setUltimoTerritorioColocado] = useState(null);
     const [esPrimerTerritorioDelTurno, setEsPrimerTerritorioDelTurno] = useState(true);
-    const [tiempoRestante, setTiempoRestante] = useState(60);
+    const [tiempoRestanteNoActivo, setTiempoRestanteNoActivo] = useState(60);
+    const [tiempoRestanteActivo, setTiempoRestanteActivo] = useState(240);
+    const [numeroJugadores, setNumeroJugadores] = useState(null);
+    const [jugadoresInicializado, setJugadoresInicializado] = useState(false);
 
     const handleStartTurn = () => {
         setShowTurnScreen(false);
@@ -651,7 +654,7 @@ export default function Tablero({
                 console.log("Fetched match data:", data);
 
                 setEsCreador(Number(data.creator.id) === Number(playerId));
-                setLength(data.players.length);
+                setLength(Number(data.players.length));
                 setCriteriaA1(`A${criterioMap[data.criteriaA1]}`);
                 setCriteriaA2(`A${criterioMap[data.criteriaA2]}`);
                 setCriteriaB1(`B${criterioMap[data.criteriaB1]}`);
@@ -670,9 +673,13 @@ export default function Tablero({
                 setDado4(dices[3]);
                 setDado5(dices[4]);
                 setRound(Number(data.round));
-                console.log(dado1)
-                console.log(dado2)
-                console.log(dado3)
+                if (!jugadoresInicializado && (data.players.length !== null)) {
+                    setNumeroJugadores(data.players.length);
+                    setJugadoresInicializado(true);
+                }
+                console.log(jugadoresInicializado);
+                console.log("Numero de jugadores:", data.players.length);
+                console.log("Numero de jugadores inicializado:", numeroJugadores);
             } else {
                 console.error("Error al obtener los datos del match:", response.statusText);
             }
@@ -711,7 +718,11 @@ export default function Tablero({
             setHasRolled4(false);
             setHasRolled5(false);
             setDadoApartado(false);
-            setTiempoRestante(60);
+            setTiempoRestanteNoActivo(60);
+            setTiempoRestanteActivo(240);
+            if (!jugadoresInicializado) {
+                setNumeroJugadores(length);
+            }
 
             let activePlayer = Number(matchData.currentActivePlayer);
             let currentTurn = Number(matchData.currentPlayerTurn);
@@ -3164,7 +3175,7 @@ export default function Tablero({
 
     useEffect(() => {
         const temporizador = setInterval(() => {
-            setTiempoRestante((prevTime) => {
+            setTiempoRestanteNoActivo((prevTime) => {
                 if (!isCurrentActivePlayer && isCurrentPlayerTurn) {
                     if (prevTime === 0) {
                         nextTurn();
@@ -3180,8 +3191,34 @@ export default function Tablero({
         return () => clearInterval(temporizador);
     }, [isCurrentPlayerTurn, nextTurn, isCurrentActivePlayer]);
 
+    useEffect(() => {
+        const temporizador = setInterval(() => {
+            setTiempoRestanteActivo((prevTime) => {
+                if (isCurrentActivePlayer && isCurrentPlayerTurn) {
+                    if (prevTime === 0) {
+                        finalizarPartida();
+                        alert("Por inactividad, se te ha expulsado de la partida.");
+                    } else {
+                        return prevTime - 1;
+                    }
+                } else {
+                    return 240;
+                }
+            });
+        }, 1000);
 
+        return () => clearInterval(temporizador);
+    }, [isCurrentPlayerTurn, finalizarPartida, isCurrentActivePlayer]);
 
+    useEffect(() => {
+            const intervalId = setInterval(() => {
+                if ((length !== numeroJugadores) && (length !== null) && (numeroJugadores !== null)) {
+                    finalizarPartida();
+                    alert("Un jugador ha abandonado la partida, redirigiendo al lobby...");
+                }
+            }, 1000);
+            return () => clearInterval(intervalId);
+    }, [length, numeroJugadores, finalizarPartida]);
 
     return (
         <div className="board-container">
@@ -3523,9 +3560,11 @@ export default function Tablero({
                 </div>
             )}
 
-            <div>
-            <p style={{ color: 'white' }}>Criterios: {criteriaA1}, {criteriaA2}, {criteriaB1}, {criteriaB2}</p>
-            {isCurrentPlayerTurn && !isCurrentActivePlayer && (<p style={{ color: 'white' }}>Tiempo restante: {tiempoRestante}</p>)}
+            <div style={{ textAlign: 'center', marginTop: '20px' }}>
+            <p style={{ color: 'white', marginBottom: '5px' }}>Criterios: {criteriaA1}, {criteriaA2}, {criteriaB1}, {criteriaB2}</p>
+            {isCurrentPlayerTurn && !isCurrentActivePlayer && (<p style={{ color: 'white', marginBottom: '5px' }}>Tiempo restante: {tiempoRestanteNoActivo}</p>)}
+            {isCurrentPlayerTurn && isCurrentActivePlayer && (<p style={{ color: 'white', marginBottom: '5px' }}>Tiempo restante: {tiempoRestanteActivo}</p>)}
+            {isCurrentPlayerTurn && isCurrentActivePlayer && (<p style={{ color: 'red', marginBottom: '5px' }}>AVISO: SI SE ACABA EL TIEMPO FINALIZARÁ LA PARTIDA</p>)}
             </div>
 
             <div className="form-container">
