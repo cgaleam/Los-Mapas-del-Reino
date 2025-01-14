@@ -673,13 +673,6 @@ export default function Tablero({
                 setDado4(dices[3]);
                 setDado5(dices[4]);
                 setRound(Number(data.round));
-                if (!jugadoresInicializado && (data.players.length !== null)) {
-                    setNumeroJugadores(data.players.length);
-                    setJugadoresInicializado(true);
-                }
-                console.log(jugadoresInicializado);
-                console.log("Numero de jugadores:", data.players.length);
-                console.log("Numero de jugadores inicializado:", numeroJugadores);
             } else {
                 console.error("Error al obtener los datos del match:", response.statusText);
             }
@@ -709,6 +702,21 @@ export default function Tablero({
             return () => clearInterval(intervalId);
         }
     }, [matchId, playerId, isCurrentPlayerTurn, shouldFetch]);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            if (!jugadoresInicializado && matchData !== null && matchData.players.length !== null) {
+                setNumeroJugadores(matchData.players.length);
+                setJugadoresInicializado(true);
+            }
+            console.log(jugadoresInicializado);
+            console.log("Numero de jugadores:", matchData.players.length);
+            console.log("Numero de jugadores inicializado:", numeroJugadores);
+            console.log(matchData);
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, [jugadoresInicializado, matchData]);
 
     const nextTurn = async () => {
         try {
