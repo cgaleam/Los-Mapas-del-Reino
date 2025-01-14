@@ -160,10 +160,10 @@ El patrón simplifica la lógica de acceso a la base de datos dando la impresió
 *Tipo*: Diseño 
 
 *Contexto de Aplicación*
-Ante la necesidad de transferir algunos atributos específicos de la clase Board, implementamos una clase BoardDTO para ello.
+Ante la necesidad de transferir algunos atributos específicos de la clase Board, implementamos una clase BoardDTO para ello. Igual procedimiento para la clase Match para la cual creamos la clase MatchUpdateRequest.
 
 *Clases o paquetes creados*
-La clase BoardDTO.
+La clase BoardDTO y MatchUpdateRequest.
 
 *Ventajas alcanzadas al aplicar el patrón*
 Reduce el número de llamadas, aumenta la encapsulación y reduce el acoplamiento.
@@ -194,15 +194,15 @@ Como grupo encontramos problemas a la hora de diseñar el tablero ya que es un t
 *Ventajas:*
 • La relación de proximidad entre las celdas sería más sencillo de describir.
 *Inconvenientes:*
-•	Difícil implementación.
-•	Difícil manejo del grafo por su extensión.
+• Difícil implementación.
+• Difícil manejo del grafo por su extensión.
 
 *Alternativa 1.b*: Diseñar el tablero asignando a las casillas coordenadas X, Y, Z.
 
 *Ventajas:*
-•	Facilidad para dirigirse a una casilla específica a la hora de asignarle un territorio.
+• Facilidad para dirigirse a una casilla específica a la hora de asignarle un territorio.
 *Inconvenientes:*
-•	Difícil depuración de errores debido a que un error en las coordenadas de una casilla influiría en las demás.
+• Difícil depuración de errores debido a que un error en las coordenadas de una casilla influiría en las demás.
 
 #### Justificación de la solución adoptada
 Debido a la complejidad de diseñar el tablero como un grafo y tras la recomendación de la profesora, decidimos diseñar el tablero mediante celdas con coordenadas.  
@@ -218,15 +218,15 @@ Como grupo teníamos distintas opiniones acerca de cómo crear una partida y uni
 *Ventajas:*
 • Más facilidad a la hora de programar.
 *Inconvenientes:*
-•	El creador no sabe cuando se han unido los demás jugadores y por tanto cuando iniciar la partida.
+• El creador no sabe cuando se han unido los demás jugadores y por tanto cuando iniciar la partida.
 • No es el estilo convencional de los juegos de mesa actuales.
 
 *Alternativa 2.b*: El creador de la partida crea una lobby, espera al resto de jugadores y una vez unidos los jugadores comienza la partida.
 
 *Ventajas:*
-•	Facilidad del creador para organizar la partida.
+• Facilidad del creador para organizar la partida.
 *Inconvenientes:*
-•	Mayor dificultad a la hora de desarrollar el código.
+• Mayor dificultad a la hora de desarrollar el código.
 
 #### Justificación de la solución adoptada
 Debido a las restricciones para jugar una partida, optamos por una mejor organización para iniciar la partida correctamente usando una lobby.
@@ -243,17 +243,20 @@ Como grupo teníamos distintas opiniones acerca de los atributos de Player y Use
 • Simplicidad en la estructura del código.
 • Facilidad en la integración con el resto de clases.
 *Inconvenientes:*
-•	Se cuestiona la necesidad de una clase Player en el código.
+• Se cuestiona la necesidad de una clase Player en el código.
 • Si se implementase en un futuro una nueva funcionalidad, sería más complicado refactorizar el código.
 
 *Alternativa 3.b*: Player tiene un atributo User y un atributo propio "email".
 
 *Ventajas:*
-•	La clase Player coge importancia y se diferencia de User.
-•	La clase User queda más elemental teniendo los atributos lógicos y necesarios para un usuario.
+• La clase Player coge importancia y se diferencia de User.
+• La clase User queda más elemental teniendo los atributos lógicos y necesarios para un usuario.
 *Inconvenientes:*
-•	Mayor complejidad de implementación del sistema.
+• Mayor complejidad de implementación del sistema.
 • La integración con el resto de clases tiene una complejidad mayor.
+
+#### Justificación de la solución adoptada
+Pese a la dificultad de implementación de la clase Player, nos hemos decantado por darle atributos propios a Player para que la implementación de posibles nuevos atributos sea más sencilla.
 
 ### Decisión 4
 #### Descripción del problema:*
@@ -281,9 +284,6 @@ Como grupo teníamos distintas opiniones acerca de donde situar las instruccione
 #### Justificación de la solución adoptada
 Finalmente, el grupo escogió situar las instrucciones en la barra de navegación, ya que pareció ser la mejor opción. A nivel organizativo, resulta más conveniente que añadir elementos que obstaculicen el diseño del tablero.
 
-#### Justificación de la solución adoptada
-Pese a la dificultad de implementación de la clase Player, nos hemos decantado por darle atributos propios a Player para que la implementación de posibles nuevos atributos sea más sencilla.
-
 ### Decisión 5
 #### Descripción del problema:*
 Como grupo teníamos dudas en cuanto al número de jugadores que deben estar en el lobby para empezar la partida y si deberíamos especificar el número de jugadores máximos al crear la partida.
@@ -310,9 +310,93 @@ Como grupo teníamos dudas en cuanto al número de jugadores que deben estar en 
 #### Justificación de la solución adoptada
 Finalmente, el grupo escogió la alternativa b ya que creemos que es más lógico y cómodo poder empezar la partida cuando quiera el creador y que pueda variar el número de jugadores de la partida una vez ha sido creada.
 
-#### Justificación de la solución adoptada
-Pese a la dificultad de implementación de la clase Player, nos hemos decantado por darle atributos propios a Player para que la implementación de posibles nuevos atributos sea más sencilla.
+### Decisión 6
+#### Descripción del problema:*
+Como grupo teníamos dudas en cuanto al procedimiento a seguir cuando un jugador no finaliza su turno y supera el tiempo máximo de turno.
 
+#### Alternativas de solución evaluadas:
+
+*Alternativa 6.a*: Pasar de turno al siguiente jugador correspondiente haciendo además que el jugador que ha perdido el turno sea expulsado de la partida.
+
+*Ventajas:*
+• Forma lógica de resolución.
+• Los demás jugadores pueden continuar la partida.
+*Inconvenientes:*
+• Con la forma de implementación de los turnos y los dados, no se puede llevar a cabo esta opción ya que habría problemas a la hora de cambiar de turno al siguiente jugador.
+• Si el jugador que pierde el turno es el jugador activo(lanza los dados y elige el territorio a dibujar), al pasar su turno el siguiente jugador debería pasar a ser el jugador activo. Esto es difícil y daría errores debido a la forma de implementación de los turnos.
+• Además, al expulsar al jugador de la partida, el número de jugadores de esta se reduciría en 1 provocando errores y dudas debido a que cuando finaliza la ronda el jugador activo debe lanzar tantos dados como jugadores haya en la partida más uno.
+• Por otro lado, en las instrucciones del juego no se especifica el procedimiento a seguir si se sobrepasa el límite de tiempo ni si existe un tiempo máximo de turno. 
+
+*Alternativa 6.b*: Terminar la partida si un jugador sobrepasa el límite de timepo de turno.
+
+*Ventajas:*
+• Mayor facilidad de implementación.
+• Consistencia con la forma de implementación de los turno y dados reduciendo problemas.
+
+*Inconvenientes:*
+• No es la forma lógica de resolución del problema.
+• Todos los jugadores son fastidiados por uno ya que se termina la partida y tienen que volver a empezar una de nuevo.
+
+#### Justificación de la solución adoptada
+Debido a que las instrucciones no especifican el procedimiento a seguir, hemos optado por la opción más cómoda y que creemos mejor ya que los jugadores deben estar atentos a la partida y esta debe ser dinámica para que no se haga pesada.
+
+### Decisión 7
+#### Descripción del problema:*
+Como grupo teníamos dudas en cuanto a la implementación del poder +/- 1, concretamente el momento del uso del poder.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa 7.a*: Cuando se dibuja en una casilla del poder +/- 1, se guarda el poder en un contador que almacena el número de poderes +/- 1 que puede utilizar el jugador. Además, el jugador puede utilizar el poder en cualquier turno siempre y cuando haya dibujado en al menos una casilla de poder +/- 1 y le queden usos de dicho poder.
+
+*Ventajas:*
+• Libertad de los jugadores para usar el poder.
+• Se pueden usar más de una vez el poder en el mismo turno.
+*Inconvenientes:*
+• Mayor dificultad de implementación.
+• Errores en el caso de utilizar el poder para sumar y restar en el mismo turno.
+
+*Alternativa 7.b*: El poder se usa en el mismo turno en el que se dibuja la casilla del poder.
+
+*Ventajas:*
+• Mayor facilidad de implementación.
+• El poder gana protagonismo y se premia al jugador que elige mejor el turno en el que dibuja la casilla del poder. 
+
+*Inconvenientes:*
+• Los jugadores pierden libertad en cuanto al momento de uso del poder.
+
+#### Justificación de la solución adoptada
+Finalmente, el grupo escogió la alternativa b ya que facilita la implementación y premia al jugador que sabe el turno y el momento en el que debe dibujar la casilla del poder. En cambio, con la alternativa a, el jugador puede usar el poder en cualquier momento restando valor al momento en el que dibujas una casilla del poder. Con esto creemos que el poder +/- 1 será más interesante y tendrá un mayor valor su correcto uso.
+
+### Decisión 8
+#### Descripción del problema:*
+Como grupo teníamos dudas en cuanto a la implementación de los dados y turnos para que fueran coherentes y consistentes para todos los jugadores.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa 8.a*: Utilizar stomp y sockets para implementar la lógica de turnos y dados.
+
+*Ventajas:*
+• Rendimiento.
+• Eficiencia.
+
+*Inconvenientes:*
+• Mayor dificultad de implementación.
+• Necesita una configuración adecuada de la infraestructura de servidores. 
+
+*Alternativa 8.b*: Se realiza un fetch de la partida cada cierto tiempo mediante un polling. Con esto, se recargan los datos de la partida constantemente.
+
+*Ventajas:*
+• Mayor facilidad de implementación.
+• Mayor simplicidad en las peticiones.
+• No son necesarias configuraciones adicionales y cada petición es autónoma.
+
+*Inconvenientes:*
+• Peor rendimiento debido a que se necesita que constantemente se hagan peticiones.
+• Se hacen peticiones incluso cuando no hay cambios, lo cual empeora el rendimiento.
+• Las actualizaciones son más lentas y menos fluidas.
+
+#### Justificación de la solución adoptada
+Finalmente, el grupo escogió la alternativa b ya que facilita la implementación y el impacto en el rendimiento no es relevante. Además, se encontraron dificultades en la implementación mediante sockets y la técnica de polling forma parte del temario de la asignatura y disponemos de más conocimiento acerca de él (vídeos de la asignatura).
 
 ## Refactorizaciones aplicadas
 
@@ -1189,7 +1273,7 @@ Nos dimos cuenta de que, con la forma en que se gestionaban los lobbies de las d
 El nuevo sistema implementado nos permite visualizar las distintas partidas desde otros dispositivos, sin depender del mismo navegador, lo cual resulta mucho más lógico. Además, facilita el proceso de unirse a las partidas, ya que los jugadores no necesitan preocuparse por ingresar un código; simplemente pueden seleccionar la partida que desean jugar directamente desde un listado.
 
 ### Refactorización 6:
-En esta refactorización, hemos modificado algunos de los atributos de la clase Match. De esta forma el número mínimo de jugadores de una partida es 1 y el ganador es un atributo opcional. 
+En esta refactorización, hemos modificado algunos de los atributos de la clase Match. De esta forma el número mínimo de jugadores de una partida es 1 y el ganador es un atributo opcional.
 
 #### Estado inicial del código
 En el código, solo se incluyen las funciones que han sido modificadas, añadidas o eliminadas.
@@ -1246,7 +1330,7 @@ public class Match extends BaseEntity{
 
     @ManyToOne(optional=false)
     @JoinColumn(name = "winner_id")
-    Player winner;   
+    Player winner;
 }
 
 ```
@@ -1316,5 +1400,1096 @@ Nos dimos cuenta de que si el número mínimo de jugadores de una partida eran 2
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
 Con estos cambios, se corrigen los errores anteriores y se puede crear una partida sin especificar el ganador y la partida la puede crear un solo jugador para que posteriormente los demás jugadores se unan.
 
+### Refactorización 7:
+En esta refactorización, hemos modificado algunos de los atributos de la clase Match. Añadiendo los atributos criteriaA1, criteriaA2, criteriaA3, criteriaA4. Además, hemos modificado la clase MatchRestController para inicializar correctamente los valores de los criterios en el método createMatch. Por otro lado, hemos creado la clase MatchUpdateRequest que actúa como DTO para actualizar ciertos atributos de la clase Match.
+
+#### Estado inicial del código
+En el código, solo se incluyen las funciones que han sido modificadas, añadidas o eliminadas.
+
+```Java
+
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
+import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
 
+@Getter
+@Setter
+@Entity
+@Table(name = "matches")
+public class Match extends BaseEntity{
+
+    @Size(min = 2, max = 4, message = "La partida debe tener entre 1 y 4 jugadores")
+    @ManyToMany
+    @JoinTable(name = "match_players",
+    joinColumns = @JoinColumn(name="match_id"),
+    inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    public List<Player> players;
+
+    @Enumerated(EnumType.STRING)
+    MatchState state;
+
+    LocalDateTime startDate;
+
+    LocalDateTime finishDate;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "creator_id")
+    Player creator;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "winner_id")
+    Player winner;
+}
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Match> createMatch(){
+        Match match = new Match();
+        Integer userId = userService.findCurrentUser().getId();
+        Player player = playerService.findPlayerByUserId(userId);
+        List<Player> players = new ArrayList<>();
+        players.add(player);
+        match.setPlayers(players);
+        match.setState(MatchState.CREATED);
+        match.setCreator(player);
+        match.setWinner(null);
+        match.setStartDate(LocalDateTime.now());
+        match.setFinishDate(null);
+        matchService.save(match);
+        return new ResponseEntity<>(match, HttpStatus.CREATED);
+    }
+
+```
+
+#### Estado del código refactorizado
+
+```Java
+
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import es.us.dp1.lx_xy_24_25.your_game_name.board.Criteria;
+import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "matches")
+public class Match extends BaseEntity{
+
+    @Size(min = 1, max = 4, message = "La partida debe tener entre 1 y 4 jugadores")
+    @ManyToMany
+    @JoinTable(name = "match_players",
+    joinColumns = @JoinColumn(name="match_id"),
+    inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    public List<Player> players;
+
+    @Enumerated(EnumType.STRING)
+    MatchState state;
+
+    LocalDateTime startDate;
+
+    LocalDateTime finishDate;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "creator_id")
+    Player creator;
+
+    @ManyToOne(optional=true)
+    @JoinColumn(name = "winner_id")
+    Player winner;
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA1;
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA2;
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB1;
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB2;
+}
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Match> createMatch(){
+        Match match = new Match();
+        Integer userId = userService.findCurrentUser().getId();
+        Player player = playerService.findPlayerByUserId(userId);
+        List<Player> players = new ArrayList<>();
+        players.add(player);
+        match.setPlayers(players);
+        match.setState(MatchState.CREATED);
+        match.setCreator(player);
+        match.setWinner(null);
+        match.setStartDate(LocalDateTime.now());
+        match.setFinishDate(null);
+        match.setCriteriaA1(null);
+        match.setCriteriaA2(null);
+        match.setCriteriaB1(null);
+        match.setCriteriaB2(null);
+        matchService.save(match);
+        return new ResponseEntity<>(match, HttpStatus.CREATED);
+    }
+
+    package es.us.dp1.lx_xy_24_25.your_game_name.match;
+    import java.util.List;
+    public class MatchUpdateRequest {
+    private Integer currentActivePlayer; // Índice del jugador activo
+    private Integer currentPlayerTurn;   // Turno actual
+    private List<Integer> dice;          // Resultados de los dados
+    // Getters y setters
+    public Integer getCurrentActivePlayer() {
+        return currentActivePlayer;
+    }
+    public void setCurrentActivePlayer(Integer currentActivePlayer) {
+        this.currentActivePlayer = currentActivePlayer;
+    }
+    public Integer getCurrentPlayerTurn() {
+        return currentPlayerTurn;
+    }
+    public void setCurrentPlayerTurn(Integer currentPlayerTurn) {
+        this.currentPlayerTurn = currentPlayerTurn;
+    }
+    public List<Integer> getDice() {
+        return dice;
+    }
+    public void setDice(List<Integer> dice) {
+        this.dice = dice;
+    }
+}
+```
+
+#### Problema que nos hizo realizar la refactorización
+Nos dimos cuenta de que los criterios de cálculo de los puntos de la partida eran comunes a todos a todos los jugadores de la partida y por ello debía ser algo que se almacenara en backend como atributos de Match. De esta forma sería algo consistente y permanente para todos los jugadores.
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Con este cambio, se facilita la implementación de los criterios y se logra que cuando el creador de la partida lanza los dados que definen los criterios, estos sean comunes para todos los jugadores de la partida.
+
+### Refactorización 8:
+En esta refactorización, hemos modificado algunos de los atributos de la clase Match. Añadiendo los atributos currentActivePlayer, currentPlayerTurn y dice.
+
+#### Estado inicial del código
+En el código, solo se incluyen las funciones que han sido modificadas, añadidas o eliminadas.
+
+```Java
+
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import es.us.dp1.lx_xy_24_25.your_game_name.board.Criteria;
+import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "matches")
+public class Match extends BaseEntity{
+
+    @Size(min = 1, max = 4, message = "La partida debe tener entre 1 y 4 jugadores")
+    @ManyToMany
+    @JoinTable(name = "match_players",
+    joinColumns = @JoinColumn(name="match_id"),
+    inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    public List<Player> players;
+
+    @Enumerated(EnumType.STRING)
+    MatchState state;
+
+    LocalDateTime startDate;
+
+    LocalDateTime finishDate;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "creator_id")
+    Player creator;
+
+    @ManyToOne(optional=true)
+    @JoinColumn(name = "winner_id")
+    Player winner;
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA1;
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA2;
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB1;
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB2;
+}
+```
+
+#### Estado del código refactorizado
+
+```Java
+
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import es.us.dp1.lx_xy_24_25.your_game_name.board.Criteria;
+import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "matches")
+public class Match extends BaseEntity{
+
+    @Size(min = 1, max = 4, message = "La partida debe tener entre 1 y 4 jugadores")
+    @ManyToMany
+    @JoinTable(name = "match_players",
+    joinColumns = @JoinColumn(name="match_id"),
+    inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    public List<Player> players;
+
+    @Enumerated(EnumType.STRING)
+    MatchState state;
+
+    LocalDateTime startDate;
+
+    LocalDateTime finishDate;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "creator_id")
+    Player creator;
+
+    @ManyToOne(optional=true)
+    @JoinColumn(name = "winner_id")
+    Player winner;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA1;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA2;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB1;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB2;
+    private Integer currentActivePlayer;
+    private Integer currentPlayerTurn;
+    private List<Integer> dice;
+}
+```
+
+#### Problema que nos hizo realizar la refactorización
+Para mantener consistentes la partida y los tableros de los jugadores, implementamos mediante polling que cada jugador recargara cada cierto tiempo los datos de la partida mediante un fetch. Con esto, cada jugador realiza automáticamente una recarga de los datos de la partida para mantener actualizados los datos y si un jugador modifica los datos de la partida, el resto de los jugadores recibiría esos cambios al hacer constantemente el fetch.
+
+Con esta forma de mantener la consistencia de la partida para todos los jugadores, la mejor forma de implementar los turnos y dados es añadir estos atributos a Match y que cuando cada jugador haga fetch, se actualicen los datos de "su partida".
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Gracias a este añadido, la implementación de los turnos y los dados se simplifica considerablemente. Cuando un jugador finaliza su turno, actualiza los datos de la partida, lo que modifica el valor de currentPlayerTurn. Esto permite que el turno pase automáticamente al siguiente jugador. Los demás jugadores sincronizan los datos de la partida mediante un fetch, comparando el índice de currentPlayerTurn con el suyo propio. Si coinciden, saben que es su turno. De manera similar, el atributo currentActivePlayer indica quién es el jugador activo en cada momento y permite gestionar su cambio de manera eficiente.
+
+Además, cuando el jugador activo lanza los dados y selecciona uno, este queda reservado para él y ya no está disponible para los demás jugadores. Los jugadores pasivos, en su turno, deben elegir entre los dados restantes lanzados por el jugador activo. Para garantizar la consistencia de los valores de los dados y que todos los jugadores vean la misma información, se añadió un atributo específico que almacena dichos valores. Así, cuando el jugador activo lanza los dados, los valores de este atributo se actualizan y se envían al backend. Esto permite que, al sincronizar los datos, los demás jugadores puedan ver los resultados del lanzamiento de manera coherente.
+
+### Refactorización 9:
+En esta refactorización, hemos modificado algunos de los atributos de la clase Match añadiendo el atributo round para facilitar el cambio de ronda con su correspondiente lógica. Además, hemos modificado la clase MatchRestController para inicializar correctamente el atributo en el método createMatch y hemos añadido el atributo round a la clase MatchUpdateRequest para que se modifique correctamente la ronda cuando sea necesario.
+
+#### Estado inicial del código
+En el código, solo se incluyen las funciones que han sido modificadas, añadidas o eliminadas.
+
+```Java
+
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import es.us.dp1.lx_xy_24_25.your_game_name.board.Criteria;
+import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "matches")
+public class Match extends BaseEntity{
+
+    @Size(min = 1, max = 4, message = "La partida debe tener entre 1 y 4 jugadores")
+    @ManyToMany
+    @JoinTable(name = "match_players",
+    joinColumns = @JoinColumn(name="match_id"),
+    inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    public List<Player> players;
+
+    @Enumerated(EnumType.STRING)
+    MatchState state;
+
+    LocalDateTime startDate;
+
+    LocalDateTime finishDate;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "creator_id")
+    Player creator;
+
+    @ManyToOne(optional=true)
+    @JoinColumn(name = "winner_id")
+    Player winner;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA1;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA2;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB1;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB2;
+    private Integer currentActivePlayer;
+    private Integer currentPlayerTurn;
+    private List<Integer> dice;
+}
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Match> createMatch(){
+        Match match = new Match();
+        Integer userId = userService.findCurrentUser().getId();
+        Player player = playerService.findPlayerByUserId(userId);
+        List<Player> players = new ArrayList<>();
+        players.add(player);
+        match.setPlayers(players);
+        match.setState(MatchState.CREATED);
+        match.setCreator(player);
+        match.setWinner(null);
+        match.setStartDate(LocalDateTime.now());
+        match.setFinishDate(null);
+        match.setCriteriaA1(null);
+        match.setCriteriaA2(null);
+        match.setCriteriaB1(null);
+        match.setCriteriaB2(null);
+        matchService.save(match);
+        return new ResponseEntity<>(match, HttpStatus.CREATED);
+    }
+
+    package es.us.dp1.lx_xy_24_25.your_game_name.match;
+    import java.util.List;
+    public class MatchUpdateRequest {
+    private Integer currentActivePlayer; // Índice del jugador activo
+    private Integer currentPlayerTurn;   // Turno actual
+    private List<Integer> dice;          // Resultados de los dados
+    // Getters y setters
+    public Integer getCurrentActivePlayer() {
+        return currentActivePlayer;
+    }
+    public void setCurrentActivePlayer(Integer currentActivePlayer) {
+        this.currentActivePlayer = currentActivePlayer;
+    }
+    public Integer getCurrentPlayerTurn() {
+        return currentPlayerTurn;
+    }
+    public void setCurrentPlayerTurn(Integer currentPlayerTurn) {
+        this.currentPlayerTurn = currentPlayerTurn;
+    }
+    public List<Integer> getDice() {
+        return dice;
+    }
+    public void setDice(List<Integer> dice) {
+        this.dice = dice;
+    }
+}
+```
+
+#### Estado del código refactorizado
+
+```Java
+
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import es.us.dp1.lx_xy_24_25.your_game_name.board.Criteria;
+import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "matches")
+public class Match extends BaseEntity{
+
+    @Size(min = 1, max = 4, message = "La partida debe tener entre 1 y 4 jugadores")
+    @ManyToMany
+    @JoinTable(name = "match_players",
+    joinColumns = @JoinColumn(name="match_id"),
+    inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    public List<Player> players;
+
+    @Enumerated(EnumType.STRING)
+    MatchState state;
+
+    LocalDateTime startDate;
+
+    LocalDateTime finishDate;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "creator_id")
+    Player creator;
+
+    @ManyToOne(optional=true)
+    @JoinColumn(name = "winner_id")
+    Player winner;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA1;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA2;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB1;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB2;
+
+    private Integer currentActivePlayer;
+
+    private Integer currentPlayerTurn;
+
+    private List<Integer> dice;
+    private Integer round;
+}
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Match> createMatch() {
+        Match match = new Match();
+        Integer userId = userService.findCurrentUser().getId();
+        Player player = playerService.findPlayerByUserId(userId);
+        List<Player> players = new ArrayList<>();
+        players.add(player);
+        match.setPlayers(players);
+        match.setState(MatchState.CREATED);
+        match.setCreator(player);
+        match.setWinner(null);
+        match.setStartDate(LocalDateTime.now());
+        match.setFinishDate(null);
+        match.setCriteriaA1(null);
+        match.setCriteriaA2(null);
+        match.setCriteriaB1(null);
+        match.setCriteriaB2(null);
+        match.setCurrentActivePlayer(0);
+        match.setCurrentPlayerTurn(0);
+        match.setDice(new ArrayList<>());
+        match.setRound(0);
+        matchService.save(match);
+        return new ResponseEntity<>(match, HttpStatus.CREATED);
+    }
+
+    package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+    import java.util.List;
+
+    public class MatchUpdateRequest {
+    private Integer currentActivePlayer; // Índice del jugador activo
+    private Integer currentPlayerTurn;   // Turno actual
+    private List<Integer> dice;          // Resultados de los dados
+    private Integer round;
+
+    // Getters y setters
+    public Integer getCurrentActivePlayer() {
+        return currentActivePlayer;
+    }
+
+    public void setCurrentActivePlayer(Integer currentActivePlayer) {
+        this.currentActivePlayer = currentActivePlayer;
+    }
+
+    public Integer getCurrentPlayerTurn() {
+        return currentPlayerTurn;
+    }
+
+    public void setCurrentPlayerTurn(Integer currentPlayerTurn) {
+        this.currentPlayerTurn = currentPlayerTurn;
+    }
+
+    public List<Integer> getDice() {
+        return dice;
+    }
+
+    public void setDice(List<Integer> dice) {
+        this.dice = dice;
+    }
+    public Integer getRound() {
+        return round;
+    }
+    public void setRound(Integer round) {
+        this.round = round;
+    }
+}
+```
+
+#### Problema que nos hizo realizar la refactorización
+Para manejar el cambio de ronda, era necesario tener en backend un atributo round para que cuando quedara un dado y el último jugador terminara su turno, se cambiara de ronda volviendo a disponer de tantos dados como número de jugadores más 1 hubiera. Con esto, el último jugador modificaría el valor de round y se iniciaría una nueva ronda. La consistencia para todos los jugadores se lograría de igual forma que con los turnos y dados, mediante el fetch constante de los datos de la partida.
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Con este cambio se simplifica la lógica de cambio de ronda y se logra la consistencia de la partida para todos los jugadores.
+
+### Refactorización 10:
+En esta refactorización, hemos modificado algunos de los atributos de la clase Match añadiendo el atributo territory para facilitar la lógica de selección de territorio. Además, hemos modificado la clase MatchRestController para inicializar correctamente el atributo en el método createMatch y hemos añadido el atributo territory a la clase MatchUpdateRequest para que se modifique correctamente la ronda cuando sea necesario.
+
+#### Estado inicial del código
+En el código, solo se incluyen las funciones que han sido modificadas, añadidas o eliminadas.
+
+```Java
+
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import es.us.dp1.lx_xy_24_25.your_game_name.board.Criteria;
+import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "matches")
+public class Match extends BaseEntity{
+
+    @Size(min = 1, max = 4, message = "La partida debe tener entre 1 y 4 jugadores")
+    @ManyToMany
+    @JoinTable(name = "match_players",
+    joinColumns = @JoinColumn(name="match_id"),
+    inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    public List<Player> players;
+
+    @Enumerated(EnumType.STRING)
+    MatchState state;
+
+    LocalDateTime startDate;
+
+    LocalDateTime finishDate;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "creator_id")
+    Player creator;
+
+    @ManyToOne(optional=true)
+    @JoinColumn(name = "winner_id")
+    Player winner;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA1;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA2;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB1;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB2;
+
+    private Integer currentActivePlayer;
+
+    private Integer currentPlayerTurn;
+
+    private List<Integer> dice;
+
+    private Integer round;
+}
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Match> createMatch(){
+        Match match = new Match();
+        Integer userId = userService.findCurrentUser().getId();
+        Player player = playerService.findPlayerByUserId(userId);
+        List<Player> players = new ArrayList<>();
+        players.add(player);
+        match.setPlayers(players);
+        match.setState(MatchState.CREATED);
+        match.setCreator(player);
+        match.setWinner(null);
+        match.setStartDate(LocalDateTime.now());
+        match.setFinishDate(null);
+        match.setCriteriaA1(null);
+        match.setCriteriaA2(null);
+        match.setCriteriaB1(null);
+        match.setCriteriaB2(null);
+        matchService.save(match);
+        return new ResponseEntity<>(match, HttpStatus.CREATED);
+    }
+
+    package es.us.dp1.lx_xy_24_25.your_game_name.match;
+    import java.util.List;
+    public class MatchUpdateRequest {
+    private Integer currentActivePlayer; // Índice del jugador activo
+    private Integer currentPlayerTurn;   // Turno actual
+    private List<Integer> dice;          // Resultados de los dados
+    // Getters y setters
+    public Integer getCurrentActivePlayer() {
+        return currentActivePlayer;
+    }
+    public void setCurrentActivePlayer(Integer currentActivePlayer) {
+        this.currentActivePlayer = currentActivePlayer;
+    }
+    public Integer getCurrentPlayerTurn() {
+        return currentPlayerTurn;
+    }
+    public void setCurrentPlayerTurn(Integer currentPlayerTurn) {
+        this.currentPlayerTurn = currentPlayerTurn;
+    }
+    public List<Integer> getDice() {
+        return dice;
+    }
+    public void setDice(List<Integer> dice) {
+        this.dice = dice;
+    }
+}
+```
+
+#### Estado del código refactorizado
+
+```Java
+
+package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import es.us.dp1.lx_xy_24_25.your_game_name.board.Criteria;
+import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
+import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "matches")
+public class Match extends BaseEntity{
+
+    @Size(min = 1, max = 4, message = "La partida debe tener entre 1 y 4 jugadores")
+    @ManyToMany
+    @JoinTable(name = "match_players",
+    joinColumns = @JoinColumn(name="match_id"),
+    inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    public List<Player> players;
+
+    @Enumerated(EnumType.STRING)
+    MatchState state;
+
+    LocalDateTime startDate;
+
+    LocalDateTime finishDate;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name = "creator_id")
+    Player creator;
+
+    @ManyToOne(optional=true)
+    @JoinColumn(name = "winner_id")
+    Player winner;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA1;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaA2;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB1;
+
+    @Enumerated(EnumType.STRING)
+    private Criteria criteriaB2;
+
+    private Integer currentActivePlayer;
+
+    private Integer currentPlayerTurn;
+
+    private List<Integer> dice;
+
+    private Integer round;
+    private String territory;
+}
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Match> createMatch() {
+        Match match = new Match();
+        Integer userId = userService.findCurrentUser().getId();
+        Player player = playerService.findPlayerByUserId(userId);
+        List<Player> players = new ArrayList<>();
+        players.add(player);
+        match.setPlayers(players);
+        match.setState(MatchState.CREATED);
+        match.setCreator(player);
+        match.setWinner(null);
+        match.setStartDate(LocalDateTime.now());
+        match.setFinishDate(null);
+        match.setCriteriaA1(null);
+        match.setCriteriaA2(null);
+        match.setCriteriaB1(null);
+        match.setCriteriaB2(null);
+        match.setCurrentActivePlayer(0);
+        match.setCurrentPlayerTurn(0);
+        match.setDice(new ArrayList<>());
+        match.setRound(0);
+        match.setTerritory(null);
+        matchService.save(match);
+        return new ResponseEntity<>(match, HttpStatus.CREATED);
+    }
+
+    package es.us.dp1.lx_xy_24_25.your_game_name.match;
+
+import java.util.List;
+
+public class MatchUpdateRequest {
+    private Integer currentActivePlayer; // Índice del jugador activo
+    private Integer currentPlayerTurn;   // Turno actual
+    private List<Integer> dice;          // Resultados de los dados
+    private Integer round;
+    private String territory;
+
+    // Getters y setters
+    public Integer getCurrentActivePlayer() {
+        return currentActivePlayer;
+    }
+
+    public void setCurrentActivePlayer(Integer currentActivePlayer) {
+        this.currentActivePlayer = currentActivePlayer;
+    }
+
+    public Integer getCurrentPlayerTurn() {
+        return currentPlayerTurn;
+    }
+
+    public void setCurrentPlayerTurn(Integer currentPlayerTurn) {
+        this.currentPlayerTurn = currentPlayerTurn;
+    }
+
+    public List<Integer> getDice() {
+        return dice;
+    }
+
+    public void setDice(List<Integer> dice) {
+        this.dice = dice;
+    }
+
+    public Integer getRound() {
+        return round;
+    }
+
+    public void setRound(Integer round) {
+        this.round = round;
+    }
+    public String getTerritory() {
+        return territory;
+    }
+    public void setTerritory(String territory) {
+        this.territory = territory;
+    }
+}
+```
+
+#### Problema que nos hizo realizar la refactorización
+Cuando el jugador activo lanza los dados y elige el territorio que se va a dibujar, el resto de jugadores deberá dibujar ese territorio en sus turnos hasta que el siguiente jugador activo elija una nuevo territorio. Por ello, pensamos que el territorio debía ser un atributo de Match que se almacenara cuando el jugador activo lo modificara y que el resto de jugadores, al actualizar los datos de la partida, solo pudieran dibujar el territorio que han obtenido de estos.
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Con este cambio se simplifica la lógica del territorio a dibujar logrando que solo se pueda dibujar el territorio que ha elegido el jugador activo modicándose este cuando el nuevo jugador activo elige otro territorio.
+
+### Refactorización 11:
+En esta refactorización, hemos modificado ciertas líneas de código de la clase index del componente board en frontend. Con ello, hemos hecho que solo se pueda pasar de turno cuando se han dibujado el número de territorios que indica el dado seleccionado (ni más casillas ni menos) y que cuando es el turno de cada jugador y le llegue dicha notificación, se le indique el territorio que ha elegido el jugador activo. Además, hemos realizado modificaciones para que solo le aparezca el desplegable de elección de territorio al jugador activo.
+
+#### Estado inicial del código
+En el código, solo se incluyen las funciones que han sido modificadas, añadidas o eliminadas.
+
+```JavaScript
+{numTerritorioASeleccionar !== null && (
+    <button onClick={nextTurn}>Pasar turno</button>
+)}
+
+{showTurnScreen && isCurrentPlayerTurn && (
+            <div className="turn-screen">
+                <h2>¡Es tu turno!</h2>
+                <button onClick={handleStartTurn}>¡Comenzar!</button>
+            </div>
+)}
+
+<label>
+                        Territorio:
+                        <select
+                            value={selectedTerritory}
+                            onChange={handleTerritoryChange}
+                            disabled={!puedeSeleccionarTerritorios || bloquearTerritorio}
+                        >
+                         <option value="" disabled>
+                                Selecciona un territorio
+                            </option>
+                            <option value="bosque">Bosque</option>
+                            <option value="rio">Río</option>
+                            <option value="pueblo">Pueblo</option>
+                            <option value="montaña">Montaña</option>
+                            <option value="pradera">Pradera</option>
+                            <option value="castillo">Castillo</option>
+                        </select>
+</label>
+```
+
+#### Estado del código refactorizado
+
+```JavaScript
+{numTerritorioASeleccionar !== null && territoriosColocados === numTerritorioASeleccionar &&(
+    <button onClick={nextTurn}>Pasar turno</button>
+)}
+
+{showTurnScreen && isCurrentPlayerTurn && (
+            <div className="turn-screen">
+                <h2>¡Es tu turno!</h2>
+                <button onClick={handleStartTurn}>¡Comenzar!</button>
+                <p>TERRITORIO A DIBUJAR: {selectedTerritory}</p>
+            </div>
+)}
+
+{isCurrentActivePlayer && (
+                        <label>
+                        Territorio:
+                        <select
+                            value={selectedTerritory}
+                            onChange={handleTerritoryChange}
+                            disabled={!puedeSeleccionarTerritorios || bloquearTerritorio || !isCurrentActivePlayer}
+                        >
+                            <option value="" disabled>
+                                Selecciona un territorio
+                            </option>
+                            <option value="bosque">Bosque</option>
+                            <option value="rio">Río</option>
+                            <option value="pueblo">Pueblo</option>
+                            <option value="montaña">Montaña</option>
+                            <option value="pradera">Pradera</option>
+                            <option value="castillo">Castillo</option>
+                        </select>
+                    </label>
+)}
+```
+
+#### Problema que nos hizo realizar la refactorización
+No habíamos tenido en cuenta que los jugadores pasivos deben dibujar el territorio que ha elegido el jugador activo y no pueden elegir otro territorio. Además, se podía pasar el turno sin haber dibujado exactamente el número de casillas como indicara el dado elegido.
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Con este cambio se logra que el jugador activo sea el único al que le aparece el desplegable de elección de territorio y al resto se le notifica el territorio elegido por el jugador activo para que así sepan el territorio que van a dibujar. Por otro lado, ahora solo se puede pasar el turno cuando se han dibujar exactamente el númeor de casillas como el dado elegido, ni más casillas ni menos.
+
+### Refactorización 12:
+En esta refactorización, hemos modificado ciertas líneas de código de la clase index del componente board en frontend. Con ello, hemos logrado que no se pueda asignar un territorio en una casilla ya dibujada, algo que no estaba implementado. Para ello hemos modificado la funcion hanldeAssingTerritory.
+
+#### Estado inicial del código
+En el código, solo se incluyen las funciones que han sido modificadas, añadidas o eliminadas.
+
+```JavaScript
+ const handleAssignTerritory = () => {
+        if (!selectedHex || !selectedTerritory || !puedeSeleccionarTerritorios) return;
+        const esAdyacente = esPrimerTerritorioDelTurno
+        ? isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s)
+        : isNeighborOfLastPlaced(selectedHex.q, selectedHex.r, selectedHex.s);
+
+        if (esAdyacente || tablero.casillas.every((casilla) => !casilla.territorio)) {
+        setTablero((prevTablero) => {
+            const updatedCasillas = prevTablero.casillas.map((casilla) => {
+                if (casilla.q === selectedHex.q && casilla.r === selectedHex.r && casilla.s === selectedHex.s) {
+                    return { ...casilla, territorio: selectedTerritory };
+                }
+                return casilla;
+            });
+            return { ...prevTablero, casillas: updatedCasillas };
+        });
+
+            setTerritoriosColocados(territoriosColocados + 1);
+            setUltimoTerritorioColocado({ q: selectedHex.q, r: selectedHex.r, s: selectedHex.s });
+
+            if (territoriosColocados + 1 === numTerritorioASeleccionar) {
+                setNumTerritorioASeleccionar(0);
+                setTerritoriosColocados(0);
+                setSelectedHex(null);
+                setSelectedTerritory("");
+                setPuedeSeleccionarTerritorios(false);
+                setEsPrimerTerritorioDelTurno(true); // Resetear para el próximo turno
+                setBloquearTerritorio(false)
+            }else{
+                setBloquearTerritorio(true);
+                setEsPrimerTerritorioDelTurno(false); // Ya no es el primer territorio del turno
+            }
+
+        } else {
+            alert("Debes seleccionar una casilla adyacente a un territorio ya asignado.");
+        }
+    };
+```
+
+#### Estado del código refactorizado
+
+```JavaScript
+const handleAssignTerritory = () => {
+        if (!selectedHex || !selectedTerritory || !puedeSeleccionarTerritorios) return;
+        const casillaSeleccionada = tablero.casillas.find(
+            (casilla) => casilla.q === selectedHex.q && casilla.r === selectedHex.r && casilla.s === selectedHex.s
+        );
+        if (casillaSeleccionada && casillaSeleccionada.territorio) {
+            alert("No puedes colocar un territorio en una casilla que ya tiene un territorio.");
+            return;
+        }
+        const esAdyacente = esPrimerTerritorioDelTurno
+        ? isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s)
+        : isNeighborOfLastPlaced(selectedHex.q, selectedHex.r, selectedHex.s);
+
+        if (esAdyacente || tablero.casillas.every((casilla) => !casilla.territorio)) {
+        setTablero((prevTablero) => {
+            const updatedCasillas = prevTablero.casillas.map((casilla) => {
+                if (casilla.q === selectedHex.q && casilla.r === selectedHex.r && casilla.s === selectedHex.s) {
+                    return { ...casilla, territorio: selectedTerritory };
+                }
+                return casilla;
+            });
+            return { ...prevTablero, casillas: updatedCasillas };
+        });
+
+            setTerritoriosColocados(territoriosColocados + 1);
+            setUltimoTerritorioColocado({ q: selectedHex.q, r: selectedHex.r, s: selectedHex.s });
+
+            if (territoriosColocados + 1 === numTerritorioASeleccionar) {
+                setNumTerritorioASeleccionar(0);
+                setTerritoriosColocados(0);
+                setSelectedHex(null);
+                setSelectedTerritory("");
+                setPuedeSeleccionarTerritorios(false);
+                setEsPrimerTerritorioDelTurno(true); // Resetear para el próximo turno
+                setBloquearTerritorio(false)
+            }else{
+                setBloquearTerritorio(true);
+                setEsPrimerTerritorioDelTurno(false); // Ya no es el primer territorio del turno
+            }
+
+        } else {
+            alert("Debes seleccionar una casilla adyacente a un territorio ya asignado o al último colocado.");
+        }
+    };
+```
+
+#### Problema que nos hizo realizar la refactorización
+Se podía dibujar en una casilla ya dibujada, restandóse el contador de número de casillas que se pueden dibujar cuando no debería ocurrir.
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Con esta modificación, no se puede dibujar en una casilla ya dibujada y por tanto no se resta el contador de número de casillas a dibujar cuando se pulsa en una casilla ya dibujada.
