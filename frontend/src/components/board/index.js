@@ -1,25 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Hexagon, HexGrid, Layout, Text } from "react-hexgrid";
+import { useNavigate, useParams } from 'react-router-dom';
 import '../../App.css';
-import { useParams, useNavigate } from 'react-router-dom';
-import { HexGrid, Layout, Hexagon, Text } from "react-hexgrid";
-import '../../static/css/board/board.css';
-import InterrogationModal from "./utils/InterrogationModal";
-import getErrorModal from "../../util/getErrorModal";
 import tokenService from '../../services/token.service';
-import dice_rolling from '../../static/images/components/criterios/dice_rolling.gif';
+import '../../static/css/board/board.css';
 import dice1 from '../../static/images/components/criterios/dice1.png';
 import dice2 from '../../static/images/components/criterios/dice2.png';
 import dice3 from '../../static/images/components/criterios/dice3.png';
 import dice4 from '../../static/images/components/criterios/dice4.png';
 import dice5 from '../../static/images/components/criterios/dice5.png';
 import dice6 from '../../static/images/components/criterios/dice6.png';
+import dice_rolling from '../../static/images/components/criterios/dice_rolling.gif';
+import getErrorModal from "../../util/getErrorModal";
 
+import castilloImg from '../../static/images/board/castle.jpg';
 import bosqueImg from '../../static/images/board/forest.jpg';
+import praderaImg from '../../static/images/board/grassland.jpg';
+import montañaImg from '../../static/images/board/mountain.jpg';
 import rioImg from '../../static/images/board/river.jpg';
 import puebloImg from '../../static/images/board/village.jpg';
-import montañaImg from '../../static/images/board/mountain.jpg';
-import praderaImg from '../../static/images/board/grassland.jpg';
-import castilloImg from '../../static/images/board/castle.jpg';
 
 const territoryImages = {
     bosque: bosqueImg,
@@ -79,7 +78,43 @@ export default function Tablero({
     const [territoriosColocados, setTerritoriosColocados] = useState(0);
     const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
     const [bloquearTerritorio, setBloquearTerritorio] = useState(false);
-    
+    const [numPraderasDisponibles, setNumPraderasDisponibles] = useState(0);
+    const [numCastillosDisponibles, setNumCastillosDisponibles] = useState(0);
+    const [numMontañasDisponibles, setNumMontañasDisponibles] = useState(0);
+    const [numPueblosDisponibles, setNumPueblosDisponibles] = useState(0);
+    const [numRiosDisponibles, setNumRiosDisponibles] = useState(0);
+    const [numBosquesDisponibles, setNumBosquesDisponibles] = useState(0);
+    const [numTerritoriosInicializados, setNumTerritoriosInicializados] = useState(false);
+
+    useEffect(() => {
+        if (matchData && !numTerritoriosInicializados) {
+            const numPlayers = matchData.players.length;
+            if(numPlayers == 4){
+                setNumPraderasDisponibles(1);
+                setNumCastillosDisponibles(1);
+                setNumMontañasDisponibles(1);
+                setNumPueblosDisponibles(1);
+                setNumRiosDisponibles(1);
+                setNumBosquesDisponibles(1);
+            }else if(numPlayers == 3){
+                setNumPraderasDisponibles(2);
+                setNumCastillosDisponibles(2);
+                setNumMontañasDisponibles(2);
+                setNumPueblosDisponibles(2);
+                setNumRiosDisponibles(2);
+                setNumBosquesDisponibles(2);
+            }else if(numPlayers == 2){
+                setNumPraderasDisponibles(3);
+                setNumCastillosDisponibles(3);
+                setNumMontañasDisponibles(3);
+                setNumPueblosDisponibles(3);
+                setNumRiosDisponibles(3);
+                setNumBosquesDisponibles(3);
+            }
+        setNumTerritoriosInicializados(true);
+        }
+    }, [matchData]);
+
     const handleStartTurn = () => {
         setShowTurnScreen(false);
         setDadosInicializados(true);
@@ -103,6 +138,7 @@ export default function Tablero({
             setPuedeSeleccionarTerritorios(true);
             return;
         }
+        setSelectedTerritory("");
         setIsRolling1(true);
         setTimeout(() => {
             setDado1(Math.floor(Math.random() * 6) + 1);
@@ -122,6 +158,7 @@ export default function Tablero({
             setPuedeSeleccionarTerritorios(true);
             return;
         }
+        setSelectedTerritory("");
         setIsRolling2(true);
         setTimeout(() => {
             setDado2(Math.floor(Math.random() * 6) + 1);
@@ -141,6 +178,7 @@ export default function Tablero({
             setPuedeSeleccionarTerritorios(true);
             return;
         }
+        setSelectedTerritory("");
         setIsRolling3(true);
         setTimeout(() => {
             setDado3(Math.floor(Math.random() * 6) + 1);
@@ -160,6 +198,7 @@ export default function Tablero({
             setPuedeSeleccionarTerritorios(true);
             return;
         }
+        setSelectedTerritory("");
         setIsRolling4(true);
         setTimeout(() => {
             setDado4(Math.floor(Math.random() * 6) + 1);
@@ -179,6 +218,7 @@ export default function Tablero({
             setPuedeSeleccionarTerritorios(true);
             return;
         }
+        setSelectedTerritory("");
         setIsRolling5(true);
         setTimeout(() => {
             setDado5(Math.floor(Math.random() * 6) + 1);
@@ -2650,6 +2690,12 @@ export default function Tablero({
 
     const handleHexClick = (q, r, s) => {
         console.log(`Click en q:${q}, r:${r}, s:${s}`);
+        console.log("Numero de castillos disponibles:", numCastillosDisponibles);
+        console.log("Numero de pueblos disponibles:", numPueblosDisponibles);
+        console.log("Numero de rios disponibles:", numRiosDisponibles);
+        console.log("Numero de bosques disponibles:", numBosquesDisponibles);
+        console.log("Numero de montañas disponibles:", numMontañasDisponibles);
+        console.log("Numero de praderas disponibles:", numPraderasDisponibles);
         setSelectedHex({ q, r, s });
     };
 
@@ -2700,7 +2746,7 @@ export default function Tablero({
                 setTerritoriosColocados(0);
                 setSelectedHex(null);
                 setPuedeSeleccionarTerritorios(false);
-                setBloquearTerritorio(false)
+                setBloquearTerritorio(false);
             }else{
                 setBloquearTerritorio(true);
             }
@@ -2711,11 +2757,84 @@ export default function Tablero({
     };
 
     const handleTerritoryChange = (e) => {
-        setSelectedTerritory(e.target.value);
-        console.log(e.target.value);
-        setBloquearTerritorio(true); // Bloquear después de la primera selección
+        const selected = e.target.value;
+    
+        if (selected === "pradera") {
+            if (numPraderasDisponibles <= 0) {
+                alert("No puedes elegir más praderas");
+                return;
+            }
+            console.log("Antes de restar praderas:", numPraderasDisponibles);
+            setNumPraderasDisponibles((prev) => {
+                console.log("Después de restar praderas:", prev - 1);
+                return prev - 1;
+            });
+            setSelectedTerritory(selected);
+            setBloquearTerritorio(true);
+        } else if (selected === "montaña") {
+            if (numMontañasDisponibles <= 0) {
+                alert("No puedes elegir más montañas");
+                return;
+            }
+            console.log("Antes de restar montañas:", numMontañasDisponibles);
+            setNumMontañasDisponibles((prev) => {
+                console.log("Después de restar montañas:", prev - 1);
+                return prev - 1;
+            });
+            setSelectedTerritory(selected);
+            setBloquearTerritorio(true);
+        } else if (selected === "bosque") {
+            if (numBosquesDisponibles <= 0) {
+                alert("No puedes elegir más bosques");
+                return;
+            }
+            console.log("Antes de restar bosques:", numBosquesDisponibles);
+            setNumBosquesDisponibles((prev) => {
+                console.log("Después de restar bosques:", prev - 1);
+                return prev - 1;
+            });
+            setSelectedTerritory(selected);
+            setBloquearTerritorio(true);
+        } else if (selected === "rio") {
+            if (numRiosDisponibles <= 0) {
+                alert("No puedes elegir más ríos");
+                return;
+            }
+            console.log("Antes de restar ríos:", numRiosDisponibles);
+            setNumRiosDisponibles((prev) => {
+                console.log("Después de restar ríos:", prev - 1);
+                return prev - 1;
+            });
+            setSelectedTerritory(selected);
+            setBloquearTerritorio(true);
+        } else if (selected === "castillo") {
+            if (numCastillosDisponibles <= 0) {
+                alert("No puedes elegir más castillos");
+                return;
+            }
+            console.log("Antes de restar castillos:", numCastillosDisponibles);
+            setNumCastillosDisponibles((prev) => {
+                console.log("Después de restar castillos:", prev - 1);
+                return prev - 1;
+            });
+            setSelectedTerritory(selected);
+            setBloquearTerritorio(true);
+        } else if (selected === "pueblo") {
+            if (numPueblosDisponibles <= 0) {
+                alert("No puedes elegir más pueblos");
+                return;
+            }
+            console.log("Antes de restar pueblos:", numPueblosDisponibles);
+            setNumPueblosDisponibles((prev) => {
+                console.log("Después de restar pueblos:", prev - 1);
+                return prev - 1;
+            });
+            setSelectedTerritory(selected);
+            setBloquearTerritorio(true);
+        }
+        setSelectedTerritory(selected);
+        setBloquearTerritorio(true);
     };
-
 
     return (
         <div className="board-container">
@@ -3067,7 +3186,6 @@ export default function Tablero({
                 </div>
             )}
 
-
             <p style={{ color: 'white' }}>Criterios: {criteriaA1}, {criteriaA2}, {criteriaB1}, {criteriaB2}</p>
 
             <div className="form-container">
@@ -3077,58 +3195,30 @@ export default function Tablero({
                         handleAssignTerritory();
                     }}
                 >
-                    <label>
-                        Coordenada Q:
-                        <input
-                            type="number"
-                            value={selectedHex?.q || ""}
-                            readOnly
-                            placeholder="Selecciona una casilla"
-                        />
-                    </label>
-                    <label>
-                        Coordenada R:
-                        <input
-                            type="number"
-                            value={selectedHex?.r || ""}
-                            readOnly
-                            placeholder="Selecciona una casilla"
-                        />
-                    </label>
-                    <label>
-                        Coordenada S:
-                        <input
-                            type="number"
-                            value={selectedHex?.s || ""}
-                            readOnly
-                            placeholder="Selecciona una casilla"
-                        />
-                    </label>
                     {isCurrentActivePlayer && (
                         <label>
-                        Territorio:
-                        <select
-                            value={selectedTerritory}
-                            onChange={handleTerritoryChange}
-                            disabled={!puedeSeleccionarTerritorios || bloquearTerritorio || !isCurrentActivePlayer}
-                        >
-                            <option value="" disabled>
-                                Selecciona un territorio
-                            </option>
-                            <option value="bosque">Bosque</option>
-                            <option value="rio">Río</option>
-                            <option value="pueblo">Pueblo</option>
-                            <option value="montaña">Montaña</option>
-                            <option value="pradera">Pradera</option>
-                            <option value="castillo">Castillo</option>
-                        </select>
-                    </label>
+                            Territorio:
+                            <select
+                                value={selectedTerritory}
+                                onChange={handleTerritoryChange}
+                                disabled={!puedeSeleccionarTerritorios || bloquearTerritorio || !isCurrentActivePlayer}
+                            >
+                                <option value="" disabled>
+                                    Selecciona un territorio
+                                </option>
+                                <option value="bosque">Bosque</option>
+                                <option value="rio">Río</option>
+                                <option value="pueblo">Pueblo</option>
+                                <option value="montaña">Montaña</option>
+                                <option value="pradera">Pradera</option>
+                                <option value="castillo">Castillo</option>
+                            </select>
+                        </label>
                     )}
                     <button type="submit" disabled={!puedeSeleccionarTerritorios}>Asignar Territorio</button>
                 </form>
-                
             </div>
         </div>
-        
+
     );
 }
