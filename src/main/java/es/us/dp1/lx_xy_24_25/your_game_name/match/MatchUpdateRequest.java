@@ -2,11 +2,13 @@ package es.us.dp1.lx_xy_24_25.your_game_name.match;
 
 import java.util.List;
 
+
 public class MatchUpdateRequest {
     private Integer currentActivePlayer; // Índice del jugador activo
     private Integer currentPlayerTurn;   // Turno actual
     private List<Integer> dice;          // Resultados de los dados
     private Integer round;
+    private String territory;
 
     // Getters y setters
     public Integer getCurrentActivePlayer() {
@@ -40,4 +42,13 @@ public class MatchUpdateRequest {
     public void setRound(Integer round) {
         this.round = round;
     }
+
+    public String getTerritory() {
+        return territory;
+    }
+
+    public void setTerritory(String territory) {
+        this.territory = territory;
+    }
+
 }

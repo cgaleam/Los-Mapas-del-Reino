@@ -67,4 +67,6 @@ public class Match extends BaseEntity{
     private List<Integer> dice;
 
     private Integer round;
+
+    private String territory;
 }

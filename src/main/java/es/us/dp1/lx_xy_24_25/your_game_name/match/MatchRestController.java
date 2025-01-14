@@ -73,6 +73,7 @@ public class MatchRestController {
         match.setCurrentPlayerTurn(0);
         match.setDice(new ArrayList<>());
         match.setRound(0);
+        match.setTerritory(null);
         matchService.save(match);
         return new ResponseEntity<>(match, HttpStatus.CREATED);
     }
@@ -180,6 +181,10 @@ public class MatchRestController {
             }
             if (updateRequest.getRound() != null) {
                 match.setRound(updateRequest.getRound());
+            }
+
+            if (updateRequest.getTerritory() != null) {
+                match.setTerritory(updateRequest.getTerritory());
             }
 
             // Guardar los cambios
