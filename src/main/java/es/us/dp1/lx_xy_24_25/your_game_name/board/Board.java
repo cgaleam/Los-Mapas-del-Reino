@@ -2,7 +2,7 @@ package es.us.dp1.lx_xy_24_25.your_game_name.board;
 
 import java.util.List;
 
-import es.us.dp1.lx_xy_24_25.your_game_name.board.cell.Cell;
+
 import es.us.dp1.lx_xy_24_25.your_game_name.match.Match;
 import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
 import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
@@ -33,19 +33,4 @@ public class Board extends BaseEntity {
 
     @Min(0)
     private Integer score;
-
-    @ElementCollection
-    private List<Cell> cell;
-
-    @Enumerated(EnumType.STRING)
-    private Criteria criteriaA1;
-
-    @Enumerated(EnumType.STRING)
-    private Criteria criteriaA2;
-
-    @Enumerated(EnumType.STRING)
-    private Criteria criteriaB1;
-
-    @Enumerated(EnumType.STRING)
-    private Criteria criteriaB2;
 }

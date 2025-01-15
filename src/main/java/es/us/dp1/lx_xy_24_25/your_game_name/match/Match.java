@@ -74,4 +74,6 @@ public class Match extends BaseEntity{
     private Boolean isLastRound;
 
     private Boolean isLastTurn;
+  
+    private String territory;
 }
