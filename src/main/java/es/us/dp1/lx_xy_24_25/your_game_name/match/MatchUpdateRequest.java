@@ -8,6 +8,8 @@ public class MatchUpdateRequest {
     private Integer currentPlayerTurn;   // Turno actual
     private List<Integer> dice;          // Resultados de los dados
     private Integer round;
+    private Boolean isLastRound;
+    private Boolean isLastTurn;
     private String territory;
 
     // Getters y setters
@@ -43,6 +45,21 @@ public class MatchUpdateRequest {
         this.round = round;
     }
 
+    public Boolean getIsLastRound() {
+        return isLastRound;
+    }
+
+    public void setIsLastRound(Boolean isLastRound) {
+        this.isLastRound = isLastRound;
+    }
+
+    public Boolean getIsLastTurn() {
+        return isLastTurn;
+    }
+
+    public void setIsLasTurn(Boolean isLastTurn) {
+        this.isLastTurn = isLastTurn;
+    }
     public String getTerritory() {
         return territory;
     }

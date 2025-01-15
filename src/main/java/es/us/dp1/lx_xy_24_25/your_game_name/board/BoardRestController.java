@@ -17,6 +17,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import es.us.dp1.lx_xy_24_25.your_game_name.board.cell.CellRequest;
+import es.us.dp1.lx_xy_24_25.your_game_name.exceptions.ResourceNotFoundException;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -116,6 +120,14 @@ public class BoardRestController {
     }
 }
 
+            Board savedBoard = boardRepository.save(board);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(savedBoard);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 
     @MessageMapping("boards/create/{gameId}")
     @SendTo("/topic/boards/create/{gameId}")
@@ -137,4 +149,20 @@ public class BoardRestController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
+    @PutMapping("/{boardId}/score")
+    public ResponseEntity<Board> updateBoardScore(@PathVariable("boardId") Integer boardId, @RequestBody BoardDTO request) {
+        // 1. Obtener el Board de la base de datos
+        Board board = boardRepository.findById(boardId).orElseThrow(() -> new ResourceNotFoundException("Board no encontrado"));
+
+        // 2. Asignar la puntuación que viene del body
+        board.setScore(request.getScore());
+
+        // 3. Guardar los cambios
+        boardRepository.save(board);
+
+        // 4. Devolver el Board ya actualizado (o un mensaje de éxito)
+        return ResponseEntity.ok(board);
+    }
+
 }
