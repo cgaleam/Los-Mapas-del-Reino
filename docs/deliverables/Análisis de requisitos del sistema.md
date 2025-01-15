@@ -134,13 +134,10 @@ Como jugador, quiero poder visualizar las partidas que he jugado anteriormente p
 #### H11+E1: Visualizar partidas correctamente
 Como jugador, al pulsar sobre el botón de mis partidas se me redirige a una pantalla en la que se me muestran todas las partidas que he jugado anteriormente con los jugadores y la fecha de finalización.
 
-### H12-(ISSUE#50): Generar código [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
-Como jugador, quiero que el sistema me permita generar un código para que otros usuarios puedan unirse a mi partida.
+### H12-(ISSUE#50): Visualizar partidas finalizadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
+Como jugador, quiero que el sistema me permita visualizar las partidas finalizadas.
 
 ![H12](./images/H12.jpg)
-
-#### H12+E1: Generar código correctamente
-Como jugador, cuando le de al boton de crear partida quiero que me aparezca un código en pantalla que pueda pasarle a la persona con la que quiero jugar.
 
 ### H13-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
 Como jugador, quiero que el sistema me permita acceder a una partida a partir del código generado para esa partida.
