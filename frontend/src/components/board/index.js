@@ -3350,7 +3350,7 @@ export default function Tablero({
                     finalizarPartida();
                     alert("Un jugador ha abandonado la partida, redirigiendo al lobby...");
                 }
-            }, 1000);
+            }, 300);
             return () => clearInterval(intervalId);
     }, [length, numeroJugadores, finalizarPartida]);
 
