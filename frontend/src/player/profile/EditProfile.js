@@ -108,7 +108,7 @@ export default function EditProfile() {
             required
             name="password"
             id="password"
-            value={player.password || ""}
+            value={player.user.password || ""}
             onChange={handleChange}
           />
         </div>
