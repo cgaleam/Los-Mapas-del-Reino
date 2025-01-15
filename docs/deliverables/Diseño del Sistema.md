@@ -22,7 +22,7 @@ En esta sección se proporciona un diagrama UML de clases que describe el conjun
 En esta sección procesaremos el tablero de juego (o los mockups si el tablero cambia en las distintas fases del juego). Etiquetaremos las zonas de cada una de las pantallas para identificar componentes a implementar. Para cada mockup se especificará el árbol de jerarquía de componentes, así como, para cada componente el estado que necesita mantener, las llamadas a la API que debe realizar y los parámetros de configuración global que consideramos que necesita usar cada componente concreto. 
 Por ejemplo, para la pantalla de visualización de métricas del usuario en un hipotético módulo de juego social:
 
-![Descomposición en componentes de la interfaz de la partida](images/mockup_tablero.jpg)
+![Descomposición en componentes de la interfaz de la partida](images/board.png)
 
   - Tablero – Componente principal de la interfaz de juego
     - $\color{orange}{\textsf{NavBar – Barra de navegación lateral}}$
