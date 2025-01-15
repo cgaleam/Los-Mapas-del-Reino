@@ -17,22 +17,25 @@ En esta sección se proporciona un diagrama UML de clases que describe el conjun
 
 ![Diagrama de Capas](images/DiagramaDeCapas.png)
 
-## Descomposición del mockups del tablero de juego en componentes
+## Descomposición del tablero de juego en componentes
 
-En esta sección procesaremos el mockup del tablero de juego (o los mockups si el tablero cambia en las distintas fases del juego). Etiquetaremos las zonas de cada una de las pantallas para identificar componentes a implementar. Para cada mockup se especificará el árbol de jerarquía de componentes, así como, para cada componente el estado que necesita mantener, las llamadas a la API que debe realizar y los parámetros de configuración global que consideramos que necesita usar cada componente concreto. 
+En esta sección procesaremos el tablero de juego (o los mockups si el tablero cambia en las distintas fases del juego). Etiquetaremos las zonas de cada una de las pantallas para identificar componentes a implementar. Para cada mockup se especificará el árbol de jerarquía de componentes, así como, para cada componente el estado que necesita mantener, las llamadas a la API que debe realizar y los parámetros de configuración global que consideramos que necesita usar cada componente concreto. 
 Por ejemplo, para la pantalla de visualización de métricas del usuario en un hipotético módulo de juego social:
 
-![Descomposición en componentes de la interfaz de estadísticas](https://github.com/gii-is-DP1/react-petclinic/assets/756431/12b36c37-39ed-422e-b8d9-56c94753cbdc)
+![Descomposición en componentes de la interfaz de la partida](images/mockup_tablero.jpg)
 
-  - App – Componente principal de la aplicación
+  - Tablero – Componente principal de la interfaz de juego
     - $\color{orange}{\textsf{NavBar – Barra de navegación lateral}}$
-      - $\color{darkred}{\textsf{[ NavButton ]. Muestra un botón de navegación con un icono asociado.}}$
-    - $\color{darkblue}{\textsf{UserNotificationArea – Área de notificaciones e identificación del usuario actual}}$
-    - $\color{blue}{\textsf{MetricsBar – En este componente se muestran las métricas principales del juego. Se mostrarán 4 métricas: partidas jugadas, puntos logrados, tiempo total, y cartas jugadas.}}$
-      - $\color{darkgreen}{\textsf{[ MetricWell ] – Proporciona el valor y el incremento semanal de una métrica concreta. }}$
-    - $\color{purple}{\textsf{GamesEvolutionChart – Muestra la tendencia de evolución en ellos últimos 4 meses en cuanto a partida jugadas, ganadas, perdidas y abandonadas.}}$
-    - $\color{yellow}{\textsf{PopularCardsChart – Muestra la proporción de las N (parámetro de configuración) cartas más jugadas en el juego por el jugador.}}$
-    - $\color{red}{\textsf{FrequentCoPlayersTable – Muestra los jugadores  con los que más se  ha jugado (de M en M donde M es un parámetro definido por la configuración del componente). Concretamente, se mostrarán la el nombre, la fecha de la última partida, la localización del jugador el porcentaje de partidas jugadas por ambos en las que el usuario ha ganado y si el jugador es amigo o no del usuario.}}$
+      - $\color{aquamarine}{\textsf{[ NavButton - playerMatches ]. Muestra un botón de navegación que redirige a la lista de partidas del usuario.}}$
+      - $\color{lightskyblue}{\textsf{[ NavButton - statistics ]. Muestra un botón de navegación que redirige a las estadísticas del usuario.}}$
+      - $\color{red}{\textsf{[ NavButton - rules ]. Muestra un botón de navegación que muestra las reglas de la partida.}}$
+      - $\color{fuchsia}{\textsf{[ NavButton - profileList ]. Muestra un botón de navegación que redirige al perfil del usuario.}}$
+      - $\color{yellow}{\textsf{[ NavButton - logout ]. Muestra un botón de navegación para cerrar sesión.}}$
+    - $\color{orange}{\textsf{HexGrid. En este componente se muestra los hexágonos del tablero del juego.}}$
+    - $\color{purple}{\textsf{dices. Muestra los dados a lanzar, pueden mostrarse entre 1 y 5 dependiendo del número de jugadores y la situación de la partida.}}$
+    - $\color{blue}{\textsf{handleAssignTerritory. Este componente aplica el territorio seleccionado al hexágono seleccionado.}}$
+    - $\color{magenta}{\textsf{nextTurn. Este componente manda el turno al siguiente jugador. Se muestra cuando se han asignado tantos territorios como el número del dado seleccionado.}}$
+    - $\color{lightgreen}{\textsf{abandonarPartida. Este componente finaliza la partida y te redirige a la bienvenida del juego.}}$
 
 ## Documentación de las APIs
 Se considerará parte del documento de diseño del sistema la documentación generada para las APIs, que debe incluir como mínimo, una descripción general de las distintas APIs/tags  proporcionadas. Una descripción de los distintos endpoints y operaciones soportadas. Y la especificación de las políticas de seguridad especificadas para cada endpoint y operación. Por ejemplo: “la operación POST sobre el endpoint /api/v1/game, debe realizarse por parte de un usuario autenticado como Player”.
