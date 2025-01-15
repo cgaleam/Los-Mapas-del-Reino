@@ -331,8 +331,8 @@ Como jugador, quiero poder visualizar las puntuaciones de cada uno de los jugado
 
 ![H31](./images/H31-32-33.jpg)
 
-#### H31+E1: Visualización de puntuaciones correcta
-Como jugador, al finalizar la partida se me muestra un resumen con las puntuaciones de cada jugador y se me indica quien ha ganado.
+#### H31+E1: Visualización de puntuacion correcta
+Como jugador, al finalizar la partida se me muestra un resumen con tu puntuación final.
 
 ### H32-(ISSUE#): Cálculo de puntuaciones [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/91]
 Como jugador, quiero que se calculen automáticamente mis puntuaciones al final de la partida y en base a los criterios establecidos previamente.
