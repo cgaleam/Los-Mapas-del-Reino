@@ -15,23 +15,16 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
-import es.us.dp1.lx_xy_24_25.your_game_name.auth.payload.response.MessageResponse;
-import es.us.dp1.lx_xy_24_25.your_game_name.board.cell.CellRequest;
-import es.us.dp1.lx_xy_24_25.your_game_name.exceptions.AccessDeniedException;
 import es.us.dp1.lx_xy_24_25.your_game_name.match.Match;
 import es.us.dp1.lx_xy_24_25.your_game_name.match.MatchRepository;
 import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
 import es.us.dp1.lx_xy_24_25.your_game_name.player.PlayerRepository;
-import es.us.dp1.lx_xy_24_25.your_game_name.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/boards")
@@ -84,48 +77,8 @@ public class BoardRestController {
         return new ResponseEntity<>(bs.findBoardById(id), HttpStatus.OK);
     }
 
-    @PutMapping("/{id}/setCasilla")
-    @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Board> addCell(@PathVariable("id") Integer id, @RequestBody @Valid CellRequest request){
-        Board updatedBoard = bs.addCell(id, request.getCoordinates(), request.getCellType());
-        //template.convertAndSend("/topic/boards/setCasilla/"+id, request);
-        return new ResponseEntity<>(updatedBoard, HttpStatus.OK);
-    }
-
-    @PutMapping("/{id}/deleteCasilla")
-    @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Board> deleteCell(@PathVariable("id") Integer id, @RequestBody @Valid CellRequest request){
-        Board updatedBoard = bs.deleteCell(id, request.getCoordinates(), request.getCellType());
-        return new ResponseEntity<>(updatedBoard, HttpStatus.OK);
-    }
-
-     @PutMapping("/{id}/setPuntuacionFinal")
-    @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Board> calculateFinalScore(@PathVariable("id") Integer id){
-        Board updatedBoard = bs.calculateFinalScore(id);
-
-        return new ResponseEntity<>(updatedBoard, HttpStatus.OK);
-
-    }
-
-    @PutMapping("/{id}/setPuntuacionInterrogacion/criteriosA/{criterioA}")
-    public ResponseEntity<Board> calculateInterrogationScoreCriteriaA(@PathVariable("id") Integer id, @PathVariable("criterioA") Integer criterioA){
-        Board updatedBoard = bs.calculateInterrogationScoreCriteriaA(id, criterioA);
-
-        return new ResponseEntity<>(updatedBoard, HttpStatus.OK);
-
-    }
-
-    //este criterio B hacer referencia al dado elegido, dado3 y dado 4 son criterio B, 
-    @PutMapping("/{id}/setPuntuacionInterrogacion/criteriosB/{criterioB}")
-    public ResponseEntity<Board> calculateInterrogationScoreCriteriaB(@PathVariable("id") Integer id, @PathVariable("criterioB") Integer criterioB){
-        Board updatedBoard = bs.calculateInterrogationScoreCriteriaB(id, criterioB);
-
-        return new ResponseEntity<>(updatedBoard, HttpStatus.OK);
-    }
-
     @PostMapping
-public ResponseEntity<Board> createBoard(@RequestBody BoardRequest boardRequest) {
+    public ResponseEntity<Board> createBoard(@RequestBody BoardRequest boardRequest) {
     try {
         // Buscar partida y jugador
         Match match = matchRepository.findById(boardRequest.getMatchId())
@@ -160,6 +113,8 @@ public ResponseEntity<Board> createBoard(@RequestBody BoardRequest boardRequest)
         Board savedBoard = boardRepository.save(board);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(savedBoard);
+    } catch (ResponseStatusException e) {
+        throw e; // Lanza la excepción para que Spring maneje el código de estado
     } catch (Exception e) {
         e.printStackTrace();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

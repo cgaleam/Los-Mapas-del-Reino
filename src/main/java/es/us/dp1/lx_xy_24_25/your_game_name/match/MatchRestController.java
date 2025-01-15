@@ -3,6 +3,7 @@ package es.us.dp1.lx_xy_24_25.your_game_name.match;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -48,6 +49,12 @@ public class MatchRestController {
 
     @GetMapping("{matchId}")
     public ResponseEntity<Match> findMatchById(@PathVariable("matchId") int matchId) {
+        Optional<Match> matchOptional = matchService.findMatchById(matchId);
+
+        if (matchOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
         return new ResponseEntity<>(matchService.findMatchById(matchId).get(), HttpStatus.OK);
     }
 
@@ -76,6 +83,7 @@ public class MatchRestController {
         match.setTerritory(null);
         matchService.save(match);
         return new ResponseEntity<>(match, HttpStatus.CREATED);
+
     }
 
     @GetMapping("/player/{playerId}")
@@ -86,6 +94,12 @@ public class MatchRestController {
     @PutMapping("/finish/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Match> finishMatch(@PathVariable("id") Integer id) {
+        Optional<Match> matchOptional = matchService.findMatchById(id);
+
+        if (matchOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build(); // Devuelve un 404 si no se encuentra el partido
+        }
+        
         Match match = matchService.findMatchById(id).get();
         match.setState(MatchState.FINISHED);
         match.setFinishDate(LocalDateTime.now());
