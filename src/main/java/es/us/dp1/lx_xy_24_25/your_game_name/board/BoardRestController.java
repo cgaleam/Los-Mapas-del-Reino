@@ -105,11 +105,6 @@ public class BoardRestController {
         board.setMatch(match);
         board.setPlayer(player);
         board.setScore(0);
-        board.setCriteriaA1(match.getCriteriaA1());
-        board.setCriteriaA2(match.getCriteriaA2());
-        board.setCriteriaB1(match.getCriteriaB1());
-        board.setCriteriaB2(match.getCriteriaB2());
-
         Board savedBoard = boardRepository.save(board);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(savedBoard);

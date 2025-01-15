@@ -33,16 +33,4 @@ public class Board extends BaseEntity {
 
     @Min(0)
     private Integer score;
-
-    @Enumerated(EnumType.STRING)
-    private Criteria criteriaA1;
-
-    @Enumerated(EnumType.STRING)
-    private Criteria criteriaA2;
-
-    @Enumerated(EnumType.STRING)
-    private Criteria criteriaB1;
-
-    @Enumerated(EnumType.STRING)
-    private Criteria criteriaB2;
 }
