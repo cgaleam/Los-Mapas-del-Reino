@@ -14,7 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-public class MatchServiceTest {
+public class MatchserviceTest {
 
     @InjectMocks
     private MatchService matchService;
