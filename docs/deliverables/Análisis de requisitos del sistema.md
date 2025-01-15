@@ -242,7 +242,7 @@ Como jugador, al colocar un terrirtorio en la casilla de interrogación, se me p
 #### H20+E2: Casilla de +1/-1
 Como jugador, al colocar un territorio en la casilla de +1/-1, se me permite acumular la opción de añadir o quitar 1 al dado que elija en cualquier turno.
 
-![H20-2](./images/H20-1 .jpg)
+![H20-2](./images/H20-1.jpg)
 
 #### H20+E3: Sobrepasar el límite inferior
 Como jugador, si intento hacer uso de uno o varios poderes para poder colocar menos de una casilla, el juego no me permite realizar dicha acción, limitando el número de territorios a 1.
