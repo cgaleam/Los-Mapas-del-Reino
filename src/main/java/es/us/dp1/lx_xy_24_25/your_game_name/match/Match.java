@@ -44,9 +44,12 @@ public class Match extends BaseEntity{
     @JoinColumn(name = "creator_id")
     Player creator;
 
-    @ManyToOne(optional=true)
-    @JoinColumn(name = "winner_id")
-    Player winner;
+    @ManyToMany
+    @JoinTable(name = "match_winners",
+    joinColumns = @JoinColumn(name = "match_id"), 
+    inverseJoinColumns = @JoinColumn(name = "player_id")
+    )
+    List<Player> winners;
 
     @Enumerated(EnumType.STRING)
     private Criteria criteriaA1;
@@ -67,4 +70,8 @@ public class Match extends BaseEntity{
     private List<Integer> dice;
 
     private Integer round;
+
+    private Boolean isLastRound;
+
+    private Boolean isLastTurn;
 }

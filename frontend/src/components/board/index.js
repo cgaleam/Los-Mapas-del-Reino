@@ -3,6 +3,7 @@ import '../../App.css';
 import { useParams, useNavigate } from 'react-router-dom';
 import { HexGrid, Layout, Hexagon, Text } from "react-hexgrid";
 import '../../static/css/board/board.css';
+import "../../static/css/board/modal.css";
 import InterrogationModal from "./utils/InterrogationModal";
 import getErrorModal from "../../util/getErrorModal";
 import tokenService from '../../services/token.service';
@@ -14,14 +15,16 @@ import dice4 from '../../static/images/components/criterios/dice4.png';
 import dice5 from '../../static/images/components/criterios/dice5.png';
 import dice6 from '../../static/images/components/criterios/dice6.png';
 
-import bosqueImg from '../../static/images/board/forest.jpg';
-import rioImg from '../../static/images/board/river.jpg';
-import puebloImg from '../../static/images/board/village.jpg';
-import montañaImg from '../../static/images/board/mountain.jpg';
-import praderaImg from '../../static/images/board/grassland.jpg';
-import castilloImg from '../../static/images/board/castle.jpg';
+import bosqueImg from '../../static/images/board/forest.png';
+import rioImg from '../../static/images/board/river.png';
+import puebloImg from '../../static/images/board/village.png';
+import montañaImg from '../../static/images/board/mountain.png';
+import praderaImg from '../../static/images/board/grassland.png';
+import castilloImg from '../../static/images/board/castle.png';
 
 import Modal from "./modal.js";
+import ModalPoderInterrogacion from "./modalPoderInterrogacion.js";
+import WinnerModal from './modalWinner.js';
 
 const territoryImages = {
     bosque: bosqueImg,
@@ -32,10 +35,7 @@ const territoryImages = {
     castillo: castilloImg,
 };
 
-export default function Tablero({
-    onClose,
-    idTablero
-}) {
+export default function Tablero (){
     const jwt = tokenService.getLocalAccessToken();
     const { matchId, playerId } = useParams();
     const [tablero, setTablero] = useState(null);
@@ -82,7 +82,21 @@ export default function Tablero({
     const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
     const [bloquearTerritorio, setBloquearTerritorio] = useState(false);
     const [showModal, setShowModal] = useState(false);
+    const [modalPoderInterrogacionVisible, setModalPoderInterrogacionVisible] = useState(false);
+    const [isModalVisible, setIsModalVisible] = useState(false);
     const [puntuacionInterrogacion, setPuntuacionInterrogacion] = useState(0);
+    const [ultimoTerritorioColocado, setUltimoTerritorioColocado] = useState(null);
+    const [esPrimerTerritorioDelTurno, setEsPrimerTerritorioDelTurno] = useState(true);
+    const [tiempoRestanteNoActivo, setTiempoRestanteNoActivo] = useState(60);
+    const [tiempoRestanteActivo, setTiempoRestanteActivo] = useState(240);
+    const [numeroJugadores, setNumeroJugadores] = useState(null);
+    const [jugadoresInicializado, setJugadoresInicializado] = useState(false);
+    const [ultimaRonda, setUltimaRonda] = useState(false);
+    const [alertShown, setAlertShown] = useState(false);
+    const [ganadores, setGanadores] = useState([]);
+    const [bloquearDado, setBloquearDado] = useState(false);
+    const [ultimoTurno, setUltimoTurno] = useState(false);
+
 
     const handleStartTurn = () => {
         setShowTurnScreen(false);
@@ -100,7 +114,32 @@ export default function Tablero({
         SEIS: "6",
     };
 
-    const lanzarDado1 = () => {
+    const actualizarUltimoTurno = async (matchId, jwt) => {
+        alert("Pulsa en finalizar partida para ver los resultados");
+        setUltimoTurno(true);
+        try {
+            const response = await fetch(`/api/v1/matches/${matchId}`, {
+                method: "PATCH",
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    isLastTurn: true,
+                }),
+            });
+            if (!response.ok) {
+                throw new Error(`Error en la solicitud: ${response.statusText}`);
+            }
+            const data = await response.json();
+            return data;
+        } catch (error) {
+            console.error('Error al actualizar el turno:', error);
+            throw error;
+        }
+    };
+    
+    const lanzarDado1 = async() => {
         if (dadoApartado) {
             return;
         }
@@ -117,6 +156,9 @@ export default function Tablero({
             setIsRolling1(false);
             setHasRolled1(true);
         }, 1000);
+        if (ultimaRonda) {
+            actualizarUltimoTurno(matchId, jwt);
+        }
     };
 
     const lanzarDado2 = () => {
@@ -136,6 +178,9 @@ export default function Tablero({
             setIsRolling2(false);
             setHasRolled2(true);
         }, 1000);
+        if (ultimaRonda) {
+            actualizarUltimoTurno(matchId, jwt);
+        }
     };
 
     const lanzarDado3 = () => {
@@ -155,6 +200,9 @@ export default function Tablero({
             setIsRolling3(false);
             setHasRolled3(true);
         }, 1000);
+        if (ultimaRonda) {
+            actualizarUltimoTurno(matchId, jwt);
+        }
     };
 
     const lanzarDado4 = () => {
@@ -174,6 +222,9 @@ export default function Tablero({
             setIsRolling4(false);
             setHasRolled4(true);
         }, 1000);
+        if (ultimaRonda) {
+            actualizarUltimoTurno(matchId, jwt);
+        }
     };
 
     const lanzarDado5 = () => {
@@ -193,34 +244,54 @@ export default function Tablero({
             setIsRolling5(false);
             setHasRolled5(true);
         }, 1000);
+        if (ultimaRonda) {
+            actualizarUltimoTurno(matchId, jwt);
+        }
     };
 
     const escogerDado1 = () => {
-        setNumTerritorioASeleccionar(dado1);
-        setPuedeSeleccionarTerritorios(true);
+        if (!bloquearDado) {
+            setNumTerritorioASeleccionar(dado1);
+            setPuedeSeleccionarTerritorios(true);
+            setBloquearDado(true);
+        }
     };
 
     const escogerDado2 = () => {
-        setNumTerritorioASeleccionar(dado2);
-        setPuedeSeleccionarTerritorios(true);
+        if (!bloquearDado) {
+            setNumTerritorioASeleccionar(dado2);
+            setPuedeSeleccionarTerritorios(true);
+            setBloquearDado(true);
+        }
     };
 
     const escogerDado3 = () => {
-        setNumTerritorioASeleccionar(dado3);
-        setPuedeSeleccionarTerritorios(true);
+        if (!bloquearDado) {
+            setNumTerritorioASeleccionar(dado3);
+            setPuedeSeleccionarTerritorios(true);
+            setBloquearDado(true);
+        }
     };
 
     const escogerDado4 = () => {
-        setNumTerritorioASeleccionar(dado4);
-        setPuedeSeleccionarTerritorios(true);
+        if (!bloquearDado) {
+            setNumTerritorioASeleccionar(dado4);
+            setPuedeSeleccionarTerritorios(true);
+            setBloquearDado(true);
+        }
     };
 
     const escogerDado5 = () => {
-        setNumTerritorioASeleccionar(dado5);
-        setPuedeSeleccionarTerritorios(true);
+        if (!bloquearDado) {
+            setNumTerritorioASeleccionar(dado5);
+            setPuedeSeleccionarTerritorios(true);
+            setBloquearDado(true);
+        }
     };
 
-    
+
+
+
     const getNeighbors = (tablero, q, r, s) => {
         const directions = [
             { q: 1, r: -1, s: 0 },
@@ -255,7 +326,7 @@ export default function Tablero({
         return q === maxQ || q === minQ || r === maxR || r === minR || s === maxS || s === minS;
     };
 
-    const getTerritoryGroups = (tablero, territorioBuscado) => {
+    const getTerritoryGroups = (tablero, criterio) => {
         const visited = new Set();
         const groups = [];
 
@@ -266,7 +337,7 @@ export default function Tablero({
             grupo.push(casilla);
 
             const neighbors = tablero.casillas.filter(c => {
-                if (c.territorio !== territorioBuscado) return false;
+                if (!criterio(c)) return false;
                 return isNeighbor(casilla.q, casilla.r, casilla.s, c.q, c.r, c.s);
             });
 
@@ -276,7 +347,7 @@ export default function Tablero({
         };
 
         for (const casilla of tablero.casillas) {
-            if (casilla.territorio === territorioBuscado) {
+            if (criterio(casilla)) {
                 const key = `${casilla.q},${casilla.r},${casilla.s}`;
                 if (!visited.has(key)) {
                     const grupo = [];
@@ -294,39 +365,39 @@ export default function Tablero({
         const minVal = Math.min(...values);
         const maxVal = Math.max(...values);
         const edgeMin = tablero.casillas.filter(c =>
-          c[eje] === minVal && c.territorio === territorio
+            c[eje] === minVal && c.territorio === territorio
         );
         const edgeMax = tablero.casillas.filter(c =>
-          c[eje] === maxVal && c.territorio === territorio
+            c[eje] === maxVal && c.territorio === territorio
         );
         if (edgeMin.length === 0 || edgeMax.length === 0) {
-          return false;
+            return false;
         }
         const visited = new Set();
         function dfs(actual) {
-          if (edgeMax.some(b => b.q === actual.q && b.r === actual.r && b.s === actual.s)) {
-            return true;
-          }
-          visited.add(`${actual.q},${actual.r},${actual.s}`);
-          const neighbors = tablero.casillas.filter(c => {
-            if (c.territorio !== territorio) return false;
-            const key = `${c.q},${c.r},${c.s}`;
-            if (visited.has(key)) return false;
-            return isNeighbor(actual.q, actual.r, actual.s, c.q, c.r, c.s);
-          });
-          for (const n of neighbors) {
-            if (dfs(n)) return true;
-          }
-          return false;
+            if (edgeMax.some(b => b.q === actual.q && b.r === actual.r && b.s === actual.s)) {
+                return true;
+            }
+            visited.add(`${actual.q},${actual.r},${actual.s}`);
+            const neighbors = tablero.casillas.filter(c => {
+                if (c.territorio !== territorio) return false;
+                const key = `${c.q},${c.r},${c.s}`;
+                if (visited.has(key)) return false;
+                return isNeighbor(actual.q, actual.r, actual.s, c.q, c.r, c.s);
+            });
+            for (const n of neighbors) {
+                if (dfs(n)) return true;
+            }
+            return false;
         }
         for (const start of edgeMin) {
-          if (dfs(start)) {
-            return true;
-          }
+            if (dfs(start)) {
+                return true;
+            }
         }
         return false;
-      }    
-    
+    }
+
     const isNeighbor = (q1, r1, s1, q2, r2, s2) => {
         const diffs = [
             { dq: 1, dr: -1, ds: 0 },
@@ -373,7 +444,7 @@ export default function Tablero({
         },
         "A3": (tablero) => {
             // 2 PV por cada bosque en el grupo más pequeño (mínimo 2 grupos de bosques)
-            const bosqueGrupos = getTerritoryGroups(tablero, "bosque");
+            const bosqueGrupos = getTerritoryGroups(tablero, (casilla) => casilla.territorio === "bosque");
             if (bosqueGrupos.length < 2) return 0;
             const grupoMasPequeño = Math.min(...bosqueGrupos.map(grupo => grupo.length));
             return grupoMasPequeño * 2;
@@ -392,7 +463,7 @@ export default function Tablero({
         },
         "A5": (tablero) => {
             // 5 PV por cada grupo de pueblos
-            const groups = getTerritoryGroups(tablero, "pueblo");
+            const groups = getTerritoryGroups(tablero, (casilla) => casilla.territorio === "pueblo");
             const puebloGroups = groups.filter(group => group[0]?.territorio === "pueblo");
             return puebloGroups.length * 5;
         },
@@ -407,7 +478,7 @@ export default function Tablero({
         },
         "B1": (tablero) => {
             // 1 PV por cada montaña en el grupo más grande (mínimo 2 grupos)
-            const montanaGrupos = getTerritoryGroups(tablero, "montaña");
+            const montanaGrupos = getTerritoryGroups(tablero, (casilla) => casilla.territorio === "montaña");
             if (montanaGrupos.length < 2) return 0;
             const grupoMasGrande = Math.max(...montanaGrupos.map(grupo => grupo.length));
             return grupoMasGrande;
@@ -487,21 +558,22 @@ export default function Tablero({
             }, 0);
         },
     };
-   
+
     const puntuacionActual =
         (criterios[criteriaA1] ? criterios[criteriaA1](tablero) : 0)
         + (criterios[criteriaA2] ? criterios[criteriaA2](tablero) : 0)
         + (criterios[criteriaB1] ? criterios[criteriaB1](tablero) : 0)
         + (criterios[criteriaB2] ? criterios[criteriaB2](tablero) : 0);
 
-    // const calcularPuntuacionFinal = () => {
-    //     const puntuacionNormal = calcularPuntuacion(tablero, criteriaA1, criteriaA2, criteriaB1, criteriaB2);
-    
-    //     const puntuacionFinal = puntuacionNormal + puntuacionInterrogacion;
-    
-    //     return puntuacionFinal;
-    // };
-    
+    function calcularPuntuacion(tablero, criterios) {
+        return (
+            (criterios[criteriaA1] ? criterios[criteriaA1](tablero) : 0) +
+            (criterios[criteriaA2] ? criterios[criteriaA2](tablero) : 0) +
+            (criterios[criteriaB1] ? criterios[criteriaB1](tablero) : 0) +
+            (criterios[criteriaB2] ? criterios[criteriaB2](tablero) : 0)
+        );
+    }
+
     const modal = getErrorModal(setVisible, visible, errorMessage);
 
     const saveBoard = (tablero) => {
@@ -551,7 +623,7 @@ export default function Tablero({
         }
     }, []);
 
-    const finalizarPartida = async () => {
+    const abandonarPartida = async () => {
         localStorage.removeItem("tablero");
         const basicTablero = {
             casillas: generateHexagonCoordinates(4),
@@ -621,14 +693,14 @@ export default function Tablero({
                     "Content-Type": "application/json"
                 },
             });
-    
+
             if (response.ok) {
                 const data = await response.json();
-    
+
                 console.log("Fetched match data:", data);
-    
+
                 setEsCreador(Number(data.creator.id) === Number(playerId));
-                setLength(data.players.length);
+                setLength(Number(data.players.length));
                 setCriteriaA1(`A${criterioMap[data.criteriaA1]}`);
                 setCriteriaA2(`A${criterioMap[data.criteriaA2]}`);
                 setCriteriaB1(`B${criterioMap[data.criteriaB1]}`);
@@ -647,6 +719,12 @@ export default function Tablero({
                 setDado4(dices[3]);
                 setDado5(dices[4]);
                 setRound(Number(data.round));
+                setUltimaRonda(data.isLastRound);
+                setUltimoTurno(data.isLastTurn);
+                if (!jugadoresInicializado && (data.players.length !== null)) {
+                    setNumeroJugadores(data.players.length);
+                    setJugadoresInicializado(true);
+                }
             } else {
                 console.error("Error al obtener los datos del match:", response.statusText);
             }
@@ -654,11 +732,15 @@ export default function Tablero({
             console.error("Error al realizar el fetch del match:", error);
         }
     };
-    
+
     const [shouldFetch, setShouldFetch] = useState(true);
 
     useEffect(() => {
         fetchMatchData();
+        if (tablero && tablero.casillas) {
+            console.log("Casillas libres:", tablero.casillas.filter(casilla => !casilla.territorio).length);
+        }
+        console.log("Casillas a seleccionar:", numTerritorioASeleccionar);
         if (matchId && playerId && shouldFetch) {
             // Llamada inicial para obtener los datos de la partida
             fetchMatchData();
@@ -669,18 +751,6 @@ export default function Tablero({
                     setShouldFetch(false);
                 } else {
                     fetchMatchData();
-                    console.log(puntuacionActual);
-                    const puntuacionA1 = criterios[criteriaA1](tablero);
-                    console.log(puntuacionA1);
-                    const puntuacionA2 = criterios[criteriaA2](tablero);
-                    console.log(puntuacionA2);
-                    const puntuacionB1 = criterios[criteriaB1](tablero);
-                    console.log(puntuacionB1);
-                    const puntuacionB2 = criterios[criteriaB2](tablero);
-                    console.log(puntuacionB2);
-                    const puntuacionB3 = criterios["B3"](tablero);
-                    console.log(puntuacionB2);
-
                 }
             }, 1000); // Intervalo de 1 segundo
 
@@ -697,6 +767,11 @@ export default function Tablero({
             setHasRolled4(false);
             setHasRolled5(false);
             setDadoApartado(false);
+            setTiempoRestanteNoActivo(60);
+            setTiempoRestanteActivo(240);
+            if (!jugadoresInicializado) {
+                setNumeroJugadores(length);
+            }
 
             let activePlayer = Number(matchData.currentActivePlayer);
             let currentTurn = Number(matchData.currentPlayerTurn);
@@ -706,6 +781,7 @@ export default function Tablero({
             let nextTurn = 0;
             let nextRound = null;
             let diceValues = [null, null, null, null, null];
+            let ultima = ultimaRonda;
 
             if (playerCount === 2) { // 2 jugadores
                 if (round === 0) {  // 2 jugadores - Ronda 0
@@ -3001,6 +3077,7 @@ export default function Tablero({
                     currentPlayerTurn: nextTurn,
                     dice: diceValues,
                     round: nextRound,
+                    isLastRound: ultima,
                 }),
             });
 
@@ -3015,6 +3092,10 @@ export default function Tablero({
             console.log("Dados enviados:", diceValues);
             setShowTurnScreen(true);
             setShouldFetch(true);
+            const puntos = calcularPuntuacion(tablero, criterios);
+            enviarPuntuacion(puntos);
+            console.log("Puntos enviados:", puntos);
+            setBloquearDado(false);
         } catch (error) {
             console.error("Error al avanzar el turno:", error);
         }
@@ -3023,7 +3104,33 @@ export default function Tablero({
 
     const handleHexClick = (q, r, s) => {
         console.log(`Click en q:${q}, r:${r}, s:${s}`);
+        console.log("Numero de territorios a seleccionar:", numTerritorioASeleccionar);
         setSelectedHex({ q, r, s });
+        const criterioBusquedaLibre = (casilla) => !casilla.territorio;
+        const libres = tablero.casillas.filter(criterioBusquedaLibre);
+        console.log("Casillas libres:", libres);
+
+        const gruposLibres = getTerritoryGroups(tablero, criterioBusquedaLibre);
+        console.log("Grupos libres:", gruposLibres);
+        const grupoMasGrande = gruposLibres.reduce((max, grupo) => Math.max(max, grupo.length), 0);
+        console.log("Grupo más grande:", grupoMasGrande);
+        if (numTerritorioASeleccionar === 0) {
+            setNumTerritorioASeleccionar(0);
+            setTerritoriosColocados(0);
+            setSelectedHex(null);
+            setSelectedTerritory("");
+            setPuedeSeleccionarTerritorios(false);
+            setEsPrimerTerritorioDelTurno(true);
+            setBloquearTerritorio(false);
+        }
+        if (numTerritorioASeleccionar > 0 && numTerritorioASeleccionar > grupoMasGrande) {
+            alert("No se pueden asignar todos los territorios: activando última ronda, pase turno para que sus compañeros terminen la ronda.");
+            setPuedeSeleccionarTerritorios(false);
+            if (!ultimaRonda) {
+                setUltimaRonda(true);
+            }
+            console.log("Ultima ronda:", ultimaRonda);
+        }
     };
 
     const isNeighborOccupied = (q, r, s) => {
@@ -3037,41 +3144,77 @@ export default function Tablero({
         ];
 
         return neighbors.some((neighbor) =>
-            tablero.casillas.some(
-                (casilla) =>
-                    casilla.q === neighbor.q &&
-                    casilla.r === neighbor.r &&
-                    casilla.s === neighbor.s &&
-                    casilla.territorio
+            tablero.casillas.some((casilla) =>
+                casilla.q === neighbor.q && casilla.r === neighbor.r && casilla.s === neighbor.s && casilla.territorio
             )
         );
     };
 
+    const isNeighborOfLastPlaced = (q, r, s) => {
+        if (!ultimoTerritorioColocado) return true; // Permitir si no hay último territorio colocado
+
+        const neighbors = [
+            { q: ultimoTerritorioColocado.q + 1, r: ultimoTerritorioColocado.r - 1, s: ultimoTerritorioColocado.s },
+            { q: ultimoTerritorioColocado.q - 1, r: ultimoTerritorioColocado.r + 1, s: ultimoTerritorioColocado.s },
+            { q: ultimoTerritorioColocado.q, r: ultimoTerritorioColocado.r - 1, s: ultimoTerritorioColocado.s + 1 },
+            { q: ultimoTerritorioColocado.q, r: ultimoTerritorioColocado.r + 1, s: ultimoTerritorioColocado.s - 1 },
+            { q: ultimoTerritorioColocado.q + 1, r: ultimoTerritorioColocado.r, s: ultimoTerritorioColocado.s - 1 },
+            { q: ultimoTerritorioColocado.q - 1, r: ultimoTerritorioColocado.r, s: ultimoTerritorioColocado.s + 1 },
+        ];
+
+        return neighbors.some((neighbor) => neighbor.q === q && neighbor.r === r && neighbor.s === s);
+    };
+
+    const handlePowerInterrogation = (casilla) => {
+        setTablero((prevTablero) => {
+            const updatedCasillas = prevTablero.casillas.map((c) =>
+                c.q === casilla.q && c.r === casilla.r && c.s === casilla.s
+                    ? { ...c, territorio: selectedTerritory }
+                    : c
+            );
+
+            const updatedTablero = { ...prevTablero, casillas: updatedCasillas };
+
+            const puntuacionActual = calcularPuntuacion(updatedTablero, criterios);
+            setPuntuacionInterrogacion(puntuacionActual);
+
+            console.log("Puntuación Interrogación calculada:", puntuacionActual);
+
+            saveBoard(updatedTablero);
+            return updatedTablero;
+        });
+
+        setModalPoderInterrogacionVisible(true);
+    };
+
     const handleAssignTerritory = () => {
         if (!selectedHex || !selectedTerritory || !puedeSeleccionarTerritorios) return;
-    
-        if (
-            isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s) || 
-            tablero.casillas.every((casilla) => !casilla.territorio)
-        ) {
+
+        // Verificar si la casilla ya tiene un territorio
+        const casillaSeleccionada = tablero.casillas.find(
+            (casilla) => casilla.q === selectedHex.q && casilla.r === selectedHex.r && casilla.s === selectedHex.s
+        );
+
+        if (casillaSeleccionada && casillaSeleccionada.territorio) {
+            alert("No puedes colocar un territorio en una casilla que ya tiene un territorio.");
+            return;
+        }
+
+        //Restricciones de adyacendcia
+        const esAdyacente = esPrimerTerritorioDelTurno
+            ? isNeighborOccupied(selectedHex.q, selectedHex.r, selectedHex.s)
+            : isNeighborOfLastPlaced(selectedHex.q, selectedHex.r, selectedHex.s);
+
+        if (esAdyacente || tablero.casillas.every((casilla) => !casilla.territorio)) {
             setTablero((prevTablero) => {
                 const updatedCasillas = prevTablero.casillas.map((casilla) => {
-                    if (
-                        casilla.q === selectedHex.q &&
-                        casilla.r === selectedHex.r &&
-                        casilla.s === selectedHex.s &&
-                        !casilla.territorio
-                    ) {
-                        if(casilla.tipoCasilla === "POWER_PLUSMINUS"){
-                            console.log(numTerritorioASeleccionar);
+                    if (casilla.q === selectedHex.q && casilla.r === selectedHex.r && casilla.s === selectedHex.s) {
+                        if (casilla.tipoCasilla === "POWER_PLUSMINUS" && !(numTerritorioASeleccionar === 1)) {
                             setShowModal(true);
                         }
                         if (casilla.tipoCasilla === "POWER_INTERROGATION") {
-                            // const puntuacionActual = calcularPuntuacion(tablero, criteriaA1, criteriaA2, criteriaB1, criteriaB2);
-                            setPuntuacionInterrogacion(puntuacionActual);
-                            console.log("Puntuación Interrogación:", puntuacionInterrogacion);
+                            handlePowerInterrogation(casilla);
                         }
-                        console.log(numTerritorioASeleccionar);
                         return { ...casilla, territorio: selectedTerritory };
                     }
                     return casilla;
@@ -3080,31 +3223,218 @@ export default function Tablero({
                 const updatedTablero = { ...prevTablero, casillas: updatedCasillas };
 
                 saveBoard(updatedTablero);
-    
+
                 return updatedTablero;
             });
-    
+
+            setNumTerritorioASeleccionar(numTerritorioASeleccionar - 1);
+            console.log("Territorios restantes:", numTerritorioASeleccionar);
             setTerritoriosColocados(territoriosColocados + 1);
-            
-            if (territoriosColocados + 1 === numTerritorioASeleccionar) {
+            setUltimoTerritorioColocado({ q: selectedHex.q, r: selectedHex.r, s: selectedHex.s });
+            console.log("poder+-:", tablero.casillas.tipoCasilla === "POWER_PLUSMINUS");
+
+            if (numTerritorioASeleccionar <= 1 || (numTerritorioASeleccionar === 0 && tablero.casillas.tipoCasilla === "POWER_PLUSMINUS")) {
                 setNumTerritorioASeleccionar(0);
                 setTerritoriosColocados(0);
                 setSelectedHex(null);
                 setSelectedTerritory("");
                 setPuedeSeleccionarTerritorios(false);
+                setEsPrimerTerritorioDelTurno(true);
                 setBloquearTerritorio(false);
             } else {
                 setBloquearTerritorio(true);
+                setEsPrimerTerritorioDelTurno(false); // Ya no es el primer territorio del turno
             }
         } else {
-            alert("Debes seleccionar una casilla adyacente a un territorio ya asignado.");
+            //si es el primero en colocar es a un territorio adyacente cualquiera, sino al último colocado
+            alert("Debes seleccionar una casilla adyacente a un territorio ya asignado o al último colocado.");
         }
     };
-    
+
     const handleTerritoryChange = (e) => {
         setSelectedTerritory(e.target.value);
         setBloquearTerritorio(true); // Bloquear después de la primera selección
     };
+
+    useEffect(() => {
+        if (ultimaRonda && !alertShown) {
+            alert('¡Estamos en la última ronda!');
+            setAlertShown(true);
+        }
+    }, [ultimaRonda, alertShown]);
+
+    async function enviarPuntuacion(puntuacion) {
+        try {
+            if (puntuacionInterrogacion > 0) {
+                puntuacion += puntuacionInterrogacion;
+            }
+            const getBoardIdResponse = await fetch(`/api/v1/boards`, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+            if (getBoardIdResponse.ok) {
+                const boardData = await getBoardIdResponse.json();
+                const playerBoard = boardData.find(board => board.player.id == playerId);
+                if (playerBoard) {
+                    const boardId = playerBoard.id;
+                    const response = await fetch(`/api/v1/boards/${boardId}/score`, {
+                        method: 'PUT',
+                        headers: {
+                            Authorization: `Bearer ${jwt}`,
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ score: puntuacion }),
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Error al enviar la puntuación');
+                    }
+                    const updatedBoard = await response.json();
+                    console.log('Puntuación inter:', puntuacionInterrogacion);
+                    console.log('Puntuación actualizada:', updatedBoard);
+                }
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const obtenerGanadores = async () => {
+        try {
+            const response = await fetch(`/api/v1/matches/${matchId}/winners`, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    'Content-Type': 'application/json',
+                },
+            });
+            if (!response.ok) {
+                throw new Error('Error al obtener los ganadores');
+            }
+
+            const winners = await response.json();
+            console.log('Ganadores:', winners);
+            setGanadores(winners);
+        } catch (error) {
+            console.error('Error al intentar obtener los ganadores:', error);
+            setGanadores([]);
+        }
+    };
+
+    const finalizarPartida = async () => {
+        localStorage.removeItem("tablero");
+        const basicTablero = {
+            casillas: generateHexagonCoordinates(4),
+        };
+        setTablero(basicTablero);
+        saveBoard(basicTablero);
+        try {
+            const getBoardIdResponse = await fetch(`/api/v1/boards`, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+
+            if (getBoardIdResponse.ok) {
+                const boardData = await getBoardIdResponse.json();
+                const playerBoard = boardData.find(board => board.player.id == playerId);
+                if (playerBoard) {
+                    const boardId = playerBoard.id;
+                    const deleteBoardResponse = await fetch(`/api/v1/boards/${boardId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            Authorization: `Bearer ${jwt}`,
+                            "Content-Type": "application/json"
+                        },
+                    });
+
+                    if (deleteBoardResponse.ok) {
+                        const response = await fetch(`/api/v1/matches/${matchId}/finish`, {
+                            method: 'PUT',
+                            headers: {
+                                Authorization: `Bearer ${jwt}`,
+                                'Content-Type': 'application/json',
+                            },
+                        });
+
+                        if (!response.ok) {
+                            if (response.status === 404) {
+                                throw new Error('Match no encontrado');
+                            } else if (response.status === 400) {
+                                throw new Error('Error en los datos enviados');
+                            } else {
+                                throw new Error('Error interno del servidor');
+                            }
+                        } else {
+                            console.log('Partida finalizada correctamente');
+                            navigate('/');
+                        }
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error al intentar finalizar la partida:', error);
+        }
+    };
+
+    useEffect(() => {
+        const temporizador = setInterval(() => {
+            setTiempoRestanteNoActivo((prevTime) => {
+                if (!isCurrentActivePlayer && isCurrentPlayerTurn) {
+                    if (prevTime === 0) {
+                        nextTurn();
+                    } else {
+                        return prevTime - 1;
+                    }
+                } else {
+                    return 60;
+                }
+            });
+        }, 1000);
+
+        return () => clearInterval(temporizador);
+    }, [isCurrentPlayerTurn, nextTurn, isCurrentActivePlayer]);
+
+    useEffect(() => {
+        const temporizador = setInterval(() => {
+            setTiempoRestanteActivo((prevTime) => {
+                if (isCurrentActivePlayer && isCurrentPlayerTurn) {
+                    if (prevTime === 0) {
+                        abandonarPartida();
+                        alert("Por inactividad, se te ha expulsado de la partida.");
+                    } else {
+                        return prevTime - 1;
+                    }
+                } else {
+                    return 240;
+                }
+            });
+        }, 1000);
+
+        return () => clearInterval(temporizador);
+    }, [isCurrentPlayerTurn, abandonarPartida, isCurrentActivePlayer]);
+
+    useEffect(() => {
+            const intervalId = setInterval(() => {
+                if ((length !== numeroJugadores) && (length !== null) && (numeroJugadores !== null)) {
+                    abandonarPartida();
+                    alert("Un jugador ha abandonado la partida, redirigiendo al lobby...");
+                }
+            }, 1000);
+            return () => clearInterval(intervalId);
+    }, [length, numeroJugadores, abandonarPartida]);
+
+    const handleShowModal = async () => {
+        await obtenerGanadores(); // Espera a que se resuelva la promesa
+        console.log("Ganadores:", ganadores);
+        setIsModalVisible(true); // Muestra el modal
+    };
+
 
 
     return (
@@ -3131,24 +3461,24 @@ export default function Tablero({
                             >
                                 {(casilla.tipoCasilla !== "EMPTY" || casilla.territorio) && (
                                     <g>
-                                    {casilla.territorio && (
-                                        <image
-                                            href={territoryImages[casilla.territorio]}
-                                            x="-5"
-                                            y="-5"
-                                            width="10"
-                                            height="10"
-                                            //adapta la imagen al hexágono
-                                            clipPath="polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)"
-                                        />
-                                    )}
-                                    {casilla.tipoCasilla === "POWER_INTERROGATION" && (
-                                        <Text className="hexagon-text">❓</Text>
-                                    )}
-                                    {casilla.tipoCasilla === "POWER_PLUSMINUS" && (
-                                        <Text className="hexagon-text">+1 / -1</Text>
-                                    )}
-                                </g>
+                                        {casilla.territorio && (
+                                            <image
+                                                href={territoryImages[casilla.territorio]}
+                                                x="-5.5"
+                                                y="-5.5"
+                                                width="11"
+                                                height="11"
+                                                //adapta la imagen al hexágono
+                                                clipPath="polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)"
+                                            />
+                                        )}
+                                        {casilla.tipoCasilla === "POWER_INTERROGATION" && (
+                                            <Text className="hexagon-text">❓</Text>
+                                        )}
+                                        {casilla.tipoCasilla === "POWER_PLUSMINUS" && (
+                                            <Text className="hexagon-text">+1 / -1</Text>
+                                        )}
+                                    </g>
                                 )}
                             </Hexagon>
                         ))}
@@ -3157,10 +3487,10 @@ export default function Tablero({
             </div>
 
             {showTurnScreen && isCurrentPlayerTurn && (
-            <div className="turn-screen">
-                <h2>¡Es tu turno!</h2>
-                <button onClick={handleStartTurn}>¡Comenzar!</button>
-            </div>
+                <div className="turn-screen">
+                    <h2>¡Es tu turno!</h2>
+                    <button onClick={handleStartTurn}>¡Comenzar!</button>
+                </div>
             )}
 
             {!showTurnScreen && isCurrentPlayerTurn && isCurrentActivePlayer && (
@@ -3447,8 +3777,12 @@ export default function Tablero({
                 </div>
             )}
 
-
-            <p style={{ color: 'white' }}>Criterios: {criteriaA1}, {criteriaA2}, {criteriaB1}, {criteriaB2}</p>
+            <div style={{ textAlign: 'center', marginTop: '20px' }}>
+            <p style={{ color: 'white', marginBottom: '5px' }}>Criterios: {criteriaA1}, {criteriaA2}, {criteriaB1}, {criteriaB2}</p>
+            {isCurrentPlayerTurn && !isCurrentActivePlayer && (<p style={{ color: 'white', marginBottom: '5px' }}>Tiempo restante: {tiempoRestanteNoActivo}</p>)}
+            {isCurrentPlayerTurn && isCurrentActivePlayer && (<p style={{ color: 'white', marginBottom: '5px' }}>Tiempo restante: {tiempoRestanteActivo}</p>)}
+            {isCurrentPlayerTurn && isCurrentActivePlayer && (<p style={{ color: 'red', marginBottom: '5px' }}>AVISO: SI SE ACABA EL TIEMPO FINALIZARÁ LA PARTIDA</p>)}
+            </div>
 
             <div className="form-container">
                 <form
@@ -3504,7 +3838,7 @@ export default function Tablero({
                     </label>
                     <button type="submit" disabled={!puedeSeleccionarTerritorios}>Asignar Territorio</button>
                 </form>
-                
+
             </div>
             <div
                 className={`button-container ${numTerritorioASeleccionar !== null ? "two-buttons" : "single-button"
@@ -3515,9 +3849,15 @@ export default function Tablero({
                         Pasar turno
                     </button>
                 )}
-                <button className="game-button" onClick={finalizarPartida}>
+                <button className="game-button" onClick={abandonarPartida}>
                     Abandonar Partida
                 </button>
+                {ultimaRonda &&  ultimoTurno && (
+                    <button className="game-button" onClick={() => handleShowModal(true)}>
+                        Finalizar Partida
+                    </button>
+                )}
+
             </div>
             {showModal && (
                 <Modal
@@ -3529,8 +3869,25 @@ export default function Tablero({
                     }}
                 />
             )}
+            {modalPoderInterrogacionVisible && (
+                <ModalPoderInterrogacion
+                    isVisible={modalPoderInterrogacionVisible}
+                    onClose={() => setModalPoderInterrogacionVisible(false)}
+                    message={`${puntuacionInterrogacion} puntos`}
+                />)}
+            {isModalVisible && (
+                <WinnerModal
+                    isVisible={isModalVisible}
+                    onClose={() => {setIsModalVisible(false) ; finalizarPartida();}}
+                    message={ganadores.length > 0 ? ganadores.map(w => w.user.username).join(', ') : "Sin ganadores"}
+                    message2={() => {
+                        const puntos = calcularPuntuacion(tablero, criterios) + puntuacionInterrogacion;
+                        return `Tu puntuación ha sido de: ${puntos}`;
+                    }}
+                />
+            )}
 
         </div>
-        
+
     );
 }

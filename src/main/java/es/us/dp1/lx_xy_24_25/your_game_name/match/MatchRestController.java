@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.us.dp1.lx_xy_24_25.your_game_name.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_xy_24_25.your_game_name.player.Player;
 import es.us.dp1.lx_xy_24_25.your_game_name.player.PlayerService;
 import es.us.dp1.lx_xy_24_25.your_game_name.user.UserService;
@@ -62,7 +63,7 @@ public class MatchRestController {
         match.setPlayers(players);
         match.setState(MatchState.CREATED);
         match.setCreator(player);
-        match.setWinner(null);
+        match.setWinners(new ArrayList<>());
         match.setStartDate(LocalDateTime.now());
         match.setFinishDate(null);
         match.setCriteriaA1(null);
@@ -73,6 +74,8 @@ public class MatchRestController {
         match.setCurrentPlayerTurn(0);
         match.setDice(new ArrayList<>());
         match.setRound(0);
+        match.setIsLastRound(false);
+        match.setIsLastTurn(false);
         matchService.save(match);
         return new ResponseEntity<>(match, HttpStatus.CREATED);
     }
@@ -82,14 +85,18 @@ public class MatchRestController {
         return new ResponseEntity<>(matchService.findAllMatchesByPlayerId(playerId), HttpStatus.OK);
     }
 
-    @PutMapping("/finish/{id}")
-    @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Match> finishMatch(@PathVariable("id") Integer id) {
-        Match match = matchService.findMatchById(id).get();
-        match.setState(MatchState.FINISHED);
-        match.setFinishDate(LocalDateTime.now());
-        matchService.save(match);
-        return new ResponseEntity<>(match, HttpStatus.OK);
+    @PutMapping("/{matchId}/finish")
+    public ResponseEntity<Void> finishMatch(@PathVariable Integer matchId) {
+        try {
+            matchService.finishMatch(matchId);
+            return ResponseEntity.ok().build();
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @GetMapping("/created")
@@ -182,6 +189,14 @@ public class MatchRestController {
                 match.setRound(updateRequest.getRound());
             }
 
+            if(updateRequest.getIsLastRound() != null) {
+                match.setIsLastRound(updateRequest.getIsLastRound());
+            }
+
+            if(updateRequest.getIsLastTurn() != null) {
+                match.setIsLastTurn(updateRequest.getIsLastTurn());
+            }
+
             // Guardar los cambios
             matchService.save(match);
 
@@ -191,5 +206,17 @@ public class MatchRestController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+   @GetMapping("/{matchId}/winners")
+public ResponseEntity<List<Player>> getWinners(@PathVariable Integer matchId) {
+    try {
+        List<Player> winners = matchService.getWinners(matchId);
+        return ResponseEntity.ok(winners);
+    } catch (IllegalStateException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null); // Error en el lado del cliente
+    } catch (Exception e) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null); // Error genérico
+    }
+}
 
 }
