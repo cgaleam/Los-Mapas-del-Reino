@@ -86,7 +86,6 @@ public class MatchRestController {
         match.setTerritory(null);
         matchService.save(match);
         return new ResponseEntity<>(match, HttpStatus.CREATED);
-
     }
 
     @GetMapping("/player/{playerId}")
@@ -96,6 +95,10 @@ public class MatchRestController {
 
     @PutMapping("/{matchId}/finish")
     public ResponseEntity<Void> finishMatch(@PathVariable Integer matchId) {
+        Optional<Match> matchOptional = matchService.findMatchById(matchId);
+        if (matchOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
         try {
             matchService.finishMatch(matchId);
             return ResponseEntity.ok().build();

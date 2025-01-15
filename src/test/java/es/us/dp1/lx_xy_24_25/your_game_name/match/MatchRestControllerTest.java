@@ -24,6 +24,7 @@ import org.springframework.http.MediaType;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -64,8 +65,8 @@ public class MatchRestControllerTest {
     public void setUp() {
         MockitoAnnotations.openMocks(this);
         mockMvc = MockMvcBuilders
-            .webAppContextSetup(webApplicationContext)
-            .build();
+                .webAppContextSetup(webApplicationContext)
+                .build();
     }
 
     @Test
@@ -93,7 +94,7 @@ public class MatchRestControllerTest {
     @Test
     public void testFindMatchByIdSuccess() throws Exception {
         Match match = new Match();
-        int matchId= 1;
+        int matchId = 1;
         when(matchService.findMatchById(matchId)).thenReturn(Optional.of(match));
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/matches/{matchId}", matchId))
@@ -103,24 +104,32 @@ public class MatchRestControllerTest {
 
     @Test
     public void testFindMatchByIdNotFound() throws Exception {
-        int matchId= 1;
+        int matchId = 1;
         when(matchService.findMatchById(anyInt())).thenReturn(Optional.empty());
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/matches/{matchId}", matchId)) 
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/matches/{matchId}", matchId))
                 .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
 
     @Test
     public void testCreateMatchSuccess() throws Exception {
         Match match = new Match();
-        match.setId(1);
+        match.setId(1); // Configura el ID del Match
         Player player = new Player();
-        when(userService.findCurrentUser()).thenReturn(new User());
-        when(playerService.findPlayerByUserId(anyInt())).thenReturn(player);
-        when(matchService.save(any(Match.class))).thenReturn(match);
+        User user = new User();
+        user.setId(123); // Configura el ID del usuario actual
+
+        when(userService.findCurrentUser()).thenReturn(user);
+        when(playerService.findPlayerByUserId(user.getId())).thenReturn(player);
+        when(matchService.save(any(Match.class))).thenAnswer(invocation -> {
+            Match savedMatch = invocation.getArgument(0);
+            savedMatch.setId(1); // Simula que el servicio asigna un ID al guardar el Match
+            return savedMatch;
+        });
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/matches")
                 .contentType(MediaType.APPLICATION_JSON))
+                .andDo(MockMvcResultHandlers.print()) // Imprime la respuesta para depuración
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(1));
     }
@@ -160,21 +169,25 @@ public class MatchRestControllerTest {
     @Test
     public void testFinishMatchSuccess() throws Exception {
         Match match = new Match();
+        match.setState(MatchState.CREATED); // Estado inicial
         int matchId = 1;
-        when(matchService.findMatchById(matchId)).thenReturn(Optional.of(match));
-        when(matchService.save(any(Match.class))).thenReturn(match);
 
-        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/matches/finish/{id}", matchId))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.state").value("FINISHED"));
+        when(matchService.findMatchById(matchId)).thenReturn(Optional.of(match));
+
+        // Simula la actualización de estado al finalizar la partida
+        doNothing().when(matchService).finishMatch(matchId);
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/matches/{matchId}/finish", matchId))
+                .andDo(MockMvcResultHandlers.print()) // Imprime el resultado para depuración
+                .andExpect(MockMvcResultMatchers.status().isOk()); // Verifica que la respuesta es 200 OK
     }
 
     @Test
     public void testFinishMatchNegative() throws Exception {
-        
+
         when(matchService.findMatchById(anyInt())).thenReturn(Optional.empty());
 
-        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/matches/finish/{id}", 1))
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/matches/{matchId}/finish", 1))
                 .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
 
