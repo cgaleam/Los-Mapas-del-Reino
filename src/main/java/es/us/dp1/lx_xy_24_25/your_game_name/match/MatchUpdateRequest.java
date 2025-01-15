@@ -57,7 +57,7 @@ public class MatchUpdateRequest {
         return isLastTurn;
     }
 
-    public void setIsLasTurn(Boolean isLastTurn) {
+    public void setIsLastTurn(Boolean isLastTurn) {
         this.isLastTurn = isLastTurn;
     }
     public String getTerritory() {

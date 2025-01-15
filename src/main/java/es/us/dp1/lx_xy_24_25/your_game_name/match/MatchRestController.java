@@ -80,7 +80,7 @@ public class MatchRestController {
         match.setCurrentActivePlayer(0);
         match.setCurrentPlayerTurn(0);
         match.setDice(new ArrayList<>());
-        match.setRound(0)
+        match.setRound(0);
         match.setIsLastRound(false);
         match.setIsLastTurn(false);
         match.setTerritory(null);
@@ -204,7 +204,7 @@ public class MatchRestController {
 
             if(updateRequest.getIsLastTurn() != null) {
                 match.setIsLastTurn(updateRequest.getIsLastTurn());
-              
+            }  
             if (updateRequest.getTerritory() != null) {
                 match.setTerritory(updateRequest.getTerritory());
             }
@@ -213,7 +213,7 @@ public class MatchRestController {
             matchService.save(match);
 
             return ResponseEntity.ok(match);
-        } catch (Exception e) {
+        }catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }

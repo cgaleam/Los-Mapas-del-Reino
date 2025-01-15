@@ -36,7 +36,7 @@ const territoryImages = {
     castillo: castilloImg,
 };
 
-export default function Tablero (){
+export default function Tablero() {
     const jwt = tokenService.getLocalAccessToken();
     const { matchId, playerId } = useParams();
     const [tablero, setTablero] = useState(null);
@@ -175,8 +175,8 @@ export default function Tablero (){
             throw error;
         }
     };
-    
-    const lanzarDado1 = async() => {
+
+    const lanzarDado1 = () => {
         if (dadoApartado) {
             return;
         }
@@ -3199,7 +3199,6 @@ export default function Tablero (){
             setNumTerritorioASeleccionar(0);
             setTerritoriosColocados(0);
             setSelectedHex(null);
-            setSelectedTerritory("");
             setPuedeSeleccionarTerritorios(false);
             setEsPrimerTerritorioDelTurno(true);
             setBloquearTerritorio(false);
@@ -3550,15 +3549,15 @@ export default function Tablero (){
                     return 60;
                 }
             });
-        }, 1000);
+        }, 1000);    
+        return () => clearInterval(temporizador);
+    }, [isCurrentPlayerTurn, nextTurn, isCurrentActivePlayer]);
+
     const handleShowModal = async () => {
         await obtenerGanadores(); // Espera a que se resuelva la promesa
         console.log("Ganadores:", ganadores);
         setIsModalVisible(true); // Muestra el modal
     };
-
-        return () => clearInterval(temporizador);
-    }, [isCurrentPlayerTurn, nextTurn, isCurrentActivePlayer]);
 
     useEffect(() => {
         const temporizador = setInterval(() => {
@@ -3580,417 +3579,408 @@ export default function Tablero (){
     }, [isCurrentPlayerTurn, finalizarPartida, isCurrentActivePlayer]);
 
     useEffect(() => {
-            const intervalId = setInterval(() => {
-                if ((length !== numeroJugadores) && (length !== null) && (numeroJugadores !== null)) {
-                    finalizarPartida();
-                    alert("Un jugador ha abandonado la partida, redirigiendo al lobby...");
-                }
-            }, 300);
-            return () => clearInterval(intervalId);
+        const intervalId = setInterval(() => {
+            if ((length !== numeroJugadores) && (length !== null) && (numeroJugadores !== null)) {
+                finalizarPartida();
+                alert("Un jugador ha abandonado la partida, redirigiendo al lobby...");
+            }
+        }, 300);
+        return () => clearInterval(intervalId);
     }, [length, numeroJugadores, finalizarPartida]);
 
-        return (
-            <div className="board-container">
-                {modal}
-                <div className="game-board">
-                    <HexGrid width={750} height={700} viewBox="-50 -50 100 100">
-                        <Layout
-                            size={{ x: 6, y: 6 }}
-                            flat={false}
-                            spacing={1.1}
-                            origin={{ x: 0, y: 0 }}
-                        >
-                            {tablero && tablero.casillas.map((casilla, i) => (
-                                <Hexagon
-                                    key={i}
-                                    q={casilla.q}
-                                    s={casilla.s}
-                                    r={casilla.r}
-                                    className={`hexagon ${casilla.territorio ? `territory-${casilla.territorio}` : ""}`}
-                                    onMouseEnter={() => setHoveredHex(i)}
-                                    onMouseLeave={() => setHoveredHex(null)}
-                                    onClick={() => handleHexClick(casilla.q, casilla.r, casilla.s)}
-                                >
-                                    {(casilla.tipoCasilla !== "EMPTY" || casilla.territorio) && (
-                                        <g>
-                                            {casilla.territorio && (
-                                                <image
-                                                    href={territoryImages[casilla.territorio]}
-                                                    x="-5.5"
-                                                    y="-5.5"
-                                                    width="11"
-                                                    height="11"
-                                                    //adapta la imagen al hexágono
-                                                    clipPath="polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)"
-                                                />
-                                            )}
-                                            {casilla.tipoCasilla === "POWER_INTERROGATION" && (
-                                                <Text className="hexagon-text">❓</Text>
-                                            )}
-                                            {casilla.tipoCasilla === "POWER_PLUSMINUS" && (
-                                                <Text className="hexagon-text">+1 / -1</Text>
-                                            )}
-                                        </g>
-                                    )}
-                                </Hexagon>
-                            ))}
-                        </Layout>
-                    </HexGrid>
-                </div>
-
-                {showTurnScreen && isCurrentPlayerTurn && (
-                    <div className="turn-screen">
-                        <h2>¡Es tu turno!</h2>
-                        <button onClick={handleStartTurn}>¡Comenzar!</button>
-                        <p>TERRITORIO A DIBUJAR: {selectedTerritory}</p>
-                    </div>
-                )}
-
-                {!showTurnScreen && isCurrentPlayerTurn && isCurrentActivePlayer && (
-                    <div className='dados'>
-                        <div className='elements-container'>
-                            <div className='imagenes'>
-                                {/* Dado 1 */}
-                                {isRolling1 ? (
-                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
-                                ) : (
-                                    <>
-                                        {(dado1 === null || dado1 === 1) && (
-                                            <img src={dice1} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
-                                        )}
-                                        {dado1 === 2 && (
-                                            <img src={dice2} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
-                                        )}
-                                        {dado1 === 3 && (
-                                            <img src={dice3} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
-                                        )}
-                                        {dado1 === 4 && (
-                                            <img src={dice4} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
-                                        )}
-                                        {dado1 === 5 && (
-                                            <img src={dice5} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
-                                        )}
-                                        {dado1 === 6 && (
-                                            <img src={dice6} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
-                                        )}
-                                    </>
-                                )}
-
-                                {/* Dado 2 */}
-                                {isRolling2 ? (
-                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
-                                ) : (
-                                    <>
-                                        {(dado2 === null || dado2 === 1) && (
-                                            <img src={dice1} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
-                                        )}
-                                        {dado2 === 2 && (
-                                            <img src={dice2} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
-                                        )}
-                                        {dado2 === 3 && (
-                                            <img src={dice3} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
-                                        )}
-                                        {dado2 === 4 && (
-                                            <img src={dice4} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
-                                        )}
-                                        {dado2 === 5 && (
-                                            <img src={dice5} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
-                                        )}
-                                        {dado2 === 6 && (
-                                            <img src={dice6} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
-                                        )}
-                                    </>
-                                )}
-
-                                {/* Dado 3 */}
-                                {isRolling3 ? (
-                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
-                                ) : (
-                                    <>
-                                        {(dado3 === null || dado3 === 1) && (
-                                            <img src={dice1} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
-                                        )}
-                                        {dado3 === 2 && (
-                                            <img src={dice2} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
-                                        )}
-                                        {dado3 === 3 && (
-                                            <img src={dice3} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
-                                        )}
-                                        {dado3 === 4 && (
-                                            <img src={dice4} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
-                                        )}
-                                        {dado3 === 5 && (
-                                            <img src={dice5} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
-                                        )}
-                                        {dado3 === 6 && (
-                                            <img src={dice6} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
-                                        )}
-                                    </>
-                                )}
-
-                                {/* Dado 4 (se muestra si length >= 3) */}
-                                {length >= 3 && (
-                                    isRolling4 ? (
-                                        <img src={dice_rolling} alt="Rolling" className='elemento' />
-                                    ) : (
-                                        <>
-                                            {(dado4 === null || dado4 === 1) && (
-                                                <img src={dice1} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                            )}
-                                            {dado4 === 2 && (
-                                                <img src={dice2} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                            )}
-                                            {dado4 === 3 && (
-                                                <img src={dice3} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                            )}
-                                            {dado4 === 4 && (
-                                                <img src={dice4} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                            )}
-                                            {dado4 === 5 && (
-                                                <img src={dice5} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                            )}
-                                            {dado4 === 6 && (
-                                                <img src={dice6} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
-                                            )}
-                                        </>
-                                    )
-                                )}
-
-                                {/* Dado 5 (se muestra si length === 4) */}
-                                {length === 4 && (
-                                    isRolling5 ? (
-                                        <img src={dice_rolling} alt="Rolling" className='elemento' />
-                                    ) : (
-                                        <>
-                                            {(dado5 === null || dado5 === 1) && (
-                                                <img src={dice1} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                            )}
-                                            {dado5 === 2 && (
-                                                <img src={dice2} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                            )}
-                                            {dado5 === 3 && (
-                                                <img src={dice3} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                            )}
-                                            {dado5 === 4 && (
-                                                <img src={dice4} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                            )}
-                                            {dado5 === 5 && (
-                                                <img src={dice5} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                            )}
-                                            {dado5 === 6 && (
-                                                <img src={dice6} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
-                                            )}
-                                        </>
-                                    )
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {!showTurnScreen && isCurrentPlayerTurn && !isCurrentActivePlayer && (
-                    <div className='dados'>
-                        <div className='elements-container'>
-                            <div className='imagenes'>
-                                {/* Dado 1 */}
-                                {isRolling1 ? (
-                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
-                                ) : (
-                                    <>
-                                        {dices[0] === 1 && (
-                                            <img src={dice1} alt="Dado 1" onClick={escogerDado1} className='elemento' />
-                                        )}
-                                        {dices[0] === 2 && (
-                                            <img src={dice2} alt="Dado 1" onClick={escogerDado1} className='elemento' />
-                                        )}
-                                        {dices[0] === 3 && (
-                                            <img src={dice3} alt="Dado 1" onClick={escogerDado1} className='elemento' />
-                                        )}
-                                        {dices[0] === 4 && (
-                                            <img src={dice4} alt="Dado 1" onClick={escogerDado1} className='elemento' />
-                                        )}
-                                        {dices[0] === 5 && (
-                                            <img src={dice5} alt="Dado 1" onClick={escogerDado1} className='elemento' />
-                                        )}
-                                        {dices[0] === 6 && (
-                                            <img src={dice6} alt="Dado 1" onClick={escogerDado1} className='elemento' />
-                                        )}
-                                    </>
-                                )}
-
-                                {/* Dado 2 */}
-                                {isRolling2 ? (
-                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
-                                ) : (
-                                    <>
-                                        {dices[1] === 1 && (
-                                            <img src={dice1} alt="Dado 2" onClick={escogerDado2} className='elemento' />
-                                        )}
-                                        {dices[1] === 2 && (
-                                            <img src={dice2} alt="Dado 2" onClick={escogerDado2} className='elemento' />
-                                        )}
-                                        {dices[1] === 3 && (
-                                            <img src={dice3} alt="Dado 2" onClick={escogerDado2} className='elemento' />
-                                        )}
-                                        {dices[1] === 4 && (
-                                            <img src={dice4} alt="Dado 2" onClick={escogerDado2} className='elemento' />
-                                        )}
-                                        {dices[1] === 5 && (
-                                            <img src={dice5} alt="Dado 2" onClick={escogerDado2} className='elemento' />
-                                        )}
-                                        {dices[1] === 6 && (
-                                            <img src={dice6} alt="Dado 2" onClick={escogerDado2} className='elemento' />
-                                        )}
-                                    </>
-                                )}
-
-                                {/* Dado 3 */}
-                                {isRolling3 ? (
-                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
-                                ) : (
-                                    <>
-                                        {(dices[2] === null || dices[2] === 1) && (
-                                            <img src={dice1} alt="Dado 3" onClick={escogerDado3} className='elemento' />
-                                        )}
-                                        {dices[2] === 2 && (
-                                            <img src={dice2} alt="Dado 3" onClick={escogerDado3} className='elemento' />
-                                        )}
-                                        {dices[2] === 3 && (
-                                            <img src={dice3} alt="Dado 3" onClick={escogerDado3} className='elemento' />
-                                        )}
-                                        {dices[2] === 4 && (
-                                            <img src={dice4} alt="Dado 3" onClick={escogerDado3} className='elemento' />
-                                        )}
-                                        {dices[2] === 5 && (
-                                            <img src={dice5} alt="Dado 3" onClick={escogerDado3} className='elemento' />
-                                        )}
-                                        {dices[2] === 6 && (
-                                            <img src={dice6} alt="Dado 3" onClick={escogerDado3} className='elemento' />
-                                        )}
-                                    </>
-                                )}
-
-                                {/* Dado 4 (se muestra si length >= 3) */}
-                                {length >= 3 && (
-                                    isRolling4 ? (
-                                        <img src={dice_rolling} alt="Rolling" className='elemento' />
-                                    ) : (
-                                        <>
-                                            {dices[3] === 1 && (
-                                                <img src={dice1} alt="Dado 4" onClick={escogerDado4} className='elemento' />
-                                            )}
-                                            {dices[3] === 2 && (
-                                                <img src={dice2} alt="Dado 4" onClick={escogerDado4} className='elemento' />
-                                            )}
-                                            {dices[3] === 3 && (
-                                                <img src={dice3} alt="Dado 4" onClick={escogerDado4} className='elemento' />
-                                            )}
-                                            {dices[3] === 4 && (
-                                                <img src={dice4} alt="Dado 4" onClick={escogerDado4} className='elemento' />
-                                            )}
-                                            {dices[3] === 5 && (
-                                                <img src={dice5} alt="Dado 4" onClick={escogerDado4} className='elemento' />
-                                            )}
-                                            {dices[3] === 6 && (
-                                                <img src={dice6} alt="Dado 4" onClick={escogerDado4} className='elemento' />
-                                            )}
-                                        </>
-                                    )
-                                )}
-
-                                {/* Dado 5 (se muestra si length === 4) */}
-                                {length === 4 && (
-                                    isRolling5 ? (
-                                        <img src={dice_rolling} alt="Rolling" className='elemento' />
-                                    ) : (
-                                        <>
-                                            {(dices[4] === null || dices[4] === 1) && (
-                                                <img src={dice1} alt="Dado 5" onClick={escogerDado5} className='elemento' />
-                                            )}
-                                            {dices[4] === 2 && (
-                                                <img src={dice2} alt="Dado 5" onClick={escogerDado5} className='elemento' />
-                                            )}
-                                            {dices[4] === 3 && (
-                                                <img src={dice3} alt="Dado 5" onClick={escogerDado5} className='elemento' />
-                                            )}
-                                            {dices[4] === 4 && (
-                                                <img src={dice4} alt="Dado 5" onClick={escogerDado5} className='elemento' />
-                                            )}
-                                            {dices[4] === 5 && (
-                                                <img src={dice5} alt="Dado 5" onClick={escogerDado5} className='elemento' />
-                                            )}
-                                            {dices[4] === 6 && (
-                                                <img src={dice6} alt="Dado 5" onClick={escogerDado5} className='elemento' />
-                                            )}
-                                        </>
-                                    )
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                <div style={{ textAlign: 'center', marginTop: '20px' }}>
-                    <p style={{ color: 'white', marginBottom: '5px' }}>Criterios: {criteriaA1}, {criteriaA2}, {criteriaB1}, {criteriaB2}</p>
-                    {isCurrentPlayerTurn && !isCurrentActivePlayer && (<p style={{ color: 'white', marginBottom: '5px' }}>Tiempo restante: {tiempoRestanteNoActivo}</p>)}
-                    {isCurrentPlayerTurn && isCurrentActivePlayer && (<p style={{ color: 'white', marginBottom: '5px' }}>Tiempo restante: {tiempoRestanteActivo}</p>)}
-                    {isCurrentPlayerTurn && isCurrentActivePlayer && (<p style={{ color: 'red', marginBottom: '5px' }}>AVISO: SI SE ACABA EL TIEMPO FINALIZARÁ LA PARTIDA</p>)}
-                </div>
-
-                <div className="form-container">
-                    <form
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            handleAssignTerritory();
-                        }}
+    return (
+        <div className="board-container">
+            {modal}
+            <div className="game-board">
+                <HexGrid width={750} height={700} viewBox="-50 -50 100 100">
+                    <Layout
+                        size={{ x: 6, y: 6 }}
+                        flat={false}
+                        spacing={1.1}
+                        origin={{ x: 0, y: 0 }}
                     >
-                        {isCurrentActivePlayer && (
-                            <label>
-                                Territorio:
-                                <select
-                                    value={selectedTerritory}
-                                    onChange={handleTerritoryChange}
-                                    disabled={!puedeSeleccionarTerritorios || bloquearTerritorio || !isCurrentActivePlayer}
-                                >
-                                    <option value="" disabled>
-                                        Selecciona un territorio
-                                    </option>
-                                    <option value="bosque">Bosque</option>
-                                    <option value="rio">Río</option>
-                                    <option value="pueblo">Pueblo</option>
-                                    <option value="montaña">Montaña</option>
-                                    <option value="pradera">Pradera</option>
-                                    <option value="castillo">Castillo</option>
-                                </select>
-                            </label>
-                        )}
-                        <button type="submit" disabled={!puedeSeleccionarTerritorios}>Asignar Territorio</button>
-                    </form>
+                        {tablero && tablero.casillas.map((casilla, i) => (
+                            <Hexagon
+                                key={i}
+                                q={casilla.q}
+                                s={casilla.s}
+                                r={casilla.r}
+                                className={`hexagon ${casilla.territorio ? `territory-${casilla.territorio}` : ""}`}
+                                onMouseEnter={() => setHoveredHex(i)}
+                                onMouseLeave={() => setHoveredHex(null)}
+                                onClick={() => handleHexClick(casilla.q, casilla.r, casilla.s)}
+                            >
+                                {(casilla.tipoCasilla !== "EMPTY" || casilla.territorio) && (
+                                    <g>
+                                        {casilla.territorio && (
+                                            <image
+                                                href={territoryImages[casilla.territorio]}
+                                                x="-5.5"
+                                                y="-5.5"
+                                                width="11"
+                                                height="11"
+                                                //adapta la imagen al hexágono
+                                                clipPath="polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)"
+                                            />
+                                        )}
+                                        {casilla.tipoCasilla === "POWER_INTERROGATION" && (
+                                            <Text className="hexagon-text">❓</Text>
+                                        )}
+                                        {casilla.tipoCasilla === "POWER_PLUSMINUS" && (
+                                            <Text className="hexagon-text">+1 / -1</Text>
+                                        )}
+                                    </g>
+                                )}
+                            </Hexagon>
+                        ))}
+                    </Layout>
+                </HexGrid>
+            </div>
 
+            {showTurnScreen && isCurrentPlayerTurn && (
+                <div className="turn-screen">
+                    <h2>¡Es tu turno!</h2>
+                    <button onClick={handleStartTurn}>¡Comenzar!</button>
+                    <p>TERRITORIO A DIBUJAR: {selectedTerritory}</p>
                 </div>
-                <div
-                    className={`button-container ${numTerritorioASeleccionar !== null ? "two-buttons" : "single-button"
-                        }`}
+            )}
+
+            {!showTurnScreen && isCurrentPlayerTurn && isCurrentActivePlayer && (
+                <div className='dados'>
+                    <div className='elements-container'>
+                        <div className='imagenes'>
+                            {/* Dado 1 */}
+                            {isRolling1 ? (
+                                <img src={dice_rolling} alt="Rolling" className='elemento' />
+                            ) : (
+                                <>
+                                    {(dado1 === null || dado1 === 1) && (
+                                        <img src={dice1} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
+                                    )}
+                                    {dado1 === 2 && (
+                                        <img src={dice2} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
+                                    )}
+                                    {dado1 === 3 && (
+                                        <img src={dice3} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
+                                    )}
+                                    {dado1 === 4 && (
+                                        <img src={dice4} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
+                                    )}
+                                    {dado1 === 5 && (
+                                        <img src={dice5} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
+                                    )}
+                                    {dado1 === 6 && (
+                                        <img src={dice6} alt="Dado 1" onClick={lanzarDado1} className='elemento' />
+                                    )}
+                                </>
+                            )}
+
+                            {/* Dado 2 */}
+                            {isRolling2 ? (
+                                <img src={dice_rolling} alt="Rolling" className='elemento' />
+                            ) : (
+                                <>
+                                    {(dado2 === null || dado2 === 1) && (
+                                        <img src={dice1} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
+                                    )}
+                                    {dado2 === 2 && (
+                                        <img src={dice2} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
+                                    )}
+                                    {dado2 === 3 && (
+                                        <img src={dice3} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
+                                    )}
+                                    {dado2 === 4 && (
+                                        <img src={dice4} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
+                                    )}
+                                    {dado2 === 5 && (
+                                        <img src={dice5} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
+                                    )}
+                                    {dado2 === 6 && (
+                                        <img src={dice6} alt="Dado 2" onClick={lanzarDado2} className='elemento' />
+                                    )}
+                                </>
+                            )}
+
+                            {/* Dado 3 */}
+                            {isRolling3 ? (
+                                <img src={dice_rolling} alt="Rolling" className='elemento' />
+                            ) : (
+                                <>
+                                    {(dado3 === null || dado3 === 1) && (
+                                        <img src={dice1} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
+                                    )}
+                                    {dado3 === 2 && (
+                                        <img src={dice2} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
+                                    )}
+                                    {dado3 === 3 && (
+                                        <img src={dice3} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
+                                    )}
+                                    {dado3 === 4 && (
+                                        <img src={dice4} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
+                                    )}
+                                    {dado3 === 5 && (
+                                        <img src={dice5} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
+                                    )}
+                                    {dado3 === 6 && (
+                                        <img src={dice6} alt="Dado 3" onClick={lanzarDado3} className='elemento' />
+                                    )}
+                                </>
+                            )}
+
+                            {/* Dado 4 (se muestra si length >= 3) */}
+                            {length >= 3 && (
+                                isRolling4 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
+                                ) : (
+                                    <>
+                                        {(dado4 === null || dado4 === 1) && (
+                                            <img src={dice1} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                        {dado4 === 2 && (
+                                            <img src={dice2} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                        {dado4 === 3 && (
+                                            <img src={dice3} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                        {dado4 === 4 && (
+                                            <img src={dice4} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                        {dado4 === 5 && (
+                                            <img src={dice5} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                        {dado4 === 6 && (
+                                            <img src={dice6} alt="Dado 4" onClick={lanzarDado4} className='elemento' />
+                                        )}
+                                    </>
+                                )
+                            )}
+
+                            {/* Dado 5 (se muestra si length === 4) */}
+                            {length === 4 && (
+                                isRolling5 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
+                                ) : (
+                                    <>
+                                        {(dado5 === null || dado5 === 1) && (
+                                            <img src={dice1} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                        {dado5 === 2 && (
+                                            <img src={dice2} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                        {dado5 === 3 && (
+                                            <img src={dice3} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                        {dado5 === 4 && (
+                                            <img src={dice4} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                        {dado5 === 5 && (
+                                            <img src={dice5} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                        {dado5 === 6 && (
+                                            <img src={dice6} alt="Dado 5" onClick={lanzarDado5} className='elemento' />
+                                        )}
+                                    </>
+                                )
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {!showTurnScreen && isCurrentPlayerTurn && !isCurrentActivePlayer && (
+                <div className='dados'>
+                    <div className='elements-container'>
+                        <div className='imagenes'>
+                            {/* Dado 1 */}
+                            {isRolling1 ? (
+                                <img src={dice_rolling} alt="Rolling" className='elemento' />
+                            ) : (
+                                <>
+                                    {dices[0] === 1 && (
+                                        <img src={dice1} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                    {dices[0] === 2 && (
+                                        <img src={dice2} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                    {dices[0] === 3 && (
+                                        <img src={dice3} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                    {dices[0] === 4 && (
+                                        <img src={dice4} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                    {dices[0] === 5 && (
+                                        <img src={dice5} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                    {dices[0] === 6 && (
+                                        <img src={dice6} alt="Dado 1" onClick={escogerDado1} className='elemento' />
+                                    )}
+                                </>
+                            )}
+
+                            {/* Dado 2 */}
+                            {isRolling2 ? (
+                                <img src={dice_rolling} alt="Rolling" className='elemento' />
+                            ) : (
+                                <>
+                                    {dices[1] === 1 && (
+                                        <img src={dice1} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                    {dices[1] === 2 && (
+                                        <img src={dice2} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                    {dices[1] === 3 && (
+                                        <img src={dice3} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                    {dices[1] === 4 && (
+                                        <img src={dice4} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                    {dices[1] === 5 && (
+                                        <img src={dice5} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                    {dices[1] === 6 && (
+                                        <img src={dice6} alt="Dado 2" onClick={escogerDado2} className='elemento' />
+                                    )}
+                                </>
+                            )}
+
+                            {/* Dado 3 */}
+                            {isRolling3 ? (
+                                <img src={dice_rolling} alt="Rolling" className='elemento' />
+                            ) : (
+                                <>
+                                    {(dices[2] === null || dices[2] === 1) && (
+                                        <img src={dice1} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                    {dices[2] === 2 && (
+                                        <img src={dice2} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                    {dices[2] === 3 && (
+                                        <img src={dice3} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                    {dices[2] === 4 && (
+                                        <img src={dice4} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                    {dices[2] === 5 && (
+                                        <img src={dice5} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                    {dices[2] === 6 && (
+                                        <img src={dice6} alt="Dado 3" onClick={escogerDado3} className='elemento' />
+                                    )}
+                                </>
+                            )}
+
+                            {/* Dado 4 (se muestra si length >= 3) */}
+                            {length >= 3 && (
+                                isRolling4 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
+                                ) : (
+                                    <>
+                                        {dices[3] === 1 && (
+                                            <img src={dice1} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                        {dices[3] === 2 && (
+                                            <img src={dice2} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                        {dices[3] === 3 && (
+                                            <img src={dice3} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                        {dices[3] === 4 && (
+                                            <img src={dice4} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                        {dices[3] === 5 && (
+                                            <img src={dice5} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                        {dices[3] === 6 && (
+                                            <img src={dice6} alt="Dado 4" onClick={escogerDado4} className='elemento' />
+                                        )}
+                                    </>
+                                )
+                            )}
+
+                            {/* Dado 5 (se muestra si length === 4) */}
+                            {length === 4 && (
+                                isRolling5 ? (
+                                    <img src={dice_rolling} alt="Rolling" className='elemento' />
+                                ) : (
+                                    <>
+                                        {(dices[4] === null || dices[4] === 1) && (
+                                            <img src={dice1} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                        {dices[4] === 2 && (
+                                            <img src={dice2} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                        {dices[4] === 3 && (
+                                            <img src={dice3} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                        {dices[4] === 4 && (
+                                            <img src={dice4} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                        {dices[4] === 5 && (
+                                            <img src={dice5} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                        {dices[4] === 6 && (
+                                            <img src={dice6} alt="Dado 5" onClick={escogerDado5} className='elemento' />
+                                        )}
+                                    </>
+                                )
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <div style={{ textAlign: 'center', marginTop: '20px' }}>
+                <p style={{ color: 'white', marginBottom: '5px' }}>Criterios: {criteriaA1}, {criteriaA2}, {criteriaB1}, {criteriaB2}</p>
+                {isCurrentPlayerTurn && !isCurrentActivePlayer && (<p style={{ color: 'white', marginBottom: '5px' }}>Tiempo restante: {tiempoRestanteNoActivo}</p>)}
+                {isCurrentPlayerTurn && isCurrentActivePlayer && (<p style={{ color: 'white', marginBottom: '5px' }}>Tiempo restante: {tiempoRestanteActivo}</p>)}
+                {isCurrentPlayerTurn && isCurrentActivePlayer && (<p style={{ color: 'red', marginBottom: '5px' }}>AVISO: SI SE ACABA EL TIEMPO FINALIZARÁ LA PARTIDA</p>)}
+            </div>
+
+            <div className="form-container">
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        handleAssignTerritory();
+                    }}
                 >
-                {numTerritorioASeleccionar !== null && (
+                    {isCurrentActivePlayer && (
+                        <label>
+                            Territorio:
+                            <select
+                                value={selectedTerritory}
+                                onChange={handleTerritoryChange}
+                                disabled={!puedeSeleccionarTerritorios || bloquearTerritorio || !isCurrentActivePlayer}
+                            >
+                                <option value="" disabled>
+                                    Selecciona un territorio
+                                </option>
+                                <option value="bosque">Bosque</option>
+                                <option value="rio">Río</option>
+                                <option value="pueblo">Pueblo</option>
+                                <option value="montaña">Montaña</option>
+                                <option value="pradera">Pradera</option>
+                                <option value="castillo">Castillo</option>
+                            </select>
+                        </label>
+                    )}
+                    <button type="submit" disabled={!puedeSeleccionarTerritorios}>Asignar Territorio</button>
+                </form>
+
+            </div>
+            <div
+                className={`button-container ${numTerritorioASeleccionar !== null ? "two-buttons" : "single-button"
+                    }`}
+            >
+                {(numTerritorioASeleccionar !== null && numTerritorioASeleccionar === 0 && !ultimaRonda) || ultimaRonda ? (
                     <button className="game-button" onClick={nextTurn}>
                         Pasar turno
                     </button>
-                </div>
-                {showModal && (
-                    <Modal
-                        isOpen={showModal}
-                        onClose={() => setShowModal(false)}
-                        onConfirm={(value) => {
-                            setNumTerritorioASeleccionar((prev) => Math.max(0, prev + value));
-                            setShowModal(false);
-                        }}
-                    />
-                )}
+                ) : null}
+
                 <button className="game-button" onClick={abandonarPartida}>
                     Abandonar Partida
                 </button>
-                {ultimaRonda &&  ultimoTurno && (
+                {ultimaRonda && ultimoTurno && (
                     <button className="game-button" onClick={() => handleShowModal(true)}>
                         Finalizar Partida
                     </button>
@@ -4016,7 +4006,7 @@ export default function Tablero (){
             {isModalVisible && (
                 <WinnerModal
                     isVisible={isModalVisible}
-                    onClose={() => {setIsModalVisible(false) ; finalizarPartida();}}
+                    onClose={() => { setIsModalVisible(false); finalizarPartida(); }}
                     message={ganadores.length > 0 ? ganadores.map(w => w.user.username).join(', ') : "Sin ganadores"}
                     message2={() => {
                         const puntos = calcularPuntuacion(tablero, criterios) + puntuacionInterrogacion;
@@ -4024,8 +4014,6 @@ export default function Tablero (){
                     }}
                 />
             )}
-
         </div>
-
     );
 }

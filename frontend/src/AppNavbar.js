@@ -87,9 +87,6 @@ function AppNavbar() {
                         <NavLink style={{ color: "white" }} tag={Link} to="/playerMatches">Mis Partidas</NavLink>
                     </NavItem>
                     <NavItem>
-                        <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Planes</NavLink>
-                    </NavItem>
-                    <NavItem>
                         <NavLink
                             style={{ color: "white", cursor: "pointer" }}
                             id="rules"
