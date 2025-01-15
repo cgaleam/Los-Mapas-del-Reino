@@ -395,8 +395,34 @@ Como grupo teníamos dudas en cuanto a la implementación de los dados y turnos 
 • Se hacen peticiones incluso cuando no hay cambios, lo cual empeora el rendimiento.
 • Las actualizaciones son más lentas y menos fluidas.
 
+### Decisión 9
+#### Descripción del problema:*
+Como grupo teníamos dudas en cuanto a la implementación del poder +/- 1 concretamente en el momento del turno de dibujar la casilla correspondiente al poder. Es decir, el número de casilla en el que se puede usar el poder. 
+
+Aclaración: Como se ha especificado en la decisión de diseño 7, el poder +/- 1 se utiliza en el mismo momento en el que se dibuja la casilla correspondiente al poder.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa 9.a*: La casilla del poder +/- 1 se puede dibujar en cualquier momento del turno. Es decir, si por ejemplo el jugador elige el dado con valor 3, puede dibujar la casilla del poder +/- 1 en cualquier momento del turno, tanto en la primera que dibuja, como en la segunda como en la tercera.
+
+*Ventajas:*
+• El poder se puede utilizar en cualquier momento del turno.
+
+*Inconvenientes:*
+• Error y dudas de como debería comportarse si se usa el poder para restar 1 en la última casilla que dibuja el jugador en el turno. Ya que debe restar en 1 el número de casillas que puede dibujar pero ya ha dibujado todas provocandose una incongruencia.
+• Mayor dificultad de implementación.
+
+*Alternativa 9.b*: La casilla del poder +/- 1 no se puede dibujar si es la última casilla que puede dibujar el jugador en ese turno. Es decir, si por ejemplo el jugador elige el dado con valor 3, puede dibujar la casilla del poder +/- 1 tanto en la primera que dibuja, como en la segunda pero no en la tercera casilla que dibuja ya que es la última que puede dibujar en el turno. Porque si el jugador ha dibujado 2 casillas y dibuja la tercera y ultima en la casilla del poder, se produce un conflicto en el caso de que quiera restar (ha dibujado 3 casillas y al restar pasa a tener que haber dibujado 2).
+
+*Ventajas:*
+• Mayor facilidad de implementación.
+• No puede ocurrir que use el poder para restar en el último momento del turno.
+
+*Inconvenientes:*
+• No se puede usar el poder en la última casilla que se va a dibujar en el turno.
+
 #### Justificación de la solución adoptada
-Finalmente, el grupo escogió la alternativa b ya que facilita la implementación y el impacto en el rendimiento no es relevante. Además, se encontraron dificultades en la implementación mediante sockets y la técnica de polling forma parte del temario de la asignatura y disponemos de más conocimiento acerca de él (vídeos de la asignatura).
+Finalmente, el grupo escogió la alternativa b ya que facilita la implementación y no se produce el caso en el que se reste 1 cuando ya se han colocado todas las casillas y por tanto no tendría efecto el uso ya que se han dibujado las casillas y no se pueden borrar. Esto soluciona la duda que teníamos acerca del comportamiento del juego si se da ese caso.
 
 ## Refactorizaciones aplicadas
 
