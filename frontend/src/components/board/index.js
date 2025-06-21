@@ -708,21 +708,28 @@ export default function Tablero() {
                                 navigate(`/`);
                             } else {
                                 console.error("Error al dejar la partida:", leaveMatchResponse.status);
+                                navigate(`/`);
                             }
                         } catch (error) {
-                            console.error("Error al realizar la solicitud para dejar la partida:", error);
+                            console.error("Error al realizar la solicitud para dejar la partida:", error, "Serás redirigido al lobby.");
+                            navigate(`/`);
                         }
                     } else {
-                        console.error("Error al eliminar el tablero del backend.");
+                        console.error("Error al eliminar el tablero del backend. serás redirigido al lobby.");
+                        navigate(`/`);
                     }
                 } else {
-                    console.error("No se encontró el tablero del jugador.");
+                    console.error("No se encontró el tablero del jugador. Serás redirigido al lobby.");
+                    navigate(`/`);
                 }
             } else {
-                console.error("Error al obtener los tableros del backend.");
+                console.error("Error al obtener los tableros del backend. Serás redirigido al lobby. ");
+                navigate(`/`);
             }
         } catch (error) {
-            console.error("Error al realizar la solicitud de eliminación:", error);
+            console.error("Error al realizar la solicitud de eliminación:", error, "Serás redirigido al lobby.");
+            navigate(`/`);
+            
         }
     };
 
@@ -3583,10 +3590,22 @@ export default function Tablero() {
             if ((length !== numeroJugadores) && (length !== null) && (numeroJugadores !== null)) {
                 finalizarPartida();
                 alert("Un jugador ha abandonado la partida, redirigiendo al lobby...");
+                navigate("/");
             }
         }, 300);
         return () => clearInterval(intervalId);
     }, [length, numeroJugadores, finalizarPartida]);
+
+     useEffect(() => {
+        const interval = setInterval(async () => {
+            const res = await fetch(`/api/v1/matches/${matchId}`, { headers: { Authorization: `Bearer ${jwt}` } });
+            if (res.status === 404) {
+                alert("Un jugador ha abandonado la partida, redirigiendo al lobby...");
+                navigate("/");
+            }
+            }, 2000);
+            return () => clearInterval(interval);
+    }, [matchId, jwt, navigate]);
 
     return (
         <div className="board-container">
