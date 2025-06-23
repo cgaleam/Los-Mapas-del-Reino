@@ -1,5 +1,8 @@
 package es.us.dp1.l6_02_24_25.los_mapas_del_reino.player;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -111,8 +114,93 @@ public class PlayerRestControllerTest {
     }
 
 
-    
+    @Test
+    @WithMockUser(username = "player1", authorities = {"PLAYER"})
+    public void create_Positive() throws Exception {
+        User user = new User();
+        user.setId(1);
+        user.setUsername("user1");
+        user.setPassword("password1");
+
+        Player player = new Player();
+        player.setFirstName("First1");
+        player.setLastName("Last1");
+        player.setEmail("first1@email.com");
+        player.setUser(user);
+
+        Player savedPlayer = new Player();
+        savedPlayer.setId(1);
+        savedPlayer.setFirstName("First1");
+        savedPlayer.setLastName("Last1");
+        savedPlayer.setEmail("first1@email.com");
+        savedPlayer.setUser(user);
+
+        when(userService.findCurrentUser()).thenReturn(user);
+        when(playerService.savePlayer(any(Player.class))).thenReturn(savedPlayer);
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/players")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(player)))
+            .andExpect(status().isCreated())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(1))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.firstName").value("First1"));
+        }
+
+    @Test
+    @WithMockUser(username = "player1", authorities = {"PLAYER"})
+    public void update_Positive() throws Exception {
+        User user = new User();
+        user.setId(1);
+        user.setUsername("user1");
+        user.setPassword("password1");
+
+        Player player = new Player();
+        player.setId(1);
+        player.setFirstName("First1");
+        player.setLastName("Last1");
+        player.setEmail("first1@email.com");
+        player.setUser(user);
+
+        Player updatedPlayer = new Player();
+        updatedPlayer.setId(1);
+        updatedPlayer.setFirstName("Updated");
+        updatedPlayer.setLastName("Last1");
+        updatedPlayer.setEmail("updated@email.com");
+        updatedPlayer.setUser(user);
+
+        when(playerService.updatePlayer(any(Player.class), eq(1))).thenReturn(updatedPlayer);
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/players/1")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(player)))
+            .andExpect(status().isOk())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(1))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.firstName").value("Updated"));
+    }
 
 
+    @Test
+    @WithMockUser(username = "player1", authorities = {"PLAYER"})
+    public void delete_Positive() throws Exception {
+        Player player = new Player();
+        player.setId(1);
+
+        when(playerService.findPlayerById(1)).thenReturn(player);
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/players/1"))
+                .andExpect(status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Player deleted!"));
+        verify(playerService).deletePlayer(1);
+    }
+
+    @Test
+    @WithMockUser(username = "player1", authorities = {"PLAYER"})
+    public void delete_Negative_NotFound() throws Exception {
+        when(playerService.findPlayerById(1)).thenReturn(null);
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/players/1"))
+                .andExpect(status().is4xxClientError());
+        verify(playerService, never()).deletePlayer(1);
+    }
 
 }
