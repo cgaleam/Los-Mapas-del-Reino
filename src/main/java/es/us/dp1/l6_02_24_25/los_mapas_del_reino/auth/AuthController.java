@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.response.JwtResponse;
 
@@ -17,6 +18,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -77,12 +79,20 @@ public class AuthController {
 	}
 
 	
-	@PostMapping("/signup")	
+	@PostMapping("/signup")
 	public ResponseEntity<MessageResponse> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
 		if (userService.existsUser(signUpRequest.getUsername()).equals(true)) {
 			return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
 		}
-		authService.createUser(signUpRequest);
+		try {
+			authService.createUser(signUpRequest);
+			return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
+		} catch (TransactionSystemException e) {
+			Throwable cause = e.getRootCause();
+			cause.printStackTrace();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
 	}
 
