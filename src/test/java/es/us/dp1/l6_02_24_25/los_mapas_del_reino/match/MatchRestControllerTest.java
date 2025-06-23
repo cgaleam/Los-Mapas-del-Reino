@@ -6,8 +6,10 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -166,6 +168,44 @@ public class MatchRestControllerTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.length()").value(0));
     }
 
+     @Test
+    public void testFindStartedMatchsSuccess() throws Exception {
+        Match match = new Match();
+        when(matchService.findStartedMatches()).thenReturn(Arrays.asList(match));
+
+        mockMvc.perform(get("/api/v1/matches/started"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    public void testFindStartedMatchsNegative() throws Exception {
+        when(matchService.findStartedMatches()).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/api/v1/matches/started"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    public void testFindFinishedMatchsSuccess() throws Exception {
+        Match match = new Match();
+        when(matchService.findFinishedMatches()).thenReturn(Arrays.asList(match));
+
+        mockMvc.perform(get("/api/v1/matches/finished"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    public void testFindFinishedMatchsNegative() throws Exception {
+        when(matchService.findFinishedMatches()).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/api/v1/matches/finished"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
     @Test
     public void testFinishMatchSuccess() throws Exception {
         Match match = new Match();
@@ -192,6 +232,65 @@ public class MatchRestControllerTest {
     }
 
     @Test
+    public void testJoinMatchSuccess() throws Exception {
+        Match match = new Match();
+        match.setId(1);
+        match.setPlayers(new ArrayList<>());
+        Player player = new Player();
+        player.setId(10);
+        es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.User user = new es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.User();
+        user.setId(20);
+
+        when(matchService.findMatchById(1)).thenReturn(Optional.of(match));
+        when(userService.findCurrentUser()).thenReturn(user);
+        when(playerService.findPlayerByUserId(20)).thenReturn(player);
+
+        mockMvc.perform(put("/api/v1/matches/join/1"))
+                .andExpect(status().isOk());
+        verify(matchService).addPlayerToMatch(1, 10);
+        verify(matchService).save(match);
+    }
+
+    @Test
+    public void testJoinMatchNegativeMatchNotFound() throws Exception {
+        when(matchService.findMatchById(1)).thenReturn(Optional.empty());
+
+        mockMvc.perform(put("/api/v1/matches/1"))
+                .andExpect(status().is5xxServerError()); // Puede lanzar excepción por .get()
+    }
+
+    @Test
+    public void testLeaveMatchSuccess() throws Exception {
+        Match match = new Match();
+        match.setId(1);
+        Player player = new Player();
+        player.setId(10);
+        match.setPlayers(new ArrayList<>(Arrays.asList(player, new Player())));
+        es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.User user = new es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.User();
+        user.setId(20);
+
+        when(matchService.findMatchById(1))
+                .thenReturn(Optional.of(match)) 
+                .thenReturn(Optional.of(match));
+        when(userService.findCurrentUser()).thenReturn(user);
+        when(playerService.findPlayerByUserId(20)).thenReturn(player);
+
+        mockMvc.perform(put("/api/v1/matches/leave/1"))
+                .andExpect(status().isOk());
+        verify(matchService).removePlayerFromMatch(1, 10);
+        verify(matchService, never()).delete(1);
+    }
+
+    @Test
+    public void testLeaveMatchNegativeMatchNotFound() throws Exception {
+        when(matchService.findMatchById(1)).thenReturn(Optional.empty());
+
+        mockMvc.perform(put("/api/v1/matches/leave/1"))
+                .andExpect(status().isOk());
+        verify(matchService, never()).removePlayerFromMatch(anyInt(), anyInt());
+    }
+
+    @Test
     public void testDeleteMatchSuccess() throws Exception {
         mockMvc.perform(delete("/api/v1/matches/{matchId}", 1))
                 .andExpect(status().isNoContent());
@@ -203,5 +302,24 @@ public class MatchRestControllerTest {
 
         mockMvc.perform(delete("/api/v1/matches/{matchId}", 1))
                 .andExpect(status().isInternalServerError());
+    }
+
+    @Test
+    void getWinnersSuccess() throws Exception {
+        Player player = new Player();
+        player.setId(1);
+        when(matchService.getWinners(1)).thenReturn(List.of(player));
+
+        mockMvc.perform(get("/api/v1/matches/1/winners"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void getWinnersNegative() throws Exception {
+        when(matchService.getWinners(1)).thenThrow(new IllegalStateException());
+
+        mockMvc.perform(get("/api/v1/matches/1/winners"))
+                .andExpect(status().isBadRequest());
     }
 }
