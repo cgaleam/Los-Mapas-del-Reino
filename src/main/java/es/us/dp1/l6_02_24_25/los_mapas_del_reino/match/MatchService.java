@@ -61,6 +61,10 @@ public class MatchService {
         return mr.findFinishedMatches();
     }
 
+    public Optional<Match> findMatchWithPlayersById(Integer id) {
+    return mr.findMatchWithPlayersById(id);
+    }
+    
     @Transactional
     public Match save(Match m) {
         mr.save(m);
