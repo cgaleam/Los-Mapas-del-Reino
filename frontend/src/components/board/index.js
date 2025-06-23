@@ -27,6 +27,7 @@ import Modal from "./modal.js";
 import ModalPoderInterrogacion from "./modalPoderInterrogacion.js";
 import WinnerModal from './modalWinner.js';
 
+
 const territoryImages = {
     bosque: bosqueImg,
     rio: rioImg,
@@ -3339,7 +3340,6 @@ export default function Tablero() {
 
     const handleTerritoryChange = (e) => {
         const selected = e.target.value;
-
         if (selected === "pradera") {
             if (numPraderasDisponibles <= 0) {
                 alert("No puedes elegir más praderas");
