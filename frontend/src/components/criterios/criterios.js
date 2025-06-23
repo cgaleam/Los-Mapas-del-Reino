@@ -42,6 +42,13 @@ export default function Criterios() {
                         "Content-Type": "application/json"
                     },
                 });
+
+                if (!response.ok) {
+                    // Leer el mensaje de error como texto
+                    const errorMessage = await response.text();
+                    throw new Error(errorMessage); // Lanzar error para catch
+                }
+
                 const data = await response.json();
                 console.log('Datos de la partida:', data);
                 setIsCreator(data.creator.id === playerId);
@@ -49,7 +56,8 @@ export default function Criterios() {
                     setIsStarted(true);
                 }
             } catch (error) {
-                console.error('Error al obtener los datos de la partida:', error);
+                console.error('Error al obtener los datos de la partida:', error.message);
+                alert('Error: ' + error.message);
             }
         };
     
@@ -99,6 +107,11 @@ export default function Criterios() {
                         "Content-Type": "application/json"
                     },
                 });
+
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(errorMessage);
+                }
 
                 const boardData = await response.json();
 

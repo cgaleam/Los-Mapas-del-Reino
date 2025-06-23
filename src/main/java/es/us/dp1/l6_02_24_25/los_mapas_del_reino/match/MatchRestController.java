@@ -49,15 +49,28 @@ public class MatchRestController {
     }
 
     @GetMapping("{matchId}")
-    public ResponseEntity<Match> findMatchById(@PathVariable("matchId") int matchId) {
-        Optional<Match> matchOptional = matchService.findMatchById(matchId);
+    public ResponseEntity<?> findMatchById(@PathVariable("matchId") int matchId) {
+        Optional<Match> matchOptional = matchService.findMatchWithPlayersById(matchId);
 
         if (matchOptional.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
-        return new ResponseEntity<>(matchService.findMatchById(matchId).get(), HttpStatus.OK);
-    }
+        Match match = matchOptional.get();
+
+        Integer userId = userService.findCurrentUser().getId();
+        System.out.println("Usuario actual: " + userId);
+
+        boolean jugadorEnPartida = match.getPlayers().stream()
+                .anyMatch(player -> player.getUser().getId().equals(userId));
+
+        if (!jugadorEnPartida) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("No tienes permiso para acceder a esta partida");
+        }
+
+        return ResponseEntity.ok(match);
+}
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
