@@ -24,7 +24,6 @@ import ProfileList from "./player/profile/ProfileList"
 import DeveloperList from "./developers";
 import EditProfile from "./player/profile/EditProfile";
 import Criterios from "./components/criterios/criterios";
-import Reglas from "./public/reglas";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -120,7 +119,6 @@ function App() {
           <Route path="/" exact={true} element={<Home />} />
           <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />
-          <Route path="/reglas" element={<Reglas/>}/>
           <Route path="/matches/started" element={<StartedMatchesList/>}/>
           <Route path="/matches/finished" element={<FinishedMatchesList/>}/>
           <Route path="/matches/:matchId/:playerId" element={<Tablero />} />
