@@ -108,6 +108,11 @@ export default function Criterios() {
                     },
                 });
 
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(errorMessage);
+                }
+
                 const boardData = await response.json();
 
                 if (boardData && boardData.length > 0) {

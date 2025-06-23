@@ -26,6 +26,8 @@ import es.us.dp1.l6_02_24_25.los_mapas_del_reino.match.Match;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.match.MatchRepository;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerRepository;
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerService;
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
@@ -36,14 +38,18 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class BoardRestController {
 
     private final BoardService bs;
+    private final UserService us;
+    private final PlayerService ps;
     private final PlayerRepository playerRepository;
     private final MatchRepository matchRepository;
     private final BoardRepository boardRepository;
 
     @Autowired
-    public BoardRestController(BoardService bs, PlayerRepository playerRepository, MatchRepository matchRepository,
+    public BoardRestController(BoardService bs, UserService us, PlayerService ps,PlayerRepository playerRepository, MatchRepository matchRepository,
             BoardRepository boardRepository) {
         this.bs = bs;
+        this.us = us;
+        this.ps = ps;
         this.playerRepository = playerRepository;
         this.matchRepository = matchRepository;
         this.boardRepository = boardRepository;
@@ -65,10 +71,24 @@ public class BoardRestController {
     }
 
     @GetMapping("/{matchId}/{playerId}")
-    public ResponseEntity<Board> findBoardByMatchIdAndUserId(@PathVariable("matchId") Integer matchId,
+    public ResponseEntity<?> findBoardByMatchIdAndUserId(
+            @PathVariable("matchId") Integer matchId,
             @PathVariable("playerId") Integer userId) {
+
+        Integer currentUserId = us.findCurrentUser().getId();
+
+        Optional<Match> matchOpt = matchRepository.findById(matchId);
+        if (matchOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        if (!currentUserId.equals(userId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No puedes acceder al tablero de otro jugador");
+        }
+
         return new ResponseEntity<>(bs.findBoardByMatchIdAndUserId(matchId, userId), HttpStatus.OK);
     }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<Board> findBoardById(@PathVariable("id") Integer id) {

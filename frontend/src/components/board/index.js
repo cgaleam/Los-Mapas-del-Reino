@@ -758,6 +758,16 @@ export default function Tablero() {
                 },
             });
 
+        if (!response.ok) {
+            if (response.status === 403) {
+                alert("No tienes permisos para acceder a esta partida. Por favor, vuelve a iniciar sesión.");
+                navigate("/");
+                return;
+            }
+            console.error("Error al obtener los datos del match:", response.statusText);
+            return;
+        }
+
             if (response.ok) {
                 const data = await response.json();
 
