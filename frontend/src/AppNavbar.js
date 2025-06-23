@@ -12,7 +12,7 @@ import {
 import { Link, useLocation } from 'react-router-dom';
 import tokenService from './services/token.service';
 import jwt_decode from "jwt-decode";
-import reglas from './static/images/reglas/reglas.jpg';
+import reglas from './static/images/reglas/reglasMedium.jpg';
 
 function AppNavbar() {
     const [roles, setRoles] = useState([]);
@@ -25,9 +25,6 @@ function AppNavbar() {
 
     const toggleNavbar = () => setCollapsed(!collapsed);
 
-    const isSpecificComponent = /^\/matches\/\d+\/\d+$/.test(location.pathname);
-
-    const imageStyle = (isSpecificComponent) ? { maxWidth: "900px", maxHeight: "900px" } : { maxWidth: "700px", maxHeight: "700px" };
 
     useEffect(() => {
         if (jwt) {
@@ -114,7 +111,7 @@ function AppNavbar() {
                             <img
                                 src={reglas}
                                 alt="Reglas"
-                                style={imageStyle}
+                                style={{ maxWidth: "850px", maxHeight: "850px" }}
                             />
                         </div>
                     )}
@@ -154,7 +151,7 @@ function AppNavbar() {
                             <img
                                 src={reglas}
                                 alt="Reglas"
-                                style={imageStyle}
+                                style={{ maxWidth: "850px", maxHeight: "850px" }}
                             />
                         </div>
                     )}
