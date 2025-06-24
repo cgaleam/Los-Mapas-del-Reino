@@ -3,6 +3,7 @@ package es.us.dp1.l6_02_24_25.los_mapas_del_reino.player;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,6 +13,9 @@ import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundExce
 public class PlayerService {
     @Autowired
     private PlayerRepository playerRepository;
+
+    @Autowired
+    private PasswordEncoder encoder;
 
     @Transactional(readOnly = true)
     public Iterable<Player> findAll() throws DataAccessException {
@@ -37,7 +41,20 @@ public class PlayerService {
     @Transactional
     public Player updatePlayer(Player player, int id) throws DataAccessException {
         Player toUpdate = findPlayerById(id);
+
         BeanUtils.copyProperties(player, toUpdate, "id", "user");
+
+        if (player.getUser() != null) {
+            if (player.getUser().getUsername() != null) {
+                toUpdate.getUser().setUsername(player.getUser().getUsername());
+            }
+
+            if (player.getUser().getPassword() != null && !player.getUser().getPassword().isBlank()) {
+                String hashedPassword = encoder.encode(player.getUser().getPassword());
+                toUpdate.getUser().setPassword(hashedPassword);
+            }
+        }
+
         return savePlayer(toUpdate);
     }
 

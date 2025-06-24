@@ -12,8 +12,11 @@ const jwt = tokenService.getLocalAccessToken();
 export default function EditProfile() {
   const [message, setMessage] = useState(null);
   const [visible, setVisible] = useState(false);
+  const [changePassword, setChangePassword] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+
   const [player, setPlayer] = useFetchState(
-    { username: "", firstName: "", lastName: "", email: "" },
+    { firstName: "", lastName: "", email: "", user: { username: "" } },
     `/api/v1/players/user/${user.id}`,
     jwt,
     setMessage,
@@ -26,9 +29,18 @@ export default function EditProfile() {
     const { name, value } = e.target;
 
     if (name === "username") {
-      user.username = value;
+      setPlayer((prev) => ({
+        ...prev,
+        user: {
+          ...prev.user,
+          username: value,
+        },
+      }));
     } else {
-      setPlayer((prevPlayer) => ({ ...prevPlayer, [name]: value }));
+      setPlayer((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
     }
   };
 
@@ -36,7 +48,16 @@ export default function EditProfile() {
     event.preventDefault();
     setMessage(null);
 
-    const body = { ...player };
+    const updatedPlayer = {
+      ...player,
+      user: {
+        ...player.user,
+      },
+    };
+
+    if (changePassword && newPassword.trim() !== "") {
+      updatedPlayer.user.password = newPassword;
+    }
 
     fetch(`/api/v1/players/${player.id}`, {
       method: "PUT",
@@ -44,7 +65,7 @@ export default function EditProfile() {
         Authorization: `Bearer ${jwt}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify(updatedPlayer),
     })
       .then((res) => {
         if (res.ok) {
@@ -72,9 +93,10 @@ export default function EditProfile() {
             required
             name="username"
             id="username"
-            value={user.username || ""}
+            value={player.user?.username || ""}
             onChange={handleChange}
           />
+
           <h2>Nombre:</h2>
           <Input
             type="text"
@@ -84,6 +106,7 @@ export default function EditProfile() {
             value={player.firstName || ""}
             onChange={handleChange}
           />
+
           <h2>Apellido:</h2>
           <Input
             type="text"
@@ -93,6 +116,7 @@ export default function EditProfile() {
             value={player.lastName || ""}
             onChange={handleChange}
           />
+
           <h2>Email:</h2>
           <Input
             type="email"
@@ -102,17 +126,33 @@ export default function EditProfile() {
             value={player.email || ""}
             onChange={handleChange}
           />
-          <h2>Contraseña:</h2>
-          <Input
-            type="password"
-            required
-            name="password"
-            id="password"
-            value={player.user.password || ""}
-            onChange={handleChange}
-          />
+
+          <Button
+            color="secondary"
+            type="button"
+            className="mt-3 mb-2"
+            onClick={() => setChangePassword(!changePassword)}
+          >
+            {changePassword
+              ? "Cancelar cambio de contraseña"
+              : "Cambiar contraseña"}
+          </Button>
+
+          {changePassword && (
+            <>
+              <h2>Nueva contraseña:</h2>
+              <Input
+                type="password"
+                name="password"
+                id="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </>
+          )}
         </div>
-        <Button color="primary" type="submit">
+
+        <Button color="primary" type="submit" className="mt-3">
           Guardar Cambios
         </Button>
       </Form>
