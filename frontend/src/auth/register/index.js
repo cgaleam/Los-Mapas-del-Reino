@@ -2,27 +2,17 @@ import "../../static/css/auth/authButton.css";
 import "../../static/css/auth/authPage.css";
 import tokenService from "../../services/token.service";
 import FormGenerator from "../../components/formGenerator/formGenerator";
-import { registerFormOwnerInputs } from "./form/registerFormOwnerInputs";
-import { registerFormClinicOwnerInputs } from "./form/registerFormClinicOwnerInputs";
+import { registerFormPlayers } from "./form/registerFormPlayers";
 import { useRef, useState } from "react";
 
 export default function Register() {
-  let [type, setType] = useState(null);
-  let [authority, setAuthority] = useState(null);
+  let [authority, setAuthority] = useState("Player");
 
   const registerFormRef = useRef();
 
-  function handleButtonClick(event) {
-    const target = event.target;
-    let value = target.value;
-    if (value === "Back") value = null;
-    else setAuthority(value);
-    setType(value);
-  }
-
   function handleSubmit({ values }) {
 
-    if(!registerFormRef.current.validate()) return;
+    if (!registerFormRef.current.validate()) return;
 
     const request = values;
     request["authority"] = authority;
@@ -70,54 +60,24 @@ export default function Register() {
       .catch((message) => {
         alert(message);
       });
-  }  
-
-  if (type) {
-    return (
-      <div className="auth-page-container">
-        <h1>Register</h1>
-        <div className="auth-form-container">
-          <FormGenerator
-            ref={registerFormRef}
-            inputs={
-              type === "Player" ? registerFormOwnerInputs               
-              : registerFormClinicOwnerInputs
-            }
-            onSubmit={handleSubmit}
-            numberOfColumns={1}
-            listenEnterKey
-            buttonText="Save"
-            buttonClassName="auth-button"
-          />
-        </div>
-      </div>
-    );
-  } else {
-    return (
-      <div className="auth-page-container">
-        <div className="auth-form-container">
-          <h1>Register</h1>
-          <h2 className="text-center text-md">
-            What type of user will you be?
-          </h2>
-          <div className="options-row">
-            <button
-              className="auth-button"
-              value="Owner"
-              onClick={handleButtonClick}
-            >
-              Player
-            </button>
-            <button
-              className="auth-button"
-              value="Vet"
-              onClick={handleButtonClick}
-            >
-              Admin
-            </button>            
-          </div>
-        </div>
-      </div>
-    );
   }
+  return (
+    <div className="auth-page-container">
+      <h1>Register</h1>
+      <div className="auth-form-container">
+        <FormGenerator
+          ref={registerFormRef}
+          inputs={
+            registerFormPlayers
+          }
+          onSubmit={handleSubmit}
+          numberOfColumns={1}
+          listenEnterKey
+          buttonText="Save"
+          buttonClassName="auth-button"
+        />
+      </div>
+    </div>
+  );
+
 }

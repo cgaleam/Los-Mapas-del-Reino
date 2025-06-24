@@ -1,7 +1,5 @@
 package es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth;
 
-import java.util.ArrayList;
-
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
@@ -38,31 +36,34 @@ public class AuthService {
 
 	@Transactional
 	public void createUser(@Valid SignupRequest request) {
-		User user = new User();
-		user.setUsername(request.getUsername());
-		user.setPassword(encoder.encode(request.getPassword()));
-		String strRoles = request.getAuthority();
-		Authorities role;
+		try {
+			User user = new User();
+			user.setUsername(request.getUsername());
+			user.setPassword(encoder.encode(request.getPassword()));
+			String strRoles = request.getAuthority();
+			Authorities role;
+			switch (strRoles.toLowerCase()) {
+				case "admin":
+					role = authoritiesService.findByAuthority("ADMIN");
+					user.setAuthority(role);
+					userService.saveUser(user);
+					break;
+				default:
+					role = authoritiesService.findByAuthority("PLAYER");
+					user.setAuthority(role);
+					userService.saveUser(user);
+					Player player = new Player();
+					player.setFirstName(request.getFirstName());
+					player.setLastName(request.getLastName());
+					player.setUser(user);
+					player.setEmail(request.getEmail());
+					playerService.savePlayer(player);
+					break;
+			}
+		} catch (Exception e) {
+			e.printStackTrace(); 
+			throw new RuntimeException("Error creating user", e);
 
-		switch (strRoles.toLowerCase()) {
-		case "admin":
-			role = authoritiesService.findByAuthority("ADMIN");
-			user.setAuthority(role);
-			userService.saveUser(user);
-			break;
-		default:
-			role = authoritiesService.findByAuthority("PLAYER");
-			user.setAuthority(role);
-			userService.saveUser(user);
-			Player player = new Player();
-			player.setUser(user);
-			player.setEmail(request.getEmail());
-			player.setFirstName(request.getFirstName());
-	player.setLastName(request.getLastName());
-			playerService.savePlayer(player);
 		}
 	}
-
-
-
 }
