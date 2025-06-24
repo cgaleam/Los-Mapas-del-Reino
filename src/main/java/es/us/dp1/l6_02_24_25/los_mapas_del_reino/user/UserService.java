@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,11 +34,12 @@ import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundExce
 public class UserService {
 
 	private UserRepository userRepository;	
+	private final PasswordEncoder encoder;
 
 	@Autowired
-	public UserService(UserRepository userRepository) {
+	public UserService(UserRepository userRepository, PasswordEncoder encoder) {
 		this.userRepository = userRepository;
-		
+		this.encoder = encoder;
 	}
 
 	@Transactional
@@ -83,9 +85,14 @@ public class UserService {
 	@Transactional
 	public User updateUser(@Valid User user, Integer idToUpdate) {
 		User toUpdate = findUser(idToUpdate);
-		BeanUtils.copyProperties(user, toUpdate, "id");
-		userRepository.save(toUpdate);
 
+		BeanUtils.copyProperties(user, toUpdate, "id", "password");
+
+		if (user.getPassword() != null && !user.getPassword().isBlank()) {
+			toUpdate.setPassword(encoder.encode(user.getPassword()));
+		}
+
+		userRepository.save(toUpdate);
 		return toUpdate;
 	}
 

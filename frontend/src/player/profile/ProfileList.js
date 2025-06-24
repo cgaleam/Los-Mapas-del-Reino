@@ -6,7 +6,8 @@ import getErrorModal from "../../util/getErrorModal";
 
 export default function ProfileList() {
   const location = useLocation();
-  const [player, setPlayer] = useState(location.state?.playerData || {});
+  const [player, setPlayer] = useState(location.state?.playerData || null);
+  const [userData, setUserData] = useState(null);
   const [message, setMessage] = useState(null);
   const [visible, setVisible] = useState(false);
 
@@ -14,32 +15,50 @@ export default function ProfileList() {
   const user = tokenService.getUser();
 
   useEffect(() => {
-    if (!player?.firstName) {
-      const fetchPlayer = async () => {
-        try {
-          const response = await fetch(`/api/v1/players/user/${user.id}`, {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${jwt}`,
-              "Content-Type": "application/json",
-            },
-          });
+  console.log("Llamando API con JWT:", jwt);
 
-          if (!response.ok) {
-            throw new Error("Error al cargar los datos del jugador");
-          }
+  const fetchData = async () => {
+    try {
+      const response = await fetch(`/api/v1/players/user/${user.id}`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${jwt}`,
+          "Content-Type": "application/json",
+        },
+      });
 
-          const data = await response.json();
-          setPlayer(data);
-        } catch (err) {
-          setMessage(err.message);
-          setVisible(true);
-        }
-      };
+      if (!response.ok) throw new Error(`Error: ${response.status} ${response.statusText}`);
 
-      fetchPlayer();
+      const data = await response.json();
+      setPlayer(data);
+    } catch (err) {
+      console.error("Error al obtener Player:", err);
+
+      // Intentamos cargar User
+      try {
+        const res = await fetch(`/api/v1/users/${user.id}`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${jwt}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (!res.ok) throw new Error(`Error user: ${res.status} ${res.statusText}`);
+
+        const data = await res.json();
+        setUserData(data);
+      } catch (err2) {
+        console.error("Error al obtener User:", err2);
+        setMessage(err2.message);
+        setVisible(true);
+      }
     }
-  }, [player, user.id, jwt]);
+  };
+
+  fetchData();
+}, []);
+
 
   const modal = getErrorModal(setVisible, visible, message);
 
@@ -48,12 +67,25 @@ export default function ProfileList() {
       <h1 className="text-center">Perfil</h1>
       {modal}
       <div className="hero-div">
-        <h2>Nombre:</h2>
-        <h3>{player.firstName || ""}</h3>
-        <h2>Apellido:</h2>
-        <h3>{player.lastName || ""}</h3>
-        <h2>Email:</h2>
-        <h3>{player.email || ""}</h3>
+        {player ? (
+          <>
+            <h2>Nombre:</h2>
+            <h3>{player.firstName || ""}</h3>
+
+            <h2>Apellido:</h2>
+            <h3>{player.lastName || ""}</h3>
+
+            <h2>Email:</h2>
+            <h3>{player.email || ""}</h3>
+          </>
+        ) : userData ? (
+          <>
+            <h2>Username:</h2>
+            <h3>{userData.username || ""}</h3>
+          </>
+        ) : (
+          <p>Cargando perfil...</p>
+        )}
       </div>
       <Button color="success" tag={Link} to="/editProfile">
         Editar Perfil

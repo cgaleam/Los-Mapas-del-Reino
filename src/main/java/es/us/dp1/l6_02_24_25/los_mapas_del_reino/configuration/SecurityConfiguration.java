@@ -43,7 +43,6 @@ public class SecurityConfiguration {
 	DataSource dataSource;
 
 	private static final String ADMIN = "ADMIN";
-	private static final String CLINIC_OWNER = "CLINIC_OWNER";
 	
 
 	@Bean
@@ -71,7 +70,7 @@ public class SecurityConfiguration {
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/developers")).permitAll()												
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/plan")).permitAll()
 			.requestMatchers(HttpMethod.GET, "/api/v1/players/**").permitAll()
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/users/**")).hasAuthority(ADMIN)
+			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/users/**")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/lobbies/**")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/players/**")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/matches/**")).authenticated()
