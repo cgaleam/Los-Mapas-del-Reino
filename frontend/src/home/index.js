@@ -119,7 +119,7 @@ export default function Home() {
     };
 
     useEffect(() => {
-        if (isLoggedIn && user.roles[0] === "ADMIN") {
+        if (isLoggedIn && user?.roles?.[0] === "ADMIN") {
             setIsAdmin(true);
         }
         checkIfInMatch();
@@ -136,7 +136,7 @@ export default function Home() {
                     <p>¡Registrate o inicia sesión para jugar!</p>
                 )}
 
-                {isLoggedIn && (
+                {isLoggedIn && !isAdmin && (
                     <div className="buttons-container">
                         {isInMatch ? (
                         <div>
