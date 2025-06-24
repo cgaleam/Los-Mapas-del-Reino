@@ -22,5 +22,11 @@ export const formValidators = {
             return value.trim().length === 9 && /^\d+$/.test(value);
         },
         message: "The phone number must be 9 digits long and contain only numbers"
+    },
+    emailFormatValidator: {
+        validate: (value) => { 
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+        },
+        message: "Debe ser un email válido"
     }
 }

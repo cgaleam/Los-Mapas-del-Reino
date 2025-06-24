@@ -33,4 +33,15 @@ export const registerFormClinicOwnerInputs = [
     isRequired: true,
     validators: [formValidators.notEmptyValidator],
   },
+  {
+  tag: "Email",
+  name: "email",
+  type: "text",
+  defaultValue: "",
+  isRequired: true,
+  validators: [
+    formValidators.notEmptyValidator,
+    formValidators.emailFormatValidator
+  ],
+  },
 ];
