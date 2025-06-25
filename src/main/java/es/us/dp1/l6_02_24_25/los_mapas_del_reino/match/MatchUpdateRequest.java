@@ -4,13 +4,14 @@ import java.util.List;
 
 
 public class MatchUpdateRequest {
-    private Integer currentActivePlayer; // Índice del jugador activo
-    private Integer currentPlayerTurn;   // Turno actual
-    private List<Integer> dice;          // Resultados de los dados
+    private Integer currentActivePlayer;
+    private Integer currentPlayerTurn;  
+    private List<Integer> dice;         
     private Integer round;
     private Boolean isLastRound;
     private Boolean isLastTurn;
     private String territory;
+    private Integer version;
 
     // Getters y setters
     public Integer getCurrentActivePlayer() {
@@ -66,6 +67,14 @@ public class MatchUpdateRequest {
 
     public void setTerritory(String territory) {
         this.territory = territory;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
     }
 
 }

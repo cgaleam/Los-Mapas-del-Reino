@@ -14,6 +14,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -76,4 +77,7 @@ public class Match extends BaseEntity{
     private Boolean isLastTurn;
   
     private String territory;
+
+    @Version
+    private Integer version;
 }
