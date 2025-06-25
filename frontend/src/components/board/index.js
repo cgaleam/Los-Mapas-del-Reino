@@ -830,8 +830,6 @@ export default function Tablero() {
                 setJugadoresInicializado(true);
             }
             console.log(jugadoresInicializado);
-            console.log("Numero de jugadores:", matchData.players.length);
-            console.log("Numero de jugadores inicializado:", numeroJugadores);
             console.log(matchData);
         }, 1000);
 
@@ -862,6 +860,7 @@ export default function Tablero() {
             let diceValues = [null, null, null, null, null];
             let ultima = ultimaRonda;
             let newTerritory = selectedTerritory;
+            let nextVersion = 0;
 
             if (playerCount === 2) { // 2 jugadores
                 if (round === 0) {  // 2 jugadores - Ronda 0
@@ -3144,6 +3143,9 @@ export default function Tablero() {
                 }
             }
 
+            nextVersion = matchData.version;
+
+
 
             // Actualizacion del backend
             const response = await fetch(`/api/v1/matches/${matchId}`, {
@@ -3159,24 +3161,22 @@ export default function Tablero() {
                     round: nextRound,
                     isLastRound: ultima,
                     territory: newTerritory,
+                    version: nextVersion
                 }),
             });
 
-            if (!response.ok) {
-                throw new Error("Error al avanzar el turno");
+            if (response.status === 409) {
+                throw new Error("Recarga la página para obtener los datos más recientes.");
             }
 
             // Refrescar datos de la partida para asegurarnos de que los estados se actualicen correctamente
             const updatedData = await response.json();
             setMatchData(updatedData); // Asegurarte de que el estado tenga los datos más recientes
             await fetchMatchData(); // Refrescar estados derivados como dices, etc.
-            console.log("Dados enviados:", diceValues);
-            console.log("Territorio asignado:", newTerritory);
             setShowTurnScreen(true);
             setShouldFetch(true);
             const puntos = calcularPuntuacion(tablero, criterios);
             enviarPuntuacion(puntos);
-            console.log("Puntos enviados:", puntos);
             setBloquearDado(false);
         } catch (error) {
             console.error("Error al avanzar el turno:", error);
@@ -3599,6 +3599,7 @@ export default function Tablero() {
      useEffect(() => {
         const interval = setInterval(async () => {
             const res = await fetch(`/api/v1/matches/${matchId}`, { headers: { Authorization: `Bearer ${jwt}` } });
+            console.log("Estado de la partida:", res);
             if (res.status === 404) {
                 alert("Un jugador ha abandonado la partida, redirigiendo al lobby...");
                 navigate("/");

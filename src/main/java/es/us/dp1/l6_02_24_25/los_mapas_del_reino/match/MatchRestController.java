@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ConflictException;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundException;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerService;
@@ -183,13 +184,14 @@ public class MatchRestController {
     public ResponseEntity<Match> updateMatch(
             @PathVariable Integer matchId,
             @RequestBody MatchUpdateRequest updateRequest) {
-        try {
-            // Buscar el Match
-            Match match = matchService.findMatchById(matchId).get();
-            if (match == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-            }
 
+        Match match = matchService.findMatchById(matchId).orElseThrow(() -> new ResourceNotFoundException("Match", "ID", matchId));
+
+        if (!match.getVersion().equals(updateRequest.getVersion())) {
+         throw new ConflictException("Concurrent modification of Match! Reload first!");
+        }
+
+        try {
             // Actualizar los campos según el contenido de MatchUpdateRequest
             if (updateRequest.getCurrentActivePlayer() != null) {
                 match.setCurrentActivePlayer(updateRequest.getCurrentActivePlayer());
