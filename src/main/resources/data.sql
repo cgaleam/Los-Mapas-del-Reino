@@ -32,12 +32,11 @@ INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (7, '', ''
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (8, 'Bedilia', 'Estrada Torres', 'iestrada@us.es', 20);
 
 
--- INSERT INTO matches(id, state, start_date, finish_date, creator_id, winner_id)
---                             VALUES (1, 'FINISHED', '2024-11-08 09:00', '2024-11-08 09:10', 1, 1),
---                              (2, 'STARTED', '2024-11-08 09:00', '2024-11-08 09:10', 3, 2),
---                              (3, 'CREATED', '2024-11-08 09:00', '2024-11-08 09:10', 6, 6),
---                              (4, 'FINISHED', '2024-11-08 09:00', '2024-11-08 09:10', 1, 3);
+INSERT INTO matches(creator_id, current_active_player, current_player_turn, id, is_last_round, is_last_turn, round, finish_date, 
+                        start_date, territory, criteriaA1, criteriaA2, criteriaB1, criteriaB2, dice, state)
+                            VALUES (1, 1, 1, 1, true, true, 6,'2023-10-01 12:00:00', '2023-10-01 11:00:00', 'BOSQUE', 'UNO', 'DOS', 'TRES', 'CUATRO', 5, 'FINISHED');
 
 
--- INSERT INTO match_players(match_id, player_id) VALUES (1, 1), (1, 2), (2, 3), (2, 2), (3, 6), (3, 5), (4, 1), (4, 3);
+INSERT INTO match_players(match_id, player_id) VALUES (1, 1), (1, 2);
 
+INSERT INTO match_winners(match_id, player_id) VALUES (1, 1), (1, 2);

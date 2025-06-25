@@ -33,36 +33,76 @@ export default function FinishedMatchesList() {
                     <div className="scrollable-div">
                         <table className="custom-table">
                             <thead>
-                                <tr className="table-header">
-                                    <th>Jugadores</th>
-                                    <th>Creador</th>
-                                    <th>Ganador</th>
+                                <tr>
+                                    <th className='table-header'>
+                                        <h2>Jugadores</h2>
+                                    </th>
+                                    <th className='table-header'>
+                                        <h2>Inicio</h2>
+                                    </th>
+                                    <th className='table-header'>
+                                        <h2>Final</h2>
+                                    </th>
+                                    <th className='table-header'>
+                                        <h2>Creador</h2>
+                                    </th>
+                                    <th className='table-header'>
+                                        <h2>Ganadores</h2>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {Array.isArray(finishedMatches) && finishedMatches.map((match, index) => (
-                                    <React.Fragment key={index}>
-                                        <tr className="table-row">
-                                            <td className="table-items">
-                                                {Array.isArray(match.players) && match.players.map((player, playerIndex) => (
-                                                    `${player.firstName} ${player.lastName}${playerIndex < match.players.length - 1 ? ', ' : ''}`
-                                                ))}
+                                {Array.isArray(finishedMatches) &&
+                                    finishedMatches.map((match, index) => (
+                                        <tr className='table-header'>
+                                            <td className='table-items'>
+                                                {Array.isArray(match.players) &&
+                                                    match.players.map(
+                                                        (player, playerIndex) =>
+                                                            `${player.user.username}${playerIndex < match.players.length - 1
+                                                                ? ", "
+                                                                : ""
+                                                            }`
+                                                    )}
+                                            </td>
+                                            <td className='table-items'>
+                                                {new Date(match.startDate).toLocaleTimeString(
+                                                    "es-Es",
+                                                    {
+                                                        day: "2-digit",
+                                                        month: "2-digit",
+                                                        year: "numeric",
+                                                    }
+                                                )}
+                                            </td>
+                                            <td className='table-items'>
+                                                {new Date(match.finishDate).toLocaleTimeString(
+                                                    "es-Es",
+                                                    {
+                                                        day: "2-digit",
+                                                        month: "2-digit",
+                                                        year: "numeric",
+                                                    }
+                                                )}
+                                            </td>
+                                            <td className='table-items'>
+                                                {match.creator.user.username}
                                             </td>
                                             <td className="table-items">
-                                                {match.creator.firstName} {match.creator.lastName}
-                                            </td>
-                                            <td className="table-items">
-                                                {match.winner.firstName} {match.winner.lastName}
+                                                {match.winners.length > 0
+                                                    ? match.winners
+                                                        .map((player) => player.user.username)
+                                                        .join(", ")
+                                                    : "Sin definir"}
                                             </td>
                                         </tr>
-                                    </React.Fragment>
-                                ))}
+                                    ))}
                             </tbody>
                         </table>
                     </div>
                 </div>
             )}
-            <Link to='/'>
+            <Link to="/">
                 <button className="return-button">Volver</button>
             </Link>
         </div>
