@@ -153,6 +153,7 @@ export default function Tablero() {
     };
 
     const actualizarUltimoTurno = async (matchId, jwt) => {
+        let nextVersion = matchData.version;
         alert("Pulsa en finalizar partida para ver los resultados");
         setUltimoTurno(true);
         try {
@@ -164,6 +165,7 @@ export default function Tablero() {
                 },
                 body: JSON.stringify({
                     isLastTurn: true,
+                    version: nextVersion
                 }),
             });
             if (!response.ok) {
