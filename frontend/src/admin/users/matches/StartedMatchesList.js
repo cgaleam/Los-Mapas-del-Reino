@@ -53,11 +53,11 @@ export default function StartedMatchesList() {
                                         <tr className="table-row">
                                             <td className="table-items">
                                                 {Array.isArray(match.players) && match.players.map((player, playerIndex) => (
-                                                    `${player.firstName} ${player.lastName}${playerIndex < match.players.length - 1 ? ', ' : ''}`
+                                                    `${player.user.username} ${playerIndex < match.players.length - 1 ? ', ' : ''}`
                                                 ))}
                                             </td>
                                             <td className="table-items">
-                                                {match.creator.firstName} {match.creator.lastName}
+                                                {match.creator.user.username} 
                                             </td>
                                             <td className="table-items">
                                                 {match.state} 
