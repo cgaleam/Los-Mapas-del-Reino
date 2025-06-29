@@ -71,7 +71,7 @@ public class MatchRestController {
         }
 
         return ResponseEntity.ok(match);
-}
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -173,7 +173,7 @@ public class MatchRestController {
             matchService.delete(matchId);
             return new ResponseEntity<>(match, HttpStatus.OK);
         }
-        
+
         return new ResponseEntity<>(match, HttpStatus.OK);
     }
 
@@ -198,14 +198,21 @@ public class MatchRestController {
             @PathVariable Integer matchId,
             @RequestBody MatchUpdateRequest updateRequest) {
 
-        Match match = matchService.findMatchById(matchId).orElseThrow(() -> new ResourceNotFoundException("Match", "ID", matchId));
+        Match match = matchService.findMatchById(matchId)
+                .orElseThrow(() -> new ResourceNotFoundException("Match", "ID", matchId));
+
+        Integer userId = userService.findCurrentUser().getId();
+        boolean esJugador = match.getPlayers().stream().anyMatch(p -> p.getUser().getId().equals(userId));
+
+        if (!esJugador) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
+        }
 
         if (!match.getVersion().equals(updateRequest.getVersion())) {
-         throw new ConflictException("Concurrent modification of Match! Reload first!");
+            throw new ConflictException("Concurrent modification of Match! Reload first!");
         }
 
         try {
-            // Actualizar los campos según el contenido de MatchUpdateRequest
             if (updateRequest.getCurrentActivePlayer() != null) {
                 match.setCurrentActivePlayer(updateRequest.getCurrentActivePlayer());
             }
@@ -221,37 +228,36 @@ public class MatchRestController {
                 match.setRound(updateRequest.getRound());
             }
 
-            if(updateRequest.getIsLastRound() != null) {
+            if (updateRequest.getIsLastRound() != null) {
                 match.setIsLastRound(updateRequest.getIsLastRound());
             }
 
-            if(updateRequest.getIsLastTurn() != null) {
+            if (updateRequest.getIsLastTurn() != null) {
                 match.setIsLastTurn(updateRequest.getIsLastTurn());
-            }  
+            }
             if (updateRequest.getTerritory() != null) {
                 match.setTerritory(updateRequest.getTerritory());
             }
 
-            // Guardar los cambios
             matchService.save(match);
 
             return ResponseEntity.ok(match);
-        }catch (Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-   @GetMapping("/{matchId}/winners")
-public ResponseEntity<List<Player>> getWinners(@PathVariable Integer matchId) {
-    try {
-        List<Player> winners = matchService.getWinners(matchId);
-        return ResponseEntity.ok(winners);
-    } catch (IllegalStateException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null); // Error en el lado del cliente
-    } catch (Exception e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null); // Error genérico
+    @GetMapping("/{matchId}/winners")
+    public ResponseEntity<List<Player>> getWinners(@PathVariable Integer matchId) {
+        try {
+            List<Player> winners = matchService.getWinners(matchId);
+            return ResponseEntity.ok(winners);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null); // Error genérico
+        }
     }
-}
 
 }
