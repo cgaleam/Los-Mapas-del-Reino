@@ -86,14 +86,17 @@ public class UserService {
 	public User updateUser(@Valid User user, Integer idToUpdate) {
 		User toUpdate = findUser(idToUpdate);
 
-		BeanUtils.copyProperties(user, toUpdate, "id", "password");
+		BeanUtils.copyProperties(user, toUpdate, "id", "password", "username");
+
+		if (user.getUsername() != null && !user.getUsername().isBlank()) {
+			toUpdate.setUsername(user.getUsername());
+		}
 
 		if (user.getPassword() != null && !user.getPassword().isBlank()) {
 			toUpdate.setPassword(encoder.encode(user.getPassword()));
 		}
 
-		userRepository.save(toUpdate);
-		return toUpdate;
+		return userRepository.save(toUpdate);
 	}
 
 	@Transactional

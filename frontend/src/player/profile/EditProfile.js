@@ -60,13 +60,20 @@ export default function EditProfile() {
     setUserData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const logoutAndRedirect = () => {
+    alert("Perfil actualizado correctamente. Para validar sus nuevas credenciales vuelva a iniciar sesión.");
+    tokenService.removeUser();
+    navigate("/login");
+  };
+
   const handlePlayerSubmit = (e) => {
     e.preventDefault();
 
     const updatedPlayer = {
       ...player,
       user: {
-        ...player.user,
+        id: player.user?.id || user.id,
+        username: player.user?.username || user.username,
       },
     };
 
@@ -83,8 +90,13 @@ export default function EditProfile() {
       body: JSON.stringify(updatedPlayer),
     })
       .then((res) => {
-        if (res.ok) navigate("/profileList");
-        else throw new Error("Error al actualizar el perfil del jugador");
+        if (res.ok) {
+          logoutAndRedirect();
+        } else {
+          return res.text().then((text) => {
+            throw new Error(text || "Error al actualizar el perfil del jugador");
+          });
+        }
       })
       .catch((err) => {
         setMessage(err.message);
@@ -95,9 +107,16 @@ export default function EditProfile() {
   const handleUserSubmit = (e) => {
     e.preventDefault();
 
-    const updatedUser = { ...userData };
+
+    const updatedUser = {
+      ...userData,
+      id: user.id,
+    };
+
     if (changePassword && newPassword.trim() !== "") {
       updatedUser.password = newPassword;
+    } else {
+      delete updatedUser.password;
     }
 
     fetch(`/api/v1/users/${user.id}`, {
@@ -110,9 +129,12 @@ export default function EditProfile() {
     })
       .then((res) => {
         if (res.ok) {
-          navigate("/profileList");
+          logoutAndRedirect();
+        } else {
+          return res.text().then((text) => {
+            throw new Error(text || "Error al actualizar el usuario");
+          });
         }
-        else throw new Error("Error al actualizar el usuario");
       })
       .catch((err) => {
         setMessage(err.message);

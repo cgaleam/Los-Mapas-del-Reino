@@ -28,7 +28,6 @@ INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (3, 'Kiko'
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (4, 'Josele', 'Cegri', 'jfjtrt@gmail.com', 14);
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (5, 'Coquelin', 'Garcia', 'dfdgd@gmail.com', 5);
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (6, 'Carlos', 'Galesa', 'asdfas@gmail.com', 17);
-INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (7, '', '', '', 1);
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (8, 'Bedilia', 'Estrada Torres', 'iestrada@us.es', 20);
 
 
