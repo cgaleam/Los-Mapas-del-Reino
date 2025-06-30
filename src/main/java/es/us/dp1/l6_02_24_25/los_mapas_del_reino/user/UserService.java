@@ -89,6 +89,10 @@ public class UserService {
 		BeanUtils.copyProperties(user, toUpdate, "id", "password", "username");
 
 		if (user.getUsername() != null && !user.getUsername().isBlank()) {
+			Optional<User> existingUser = userRepository.findByUsername(user.getUsername());
+			if (existingUser.isPresent() && !existingUser.get().getId().equals(idToUpdate)) {
+				throw new IllegalArgumentException("El nombre de usuario ya está cogido");
+			}
 			toUpdate.setUsername(user.getUsername());
 		}
 

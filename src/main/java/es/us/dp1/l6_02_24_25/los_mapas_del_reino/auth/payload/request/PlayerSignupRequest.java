@@ -7,9 +7,8 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class SignupRequest {
+public class PlayerSignupRequest {
 	
-	// User
 	@NotBlank
 	private String username;
 	
@@ -19,14 +18,12 @@ public class SignupRequest {
 	@NotBlank
 	private String password;
 	
-	//Both
 	@NotBlank
 	private String firstName;
 	
 	@NotBlank
 	private String lastName;
 		
-	// Player
 	@NotBlank
 	private String email;
 

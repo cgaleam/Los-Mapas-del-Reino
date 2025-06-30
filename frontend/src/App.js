@@ -24,6 +24,7 @@ import ProfileList from "./player/profile/ProfileList"
 import DeveloperList from "./developers";
 import EditProfile from "./player/profile/EditProfile";
 import Criterios from "./components/criterios/criterios";
+import UserCreateAdmin from "./admin/users/UserCreateAdmin";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -57,6 +58,7 @@ function App() {
       adminRoutes = (
         <>
           <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
+          <Route path="/users/new" exact={true} element={<PrivateRoute><UserCreateAdmin /></PrivateRoute>} />
           <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />   
           <Route
             path="/matches/finished"

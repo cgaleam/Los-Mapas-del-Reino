@@ -8,7 +8,8 @@ import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.Authorities;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.request.SignupRequest;
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.request.AdminSignupRequest;
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.request.PlayerSignupRequest;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerService;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.AuthoritiesService;
@@ -35,35 +36,38 @@ public class AuthService {
 	}
 
 	@Transactional
-	public void createUser(@Valid SignupRequest request) {
+	public void createAdminUser(@Valid AdminSignupRequest request) {
 		try {
 			User user = new User();
 			user.setUsername(request.getUsername());
 			user.setPassword(encoder.encode(request.getPassword()));
-			String strRoles = request.getAuthority();
-			Authorities role;
-			switch (strRoles.toLowerCase()) {
-				case "admin":
-					role = authoritiesService.findByAuthority("ADMIN");
-					user.setAuthority(role);
-					userService.saveUser(user);
-					break;
-				default:
-					role = authoritiesService.findByAuthority("PLAYER");
-					user.setAuthority(role);
-					userService.saveUser(user);
-					Player player = new Player();
-					player.setFirstName(request.getFirstName());
-					player.setLastName(request.getLastName());
-					player.setUser(user);
-					player.setEmail(request.getEmail());
-					playerService.savePlayer(player);
-					break;
-			}
+			Authorities role = authoritiesService.findByAuthority("ADMIN");
+			user.setAuthority(role);
+			userService.saveUser(user);
 		} catch (Exception e) {
-			e.printStackTrace(); 
-			throw new RuntimeException("Error creating user", e);
+			e.printStackTrace();
+			throw new RuntimeException("Error creating admin user", e);
+		}
+	}
 
+	@Transactional
+	public void createPlayerUser(@Valid PlayerSignupRequest request) {
+		try {
+			User user = new User();
+			user.setUsername(request.getUsername());
+			user.setPassword(encoder.encode(request.getPassword()));
+			Authorities role = authoritiesService.findByAuthority("PLAYER");
+			user.setAuthority(role);
+			userService.saveUser(user);
+			Player player = new Player();
+			player.setFirstName(request.getFirstName());
+			player.setLastName(request.getLastName());
+			player.setEmail(request.getEmail());
+			player.setUser(user);
+			playerService.savePlayer(player);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw new RuntimeException("Error creating player user", e);
 		}
 	}
 }

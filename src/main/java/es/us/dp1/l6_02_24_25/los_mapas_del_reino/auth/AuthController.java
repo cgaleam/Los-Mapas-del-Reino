@@ -6,7 +6,6 @@ import java.util.stream.Collectors;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.response.JwtResponse;
 
@@ -26,8 +25,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.request.AdminSignupRequest;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.request.LoginRequest;
-import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.request.SignupRequest;
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.request.PlayerSignupRequest;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.response.MessageResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -80,12 +80,12 @@ public class AuthController {
 
 	
 	@PostMapping("/signup")
-	public ResponseEntity<MessageResponse> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
+	public ResponseEntity<MessageResponse> registerUser(@Valid @RequestBody PlayerSignupRequest signUpRequest) {
 		if (userService.existsUser(signUpRequest.getUsername()).equals(true)) {
 			return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
 		}
 		try {
-			authService.createUser(signUpRequest);
+			authService.createPlayerUser(signUpRequest);
 			return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
 		} catch (TransactionSystemException e) {
 			Throwable cause = e.getRootCause();
@@ -94,6 +94,23 @@ public class AuthController {
 			e.printStackTrace();
 		}
 		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
+	}
+
+	@PostMapping("/signup/admin")
+	public ResponseEntity<MessageResponse> registerAdmin(@Valid @RequestBody AdminSignupRequest signUpRequest) {
+		if (userService.existsUser(signUpRequest.getUsername()).equals(true)) {
+			return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
+		}
+		try {
+			authService.createAdminUser(signUpRequest);
+			return ResponseEntity.ok(new MessageResponse("Admin user registered successfully!"));
+		} catch (TransactionSystemException e) {
+			Throwable cause = e.getRootCause();
+			cause.printStackTrace();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return ResponseEntity.ok(new MessageResponse("Admin user registered successfully!"));
 	}
 
 }
