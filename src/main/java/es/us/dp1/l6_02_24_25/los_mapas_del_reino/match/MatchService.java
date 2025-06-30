@@ -88,12 +88,31 @@ public class MatchService {
     }
 
     @Transactional
-    public void removePlayerFromMatch(Integer matchId, Integer playerId) {
+    public Match removePlayerFromMatch(Integer matchId, Integer playerId) {
         Match match = mr.findById(matchId).orElse(null);
-        if (match != null) {
-            match.getPlayers().remove(pr.findById(playerId).orElse(null));
-            mr.save(match);
+        Player player = pr.findById(playerId).orElse(null);
+
+        if (match == null || player == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Match or player not found");
         }
+
+        if (!match.getPlayers().contains(player)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Player not in match");
+        }
+
+        if (match.getPlayers().size() == 1) {
+            mr.delete(match);
+            return null;
+        }
+
+        match.getPlayers().remove(player);
+
+        Board board = boardRepository.findByMatchIdAndPlayerId(matchId, playerId).orElse(null);
+        if (board != null) {
+            boardRepository.delete(board);
+        }
+
+        return mr.save(match);
     }
 
     @Transactional

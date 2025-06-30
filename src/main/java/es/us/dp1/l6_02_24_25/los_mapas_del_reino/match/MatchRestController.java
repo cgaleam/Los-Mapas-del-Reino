@@ -158,23 +158,11 @@ public class MatchRestController {
     @PutMapping("/leave/{matchId}")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Match> leaveMatch(@PathVariable("matchId") Integer matchId) {
-        Match match = matchService.findMatchById(matchId).orElse(null);
-        if (match == null) {
-            return new ResponseEntity<>(match, HttpStatus.OK);
-        }
         Integer userId = userService.findCurrentUser().getId();
         Player player = playerService.findPlayerByUserId(userId);
-        matchService.removePlayerFromMatch(match.getId(), player.getId());
+        Match updatedMatch = matchService.removePlayerFromMatch(matchId, player.getId());
 
-        // Recarga el match para tener la lista actualizada
-        match = matchService.findMatchById(matchId).orElse(null);
-
-        if (match == null || match.getPlayers().isEmpty() || match.getPlayers().size() == 1) {
-            matchService.delete(matchId);
-            return new ResponseEntity<>(match, HttpStatus.OK);
-        }
-
-        return new ResponseEntity<>(match, HttpStatus.OK);
+        return new ResponseEntity<>(updatedMatch, HttpStatus.OK);
     }
 
     @DeleteMapping("{matchId}")
