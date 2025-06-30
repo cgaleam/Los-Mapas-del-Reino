@@ -14,13 +14,16 @@ export default function Home() {
     const [isInMatch, setIsInMatch] = useState(false);
     const [matchId, setMatchId] = useState(null);
     const [playerId, setPlayerId] = useState(null);
-    
+    const [matchStatus, setMatchStatus] = useState(null);    
+    const [isLoadingMatch, setIsLoadingMatch] = useState(true);
 
     const checkIfInMatch = async () => {
         if (!jwt || !user || !user.id) {
             console.log("No hay token o usuario no autenticado.");
             return;
         }
+        setIsLoadingMatch(true);
+
         const createdMatchesResponse = await fetch(`/api/v1/matches/created`, {
             method: 'GET',
             headers: {
@@ -62,11 +65,14 @@ export default function Home() {
             setIsInMatch(true); 
             setMatchId(activeMatch.id); 
             setPlayerId(activeMatch.players.find((player) => player.user.id === user.id).id);
+            setMatchStatus(activeMatch.state);
             console.log(`Usuario en partida activa con ID: ${activeMatch.id}`);
         } else {
             setIsInMatch(false);
+            setMatchStatus(null);
             console.log("Usuario no está en ninguna partida activa.");
         }
+        setIsLoadingMatch(false);
     };
     
 
@@ -118,6 +124,59 @@ export default function Home() {
         navigate('/matchList');
     };
 
+    const handleReconectar = async () => {
+        if (!matchStatus) {
+        alert("Aún no se ha cargado el estado de la partida. Intenta de nuevo en unos segundos.");
+        console.warn("matchStatus aún no está definido al reconectar.");
+        return;
+    }
+
+        console.log("Reconectando a la partida..." + matchStatus);
+        if (matchStatus === "CREATED") {
+            navigate(`/lobbies/${matchId}`);
+        } else if (matchStatus === "STARTED") {
+            try {
+                const response = await fetch(`/api/v1/matches/${matchId}`, {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${jwt}`,
+                        "Content-Type": "application/json"
+                    },
+                });
+
+                if (!response.ok) {
+                    if (response.status === 403) {
+                        alert("No tienes permisos para acceder a esta partida. Por favor, vuelve a iniciar sesión.");
+                        navigate("/");
+                        return;
+                    }
+                    console.error("Error al obtener los datos del match:", response.statusText);
+                    return;
+                }
+
+                const matchData = await response.json();
+                const { criteriaA1, criteriaA2, criteriaB1, criteriaB2 } = matchData;
+
+                if (
+                    criteriaA1 == null ||
+                    criteriaA2 == null ||
+                    criteriaB1 == null ||
+                    criteriaB2 == null
+                ) {
+                    navigate(`/matches/${matchId}`);
+                } else {
+                    navigate(`/matches/${matchId}/${playerId}`);
+                }
+
+            } catch (error) {
+                console.error("Error al obtener datos del match:", error);
+                alert("Hubo un error al reconectar. Intenta de nuevo.");
+            }
+        } else {
+            alert("Estado de la partida desconocido.");
+        }
+    };
+
     useEffect(() => {
         if (isLoggedIn && user?.roles?.[0] === "ADMIN") {
             setIsAdmin(true);
@@ -142,8 +201,12 @@ export default function Home() {
                         <div>
                             <p>Ya estás en una partida</p>
                             
-                                <button onClick={() => navigate(`/matches/${matchId}/${playerId}`)} className="start-match-button">
-                                    Reconectar partida en juego
+                                <button
+                                    onClick={handleReconectar}
+                                    className="start-match-button"
+                                    disabled={isLoadingMatch}
+                                >
+                                    Reconectar a partida
                                 </button>
                             
                         </div>
