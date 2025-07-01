@@ -38,7 +38,14 @@ export default function UserCreateAdmin() {
         })
             .then((res) => res.json())
             .then((data) => {
-                window.location.href = "/users";
+                if (data.message) {
+                  alert(data.message);
+                  if (data.message === "Admin user registered successfully!") {
+                    window.location.href = "/users";
+                  }
+                } else {
+                  window.location.href = "/users";
+                }
             })
     } else if (authority === "Player") {
         fetch("/api/v1/auth/signup", {
@@ -48,7 +55,14 @@ export default function UserCreateAdmin() {
         })
             .then((res) => res.json())
             .then((data) => {
-                window.location.href = "/users";
+                if (data.message) {
+                  alert(data.message);
+                  if (data.message === "User registered successfully!") {
+                    window.location.href = "/users";
+                  }
+                } else {
+                  window.location.href = "/users";
+                }
             })
     } else {
         alert("Debes seleccionar un rol válido (Admin o Player)");

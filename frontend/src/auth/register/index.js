@@ -14,51 +14,49 @@ export default function Register() {
 
     if (!registerFormRef.current.validate()) return;
 
-    const request = values;
-    request["authority"] = authority;
-    let state = "";
+    const request = {
+      ...values,
+      authority: authority,
+    }
 
     fetch("/api/v1/auth/signup", {
       headers: { "Content-Type": "application/json" },
       method: "POST",
       body: JSON.stringify(request),
     })
-      .then(function (response) {
-        if (response.status === 200) {
-          const loginRequest = {
-            username: request.username,
-            password: request.password,
-          };
-
-          fetch("/api/v1/auth/signin", {
-            headers: { "Content-Type": "application/json" },
-            method: "POST",
-            body: JSON.stringify(loginRequest),
-          })
-            .then(function (response) {
-              if (response.status === 200) {
-                state = "200";
-                return response.json();
-              } else {
-                state = "";
-                return response.json();
-              }
-            })
-            .then(function (data) {
-              if (state !== "200") alert(data.message);
-              else {
-                tokenService.setUser(data);
-                tokenService.updateLocalAccessToken(data.token);
-                window.location.href = "/";
-              }
-            })
-            .catch((message) => {
-              alert(message);
-            });
+      .then((res) => res.json().then((data) => ({ status: res.status, data })))
+      .then(({ status, data }) => {
+        if (status !== 200) {
+          alert(data.message || "Error al registrarse");
+          return;
         }
+        const loginRequest = {
+          username: request.username,
+          password: request.password,
+        };
+
+        fetch("/api/v1/auth/signin", {
+          headers: { "Content-Type": "application/json" },
+          method: "POST",
+          body: JSON.stringify(loginRequest),
+        })
+          .then((res) => res.json().then((data) => ({ status: res.status, data })))
+          .then(({ status, data }) => {
+            if (status !== 200) {
+              alert(data.message || "Error al iniciar sesión");
+              return;
+            }
+
+            tokenService.setUser(data);
+            tokenService.updateLocalAccessToken(data.token);
+            window.location.href = "/";
+          })
+          .catch((err) => {
+            alert("Error de red al iniciar sesión: " + err.message);
+          });
       })
-      .catch((message) => {
-        alert(message);
+      .catch((err) => {
+        alert("Error de red al registrarse: " + err.message);
       });
   }
   return (
@@ -67,9 +65,7 @@ export default function Register() {
       <div className="auth-form-container">
         <FormGenerator
           ref={registerFormRef}
-          inputs={
-            registerFormPlayers
-          }
+          inputs={registerFormPlayers}
           onSubmit={handleSubmit}
           numberOfColumns={1}
           listenEnterKey
@@ -79,5 +75,4 @@ export default function Register() {
       </div>
     </div>
   );
-
 }
