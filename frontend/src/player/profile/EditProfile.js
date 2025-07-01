@@ -89,13 +89,16 @@ export default function EditProfile() {
       },
       body: JSON.stringify(updatedPlayer),
     })
-      .then((res) => {
+      .then(async (res) => {
         if (res.ok) {
           logoutAndRedirect();
         } else {
-          return res.text().then((text) => {
-            throw new Error(text || "Error al actualizar el perfil del jugador");
-          });
+          const data = await res.json();
+          if (data.message?.toLowerCase().includes("username")) {
+            alert("Este nombre de usuario ya está en uso.");
+          } else {
+            alert(data.message || "Error al actualizar el perfil del jugador");
+          }
         }
       })
       .catch((err) => {

@@ -37,37 +37,34 @@ public class AuthService {
 
 	@Transactional
 	public void createAdminUser(@Valid AdminSignupRequest request) {
-		try {
+			if (userService.existsUser(request.getUsername())) {
+				throw new IllegalArgumentException("El nombre de usuario ya está cogido");
+			}
 			User user = new User();
 			user.setUsername(request.getUsername());
 			user.setPassword(encoder.encode(request.getPassword()));
 			Authorities role = authoritiesService.findByAuthority("ADMIN");
 			user.setAuthority(role);
 			userService.saveUser(user);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw new RuntimeException("Error creating admin user", e);
-		}
 	}
 
 	@Transactional
 	public void createPlayerUser(@Valid PlayerSignupRequest request) {
-		try {
-			User user = new User();
-			user.setUsername(request.getUsername());
-			user.setPassword(encoder.encode(request.getPassword()));
-			Authorities role = authoritiesService.findByAuthority("PLAYER");
-			user.setAuthority(role);
-			userService.saveUser(user);
-			Player player = new Player();
-			player.setFirstName(request.getFirstName());
-			player.setLastName(request.getLastName());
-			player.setEmail(request.getEmail());
-			player.setUser(user);
-			playerService.savePlayer(player);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw new RuntimeException("Error creating player user", e);
+		if (userService.existsUser(request.getUsername())) {
+			throw new IllegalArgumentException("El nombre de usuario ya está cogido");
 		}
+		User user = new User();
+		user.setUsername(request.getUsername());
+		user.setPassword(encoder.encode(request.getPassword()));
+		Authorities role = authoritiesService.findByAuthority("PLAYER");
+		user.setAuthority(role);
+		userService.saveUser(user);
+		Player player = new Player();
+		player.setFirstName(request.getFirstName());
+		player.setLastName(request.getLastName());
+		player.setEmail(request.getEmail());
+		player.setUser(user);
+		playerService.savePlayer(player);
+
 	}
 }

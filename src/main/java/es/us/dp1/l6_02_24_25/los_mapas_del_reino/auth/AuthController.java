@@ -81,36 +81,19 @@ public class AuthController {
 	
 	@PostMapping("/signup")
 	public ResponseEntity<MessageResponse> registerUser(@Valid @RequestBody PlayerSignupRequest signUpRequest) {
-		if (userService.existsUser(signUpRequest.getUsername()).equals(true)) {
-			return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
-		}
-		try {
-			authService.createPlayerUser(signUpRequest);
-			return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
-		} catch (TransactionSystemException e) {
-			Throwable cause = e.getRootCause();
-			cause.printStackTrace();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		authService.createPlayerUser(signUpRequest);
 		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
 	}
 
 	@PostMapping("/signup/admin")
 	public ResponseEntity<MessageResponse> registerAdmin(@Valid @RequestBody AdminSignupRequest signUpRequest) {
-		if (userService.existsUser(signUpRequest.getUsername()).equals(true)) {
-			return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
-		}
 		try {
 			authService.createAdminUser(signUpRequest);
 			return ResponseEntity.ok(new MessageResponse("Admin user registered successfully!"));
-		} catch (TransactionSystemException e) {
-			Throwable cause = e.getRootCause();
-			cause.printStackTrace();
-		} catch (Exception e) {
-			e.printStackTrace();
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.badRequest().body(new MessageResponse("Error: " + e.getMessage()));
 		}
-		return ResponseEntity.ok(new MessageResponse("Admin user registered successfully!"));
 	}
+
 
 }

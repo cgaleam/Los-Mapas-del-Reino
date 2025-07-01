@@ -21,7 +21,9 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.http.MediaType;
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.request.AdminSignupRequest;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.request.LoginRequest;
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.request.PlayerSignupRequest;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.configuration.jwt.JwtUtils;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.configuration.services.UserDetailsImpl;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -35,7 +37,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.AuthController;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.AuthService;
-import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.request.SignupRequest;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.UserService;
 
 /**
@@ -72,27 +73,47 @@ class AuthControllerTests {
 	private MockMvc mockMvc;
 
 	private LoginRequest loginRequest;
-	private SignupRequest signupRequest;
+	private PlayerSignupRequest playerSignupRequest;
+	private AdminSignupRequest adminSignupRequestAdmin;
 	private UserDetailsImpl userDetails;
 	private String token;
 
 	@BeforeEach
 	void setup() {
 		loginRequest = new LoginRequest();
-		loginRequest.setUsername("owner");
+		loginRequest.setUsername("player");
 		loginRequest.setPassword("password");
 
-		signupRequest = new SignupRequest();
-		signupRequest.setUsername("username");
-		signupRequest.setPassword("password");
-		signupRequest.setFirstName("Test");
-		signupRequest.setLastName("Test");
-		signupRequest.setAuthority("OWNER");
+		playerSignupRequest = new PlayerSignupRequest();
+		playerSignupRequest.setUsername("username");
+		playerSignupRequest.setPassword("password");
+		playerSignupRequest.setFirstName("Test");
+		playerSignupRequest.setLastName("Test");
+		playerSignupRequest.setAuthority("PLAYER");
 
 		userDetails = new UserDetailsImpl(1, loginRequest.getUsername(), loginRequest.getPassword(),
-				List.of(new SimpleGrantedAuthority("OWNER")));
+				List.of(new SimpleGrantedAuthority("PLAYER")));
 
 		token = "JWT TOKEN";
+	}
+
+	@Test
+	void shouldAuthenticateAdminUser() throws Exception {
+		Authentication auth = Mockito.mock(Authentication.class);
+
+		when(this.jwtUtils.generateJwtToken(any(Authentication.class))).thenReturn(token);
+		when(this.authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(auth);
+		Mockito.doReturn(userDetails).when(auth).getPrincipal();
+
+		adminSignupRequestAdmin = new AdminSignupRequest();
+		adminSignupRequestAdmin.setUsername("admin");
+		adminSignupRequestAdmin.setPassword("password");
+		adminSignupRequestAdmin.setAuthority("ADMIN");
+
+		mockMvc.perform(post(BASE_URL + "/signin").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(adminSignupRequestAdmin))).andExpect(status().isOk())
+				.andExpect(jsonPath("$.username").value(adminSignupRequestAdmin.getUsername()))
+				.andExpect(jsonPath("$.id").value(userDetails.getId())).andExpect(jsonPath("$.token").value(token));
 	}
 
 	@Test
@@ -128,21 +149,40 @@ class AuthControllerTests {
 	}
 
 	@Test
-	void shouldRegisterUser() throws Exception {
-		when(this.userService.existsUser(signupRequest.getUsername())).thenReturn(false);
-		doNothing().when(this.authService).createUser(signupRequest);
+	void shouldRegisterPlayerUser() throws Exception {
+		when(this.userService.existsUser(playerSignupRequest.getUsername())).thenReturn(false);
+		doNothing().when(this.authService).createPlayerUser(playerSignupRequest);
 
 		mockMvc.perform(post(BASE_URL + "/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(signupRequest))).andExpect(status().isOk())
+				.content(objectMapper.writeValueAsString(playerSignupRequest))).andExpect(status().isOk())
 				.andExpect(jsonPath("$.message").value("User registered successfully!"));
 	}
 
 	@Test
-	void shouldNotRegisterUserWithExistingUsername() throws Exception {
-		when(this.userService.existsUser(signupRequest.getUsername())).thenReturn(true);
+	void shouldRegisterAdminUser() throws Exception {
+		when(this.userService.existsUser(adminSignupRequestAdmin.getUsername())).thenReturn(false);
+		doNothing().when(this.authService).createAdminUser(adminSignupRequestAdmin);
 
 		mockMvc.perform(post(BASE_URL + "/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(signupRequest))).andExpect(status().isBadRequest())
+				.content(objectMapper.writeValueAsString(adminSignupRequestAdmin))).andExpect(status().isOk())
+				.andExpect(jsonPath("$.message").value("User registered successfully!"));
+	}
+
+	@Test
+	void shouldNotRegisterPlayerUserWithExistingUsername() throws Exception {
+		when(this.userService.existsUser(playerSignupRequest.getUsername())).thenReturn(true);
+
+		mockMvc.perform(post(BASE_URL + "/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(playerSignupRequest))).andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("Error: Username is already taken!"));
+	}
+
+	@Test
+	void shouldNotRegisterAdminUserWithExistingUsername() throws Exception {
+		when(this.userService.existsUser(adminSignupRequestAdmin.getUsername())).thenReturn(true);
+
+		mockMvc.perform(post(BASE_URL + "/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(adminSignupRequestAdmin))).andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Error: Username is already taken!"));
 	}
 
