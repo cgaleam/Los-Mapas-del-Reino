@@ -28,6 +28,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.AccessDeniedException;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundException;
 
 @Service
@@ -106,8 +107,18 @@ public class UserService {
 	@Transactional
 	public void deleteUser(Integer id) {
 		User toDelete = findUser(id);
-//		deleteRelations(id, toDelete.getAuthority().getAuthority());
-//		this.userRepository.deletePlayerRelation(id);
+		if (findCurrentUser().getId() == id) {
+			throw new AccessDeniedException("No puedes eliminarte a ti mismo. Otro administrador lo hará por ti.");
+		}
+		if (userRepository.hasCreatedMatches(id)) {
+			throw new IllegalArgumentException("No puedes eliminar un usuario que ha creado partidas.");
+		}
+		if (userRepository.hasPlayedMatches(id)) {
+			throw new IllegalArgumentException("No puedes eliminar un usuario que ha jugado partidas.");
+		}
+		if (userRepository.hasWonMatches(id)) {
+			throw new IllegalArgumentException("No puedes eliminar un usuario que ha ganado partidas.");
+		}
 		this.userRepository.delete(toDelete);
 	}
 	
