@@ -402,31 +402,8 @@ Como grupo teníamos dudas en cuanto a la implementación de los dados y turnos 
 • Se hacen peticiones incluso cuando no hay cambios, lo cual empeora el rendimiento.
 • Las actualizaciones son más lentas y menos fluidas.
 
-### Decisión 9
-#### Descripción del problema:*
-Como grupo teníamos dudas en cuanto a la implementación del poder +/- 1 concretamente en el momento del turno de dibujar la casilla correspondiente al poder. Es decir, el número de casilla en el que se puede usar el poder. 
-
-Aclaración: Como se ha especificado en la decisión de diseño 7, el poder +/- 1 se utiliza en el mismo momento en el que se dibuja la casilla correspondiente al poder.
-
-#### Alternativas de solución evaluadas:
-
-*Alternativa 9.a*: La casilla del poder +/- 1 se puede dibujar en cualquier momento del turno. Es decir, si por ejemplo el jugador elige el dado con valor 3, puede dibujar la casilla del poder +/- 1 en cualquier momento del turno, tanto en la primera que dibuja, como en la segunda como en la tercera.
-
-*Ventajas:*
-• El poder se puede utilizar en cualquier momento del turno.
-
-*Inconvenientes:*
-• Error y dudas de como debería comportarse si se usa el poder para restar 1 en la última casilla que dibuja el jugador en el turno. Ya que debe restar en 1 el número de casillas que puede dibujar pero ya ha dibujado todas provocandose una incongruencia.
-• Mayor dificultad de implementación.
-
-*Alternativa 9.b*: La casilla del poder +/- 1 no se puede dibujar si es la última casilla que puede dibujar el jugador en ese turno. Es decir, si por ejemplo el jugador elige el dado con valor 3, puede dibujar la casilla del poder +/- 1 tanto en la primera que dibuja, como en la segunda pero no en la tercera casilla que dibuja ya que es la última que puede dibujar en el turno. Porque si el jugador ha dibujado 2 casillas y dibuja la tercera y ultima en la casilla del poder, se produce un conflicto en el caso de que quiera restar (ha dibujado 3 casillas y al restar pasa a tener que haber dibujado 2).
-
-*Ventajas:*
-• Mayor facilidad de implementación.
-• No puede ocurrir que use el poder para restar en el último momento del turno.
-
-*Inconvenientes:*
-• No se puede usar el poder en la última casilla que se va a dibujar en el turno.
+#### Justificación de la solución adoptada
+Finalmente, el grupo escogió la alternativa b ya que su implementación es más sencilla y además es una de las metodologías propuestas y explicadas en la asignatura. Por otro lado, no es necesario configurar el servidor del socket y es por tanto más sencillo. Con esta opción, cada jugador realiza un fetch cada cierto periodo de tiempo de los datos de la partida lo que mantiene consistentes los turnos y dados para todos los jugadores.
 
 ### Decisión 9
 #### Descripción del problema:*
@@ -457,9 +434,41 @@ Aclaración: Como se ha especificado en la decisión de diseño 7, el poder +/- 
 #### Justificación de la solución adoptada
 Finalmente, el grupo escogió la alternativa b ya que facilita la implementación y no se produce el caso en el que se reste 1 cuando ya se han colocado todas las casillas y por tanto no tendría efecto el uso ya que se han dibujado las casillas y no se pueden borrar. Esto soluciona la duda que teníamos acerca del comportamiento del juego si se da ese caso.
 
+### Decisión 10
+#### Descripción del problema:*
+Como grupo teníamos dudas respecto a las funciones disponibles para los usuarios con rol admin, en concreto acerca de si los administradores pueden jugar o no partidas.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa 10.a*: Los administradores pueden jugar partidas al igual que los usuarios con rol player.
+
+*Ventajas:*
+• Si un admin quiere jugar, no es necesario que se cree otro usuario con rol player.
+• Menor número de usuarios y cuentas ya que los admins pueden jugar y gestionar con el mismo usuario.
+• Facilita las pruebas ya que los admins pueden testear cambios de las partidas sin tener que cambiar de usuario.
+
+*Inconvenientes:*
+• Mezcla las funciones de cada rol difuminándose las responsabilidades y funciones de cada uno.
+• Posibles errores y conflictos de permisos.
+
+*Alternativa 10.b*: Los administradores no pueden jugar partidas, esta funcionalidad solo está disponible para usuarios con rol player.
+
+*Ventajas:*
+• Mayor coherencia ya que lo lógico que es que los únicos que pueden jugar partidas sean los players.
+• Mejor separación y diferenciación de roles, cada uno tiene su propia función y responsbilidad por separado.
+• Diseño e implementación más simple ya que permite ofrecer interfaces distintas dependiendo del rol.
+
+*Inconvenientes:*
+• Los admins deben tener otro usuario con rol player si quieren jugar partidas.
+• Mayor número de cuentas y usuarios.
+• Mayor dificultad para realizar pruebas relativas a las partidas ya que los admins deben iniciar sesión con un usuario con rol player.
+
+#### Justificación de la solución adoptada
+Finalmente, el grupo escogió la alternativa b ya que es la opción más lógica y que permite una mayor diferenciación entre roles. Con esto los roles quedan perfectamente separados y definidos, cada uno con sus propias funcionalidades disponibles exclusivamente para ese rol. Separar las funcionalidades disponibles para cada rol permite que el sistema mantenga una arquitectura más ordenada, con roles bien definidos y sin solapamiento de responsabilidades.
+
 ## Refactorizaciones aplicadas
 
-### Refactorización 1: 
+### Refactorización 1:
 En esta refactorización añadimos más funcionalidad al botón "Crear Partida" para ayudar a tener una mejor gestión de los jugadores, utilizando una lobby donde se encuentra el código generado, identifica la partida y permite que los jugadores se unan, ofreciendo un listado de estos.
 #### Estado inicial del código
 
