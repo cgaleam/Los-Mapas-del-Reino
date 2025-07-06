@@ -2552,3 +2552,181 @@ Se podía dibujar en una casilla ya dibujada, restandóse el contador de número
 
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
 Con esta modificación, no se puede dibujar en una casilla ya dibujada y por tanto no se resta el contador de número de casillas a dibujar cuando se pulsa en una casilla ya dibujada.
+
+### Refactorización 13:
+En esta refactorización, hemos ajustado varias líneas de código en los controladores principales del backend para alinearlas con las buenas prácticas de la asignatura. Anteriormente, existía código que no debía estar presente en estas clases, así como relaciones con otras clases que no respetaban la separación de capas definida en la estructura de nuestro proyecto.
+
+#### Estado inicial del código
+En el código, solo se incluyen algunos ejemplos de las funciones que han sido modificadas, añadidas o eliminadas.
+
+Un ejemplo de clases que se utilizaban anteriormente en el BoardRestController, y que no debían estar presentes allí, son aquellas pertenecientes a la capa de persistencia o servicios, como BoardRepository o UserService. Su uso directo en el controlador violaba la separación de responsabilidades, por lo que fueron extraídas o reemplazadas por llamadas adecuadas a través de una capa intermedia de servicio.
+```JavaScript
+  public BoardRestController(BoardService bs, UserService us, PlayerService ps,PlayerRepository playerRepository, MatchRepository matchRepository,
+            BoardRepository boardRepository) {
+        this.bs = bs;
+        this.us = us;
+        this.ps = ps;
+        this.playerRepository = playerRepository;
+        this.matchRepository = matchRepository;
+        this.boardRepository = boardRepository;
+    }
+```
+Otro ejemplo es la lógica que teníamos definida en el MatchRestController, la cual no debía situarse en esta clase. Por ejemplo, se realizaban operaciones complejas directamente en el controlador, como la validación del estado de un partido o la asignación de jugadores. Este tipo de lógica pertenece a la capa de servicios, por lo que ha sido trasladada a clases específicas para mantener una arquitectura limpia y desacoplada.
+```JavaScript
+  @GetMapping("{matchId}")
+    public ResponseEntity<?> findMatchById(@PathVariable("matchId") int matchId) {
+        Optional<Match> matchOptional = matchService.findMatchWithPlayersById(matchId);
+
+        if (matchOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        Match match = matchOptional.get();
+
+        Integer userId = userService.findCurrentUser().getId();
+        System.out.println("Usuario actual: " + userId);
+
+        boolean jugadorEnPartida = match.getPlayers().stream()
+                .anyMatch(player -> player.getUser().getId().equals(userId));
+
+        if (!jugadorEnPartida) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("No tienes permiso para acceder a esta partida");
+        }
+
+        return ResponseEntity.ok(match);
+    }
+```
+Un último ejemplo que encontramos en el PlayerRestController, donde observamos un método donde se escribe lógica de negocio que debería ir en el PlayerService.
+```JavaScript
+  @PostMapping()
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Player> create(@RequestBody @Valid Player player) throws URISyntaxException {
+        Player newPlayer = new Player();
+        BeanUtils.copyProperties(player, newPlayer, "id");
+        User user = userService.findCurrentUser();
+        newPlayer.setUser(user);
+        Player savedPlayer = this.playerService.savePlayer(newPlayer);
+        return new ResponseEntity<>(savedPlayer, HttpStatus.CREATED);
+    }
+```
+
+#### Estado del código refactorizado
+Como resultado de la refactorización, todas las clases implicadas quedaron correctamente estructuradas, evitando así violaciones en la separación de capas y mejorando la mantenibilidad del código.
+```JavaScript
+public BoardRestController(BoardService boardService, UserService userService) {
+        this.boardService = boardService;
+        this.userService = userService;
+    }
+
+public BoardService(BoardRepository boardRepository, PlayerRepository playerRepository, MatchRepository matchRepository) {
+        this.boardRepository = boardRepository;
+        this.playerRepository = playerRepository;
+        this.matchRepository = matchRepository;
+    }
+```
+Actualmente, los métodos se encuentran correctamente organizados: la lógica de negocio ha sido trasladada a las clases de servicio (Service), mientras que los controladores (Controller) se limitan a realizar llamadas a dichos métodos. De esta forma, se respeta la separación de responsabilidades y se mejora la legibilidad y mantenibilidad del código.
+```JavaScript
+@GetMapping("{matchId}")
+    public ResponseEntity<?> findMatchById(@PathVariable("matchId") int matchId) {
+        return matchService.getMatchByIdWithAccessCheck(matchId, userService.findCurrentUser().getId());
+    }
+
+@Transactional(readOnly = true)
+    public Optional<Match> findMatchById(Integer id) {
+        return matchRepository.findById(id);
+    }
+```
+```JavaScript
+public ResponseEntity<Player> create(@RequestBody @Valid Player player) throws URISyntaxException {
+        Player savedPlayer = this.playerService.createPlayer(player);
+        return new ResponseEntity<>(savedPlayer, HttpStatus.CREATED);
+    }
+
+@Transactional
+    public Player createPlayer(Player player) {
+        Player newPlayer = new Player();
+        BeanUtils.copyProperties(player, newPlayer, "id");
+        newPlayer.setUser(userService.findCurrentUser());
+        return savePlayer(newPlayer);
+    }
+```
+
+#### Problema que nos hizo realizar la refactorización
+El principal problema que nos llevó a realizar la refactorización fue la falta de una adecuada separación de capas en la arquitectura del proyecto. Existía una mezcla de responsabilidades entre controladores, servicios y repositorios: los controladores contenían lógica de negocio que no les correspondía, y accedían directamente a clases de la capa de persistencia, como los repositorios. Esta estructura dificultaba la mantenibilidad del código, aumentaba el acoplamiento entre componentes y contradecía las buenas prácticas de desarrollo enseñadas en la asignatura.
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Con esta modificación la nueva versión del código presenta varias ventajas significativas respecto a la versión original. Mejor separación de responsabilidades, ya que la lógica de negocio se ha trasladado correctamente a la capa de servicios, y los controladores se encargan únicamente de recibir las peticiones y delegar en dicha capa. Facilidad para las pruebas, con una lógica desacoplada es más sencillo realizar pruebas unitarias sobre los servicios sin necesidad de simular el comportamiento de los controladores, y cumplimiento de buenas prácticasrespetando los principios de diseño de software enseñados en la asignatura.
+
+### Refactorización 14:
+En esta refactorización, hemos modificado varias clases para que la funcionalidad de registro se comporte según lo previsto desde un principio. En la versión anterior, el proceso de registro creaba un usuario sin asignarle ningún rol, lo que lo hacía inservible dentro del sistema: no podía jugar partidas al no ser Player, ni gestionar el sistema al no ser Admin.
+
+#### Estado inicial del código
+En el código, solo se incluye la función principal que se ejecutaba al crear un usuario donde queda reflejado el funcionamiento de esta.
+
+```JavaScript
+  @Transactional
+	public void createUser(@Valid SignupRequest request) {
+		User user = new User();
+		user.setUsername(request.getUsername());
+		user.setPassword(encoder.encode(request.getPassword()));
+		String strRoles = request.getAuthority();
+		Authorities role;
+        switch (strRoles.toLowerCase()) {
+		case "admin":
+			role = authoritiesService.findByAuthority("ADMIN");
+			user.setAuthority(role);
+			userService.saveUser(user);
+			break;
+		default:
+			role = authoritiesService.findByAuthority("PLAYER");
+			user.setAuthority(role);
+			userService.saveUser(user);
+		}
+	}
+```
+
+#### Estado del código refactorizado
+Como resultado de la refactorización, el proceso de registro ahora se ajusta a los objetivos reales del sistema. En concreto, permite crear un usuario con el rol de Player si se trata de un nuevo jugador, y también ofrece la posibilidad de registrar un usuario con rol de Admin en caso de que otro administrador desee probar funcionalidades administrativas con una segunda cuenta.
+
+```JavaScript
+@Transactional
+	public void createAdminUser(@Valid AdminSignupRequest request) {
+			if (userService.existsUser(request.getUsername())) {
+				throw new IllegalArgumentException("El nombre de usuario ya está cogido");
+			}
+			User user = new User();
+			user.setUsername(request.getUsername());
+			user.setPassword(encoder.encode(request.getPassword()));
+			Authorities role = authoritiesService.findByAuthority("ADMIN");
+			user.setAuthority(role);
+			userService.saveUser(user);
+	}
+
+	@Transactional
+	public void createPlayerUser(@Valid PlayerSignupRequest request) {
+		if (userService.existsUser(request.getUsername())) {
+			throw new IllegalArgumentException("El nombre de usuario ya está cogido");
+		}
+		User user = new User();
+		user.setUsername(request.getUsername());
+		user.setPassword(encoder.encode(request.getPassword()));
+		Authorities role = authoritiesService.findByAuthority("PLAYER");
+		user.setAuthority(role);
+		userService.saveUser(user);
+		Player player = new Player();
+		player.setFirstName(request.getFirstName());
+		player.setLastName(request.getLastName());
+		player.setEmail(request.getEmail());
+		player.setUser(user);
+		playerService.savePlayer(player);
+
+	}
+```
+
+#### Problema que nos hizo realizar la refactorización
+El principal problema que motivó la refactorización fue que los nuevos usuarios registrados carecían de roles asignados, lo que les impedía interactuar con el sistema. Por ejemplo, no podían crear partidas porque no tenían el rol de Player, ni realizar funciones administrativas al no contar con el rol de Admin. Esto hacía que los usuarios resultaran inutilizables en la práctica.
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+La nueva versión del sistema asigna automáticamente el rol adecuado al usuario durante el proceso de registro, garantizando que pueda desempeñar las funciones correspondientes según su tipo. Esto permite que los nuevos jugadores (Player) puedan participar en partidas desde el inicio, mientras que los administradores (Admin) tienen acceso a las funcionalidades de gestión. Como resultado, el sistema es más funcional, coherente y acorde a los objetivos planteados, mejorando la experiencia de usuario y facilitando el mantenimiento del código.
+
