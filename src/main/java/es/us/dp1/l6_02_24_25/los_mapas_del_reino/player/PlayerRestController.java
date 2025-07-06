@@ -3,7 +3,6 @@ package es.us.dp1.l6_02_24_25.los_mapas_del_reino.player;
 import java.net.URISyntaxException;
 import java.util.List;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,8 +17,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.auth.payload.response.MessageResponse;
-import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.User;
-import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.UserService;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -30,12 +27,10 @@ import jakarta.validation.Valid;
 public class PlayerRestController {
 
     private final PlayerService playerService;
-    private final UserService userService;
 
     @Autowired
-    public PlayerRestController(PlayerService playerService, UserService userService) {
+    public PlayerRestController(PlayerService playerService) {
         this.playerService = playerService;
-        this.userService = userService;
     }
 
     @GetMapping
@@ -56,12 +51,7 @@ public class PlayerRestController {
     @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<Player> create(@RequestBody @Valid Player player) throws URISyntaxException {
-        Player newPlayer = new Player();
-        BeanUtils.copyProperties(player, newPlayer, "id");
-        User user = userService.findCurrentUser();
-        newPlayer.setUser(user);
-        Player savedPlayer = this.playerService.savePlayer(newPlayer);
-
+        Player savedPlayer = this.playerService.createPlayer(player);
         return new ResponseEntity<>(savedPlayer, HttpStatus.CREATED);
     }
 
