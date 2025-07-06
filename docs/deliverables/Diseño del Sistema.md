@@ -19,7 +19,7 @@ En esta sección se incluye un diagrama UML de dominio que describe las clases a
 ### Diagrama de Capas (incluyendo Controladores, Servicios y Repositorios)
 En esta sección se proporciona un diagrama UML de clases que describe el conjunto de controladores, servicios y repositorios implementados.
 
-![Diagrama de Capas](images/DiagramaDeCapas.png)
+![Diagrama de capas](images/DiagramaDePaqueteDeCapas.png)
 
 ## Descomposición del tablero de juego en componentes
 
