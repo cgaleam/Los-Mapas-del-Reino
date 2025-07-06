@@ -8,11 +8,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundException;
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.UserService;
 
 @Service
 public class PlayerService {
     @Autowired
     private PlayerRepository playerRepository;
+    
+    @Autowired
+    private final UserService userService;
+
+    public PlayerService(UserService userService) {
+        this.userService = userService;
+    }
 
     @Autowired
     private PasswordEncoder encoder;
@@ -36,6 +44,14 @@ public class PlayerService {
     public Player savePlayer(Player player) throws DataAccessException {
         playerRepository.save(player);
         return player;
+    }
+
+    @Transactional
+    public Player createPlayer(Player player) {
+        Player newPlayer = new Player();
+        BeanUtils.copyProperties(player, newPlayer, "id");
+        newPlayer.setUser(userService.findCurrentUser());
+        return savePlayer(newPlayer);
     }
 
     @Transactional

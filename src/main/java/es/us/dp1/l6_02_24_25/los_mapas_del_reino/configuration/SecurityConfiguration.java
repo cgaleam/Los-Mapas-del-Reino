@@ -41,8 +41,6 @@ public class SecurityConfiguration {
 
 	@Autowired
 	DataSource dataSource;
-
-	private static final String ADMIN = "ADMIN";
 	
 
 	@Bean
