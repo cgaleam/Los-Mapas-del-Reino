@@ -346,11 +346,9 @@ Como jugador, quiero que se calculen automáticamente mis puntuaciones al final 
 #### H32+E1: Puntuaciones calculadas
 Como jugador, una vez terminada la partida, el juego ha hecho el cálculo pertinente de las puntuaciones según los criterios seleccionados al principio de la partida y los territorios colocados en el mapa.
 
-| 
 
-|-----|
-|Mockups (prototipos en formato imagen de baja fidelidad) de la interfaz de usuario del sistema|
-|Decripción de las interacciones concretas a realizar con la interfaz de usuario del sistema para lleva a cabo la historia. |
+Mockups (prototipos en formato imagen de baja fidelidad) de la interfaz de usuario del sistema
+Descripción de las interacciones concretas a realizar con la interfaz de usuario del sistema para lleva a cabo la historia.
 
 ## Diagrama conceptual del sistema
 
