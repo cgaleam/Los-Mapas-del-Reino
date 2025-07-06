@@ -107,6 +107,10 @@ public class MatchService {
 
         match.getPlayers().remove(player);
 
+        if (match.getCreator().getId().equals(player.getId())) {
+            match.setCreator(match.getPlayers().get(0));
+        }
+
         Board board = boardRepository.findByMatchIdAndPlayerId(matchId, playerId).orElse(null);
         if (board != null) {
             boardRepository.delete(board);
