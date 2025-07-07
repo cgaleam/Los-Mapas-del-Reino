@@ -26,20 +26,17 @@ En esta sección se proporciona un diagrama UML de clases que describe el conjun
 En esta sección procesaremos el tablero de juego (o los mockups si el tablero cambia en las distintas fases del juego). Etiquetaremos las zonas de cada una de las pantallas para identificar componentes a implementar. Para cada mockup se especificará el árbol de jerarquía de componentes, así como, para cada componente el estado que necesita mantener, las llamadas a la API que debe realizar y los parámetros de configuración global que consideramos que necesita usar cada componente concreto. 
 Por ejemplo, para la pantalla de visualización de métricas del usuario en un hipotético módulo de juego social:
 
-![Descomposición en componentes de la interfaz de la partida](images/board.png)
-
-  - Tablero – Componente principal de la interfaz de juego
-    - $\color{orange}{\textsf{NavBar – Barra de navegación lateral}}$
-      - $\color{aquamarine}{\textsf{[ NavButton - playerMatches ]. Muestra un botón de navegación que redirige a la lista de partidas del usuario.}}$
-      - $\color{lightskyblue}{\textsf{[ NavButton - statistics ]. Muestra un botón de navegación que redirige a las estadísticas del usuario.}}$
-      - $\color{red}{\textsf{[ NavButton - rules ]. Muestra un botón de navegación que muestra las reglas de la partida.}}$
-      - $\color{fuchsia}{\textsf{[ NavButton - profileList ]. Muestra un botón de navegación que redirige al perfil del usuario.}}$
-      - $\color{yellow}{\textsf{[ NavButton - logout ]. Muestra un botón de navegación para cerrar sesión.}}$
-    - $\color{orange}{\textsf{HexGrid. En este componente se muestra los hexágonos del tablero del juego.}}$
-    - $\color{purple}{\textsf{dices. Muestra los dados a lanzar, pueden mostrarse entre 1 y 5 dependiendo del número de jugadores y la situación de la partida.}}$
-    - $\color{blue}{\textsf{handleAssignTerritory. Este componente aplica el territorio seleccionado al hexágono seleccionado.}}$
-    - $\color{magenta}{\textsf{nextTurn. Este componente manda el turno al siguiente jugador. Se muestra cuando se han asignado tantos territorios como el número del dado seleccionado.}}$
-    - $\color{lightgreen}{\textsf{abandonarPartida. Este componente finaliza la partida y te redirige a la bienvenida del juego.}}$
+![Descomposición en componentes de la interfaz de la partida](<images/Tablero.png>)
+   - $\color{red}{\textsf{Tablero - Son las casillas hexagonales donde se colocan los territorios y se desarrolla la acción del juego.}}$
+   - $\color{magenta}{\textsf{Poder +/-  - Casillas hexagonales donde se aplica el poder de aumentar o disminuir en 1 la cantidad de territorios a colocar.}}$
+   - $\color{orange}{\textsf{Poder ? - Casilla hexagonal donde se aplica el poder de la interrogación, el cual consiste en recoger todos los puntos que lleva en el momento cuando se gasta, para después sumarlos al final de la partida.}}$
+   - $\color{blue}{\textsf{Dados - Son la forma en la que se eligen cuantos territorios se van a seleccionar y pueden ser de 1 a 5 dados depenndiendo del momento y jugadores que haya en la partida.}}$
+   - $\color{grey}{\textsf{Criterios - Son los distintos criterios con los que se va a jugar en la partida, los cuales marcarán como se hará el recuento de puntos. Existen 2 tipos de criterios A y B y dentro de ellos hay 6 posibles criterios por cada tipo. Al principio de la partida se escogen al azar dos criterios del tipo A y otros 2 del tipo B.}}$
+   - $\color{pink}{\textsf{Tiempo - El tiempo restante que tiene cada jugador por turno. Una vez agotado el tiempo el juego le echará de la partida.}}$
+   - $\color{green}{\textsf{Territorios - Desplegable con los 6 tipos de territorios que puedes asignar a la casilla donde vayas a colocar. Estos 6 territorios son: Montaña, Río, Castillo, Pueblo, Bosque y Pradera.}}$
+   - $\color{purple}{\textsf{Asignar - El botón que tiene como función asignar a la casilla escogida el territorio que hemos elegido en el desplegable.}}$
+   - $\color{lightblue}{\textsf{Pasar Turno - Botón con el que cada jugador pasa su turno una vez haya terminado el suyo, y así dar paso al siguiente jugador.}}$
+   - $\color{darkred}{\textsf{Abandonar Partida - Botón que sirve para salir de la partida y redirige al menú principal, este limpia el tablero y deja la partida con un jugador menos.}}$
 
 ## Documentación de las APIs
 Se considerará parte del documento de diseño del sistema la documentación generada para las APIs, que debe incluir como mínimo, una descripción general de las distintas APIs/tags  proporcionadas. Una descripción de los distintos endpoints y operaciones soportadas. Y la especificación de las políticas de seguridad especificadas para cada endpoint y operación. Por ejemplo: “la operación POST sobre el endpoint /api/v1/game, debe realizarse por parte de un usuario autenticado como Player”.
