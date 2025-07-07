@@ -2561,3 +2561,122 @@ Se podía dibujar en una casilla ya dibujada, restandóse el contador de número
 
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
 Con esta modificación, no se puede dibujar en una casilla ya dibujada y por tanto no se resta el contador de número de casillas a dibujar cuando se pulsa en una casilla ya dibujada.
+
+### Refactorización 13:
+En esta refactorización, hemos modificado ciertas líneas de código de la clase index del componente board en frontend, de la clase criterios del frontend y de BoardRestController del backend. Con ello, hemos logrado que no se pueda acceder al tablero de un jugador de una partida en curso estando registrado como un player que no corresponde con el jugador del tablero. Es decir, al tablero asociado a un player en un match solo puede acceder dicho player. Esto protege el get hacking ya que al intentar acceder a la url del tablero de un jugador estando registrado como un jugador distinto, aparece un mensaje indicando que no se puede acceder.
+
+#### Estado inicial del código
+En el código, solo se incluyen las funciones que han sido modificadas, añadidas o eliminadas.
+
+En index.js del componente board:
+
+```JavaScript
+ const fetchMatchData = async () => {
+        try {
+            const response = await fetch(`/api/v1/matches/${matchId}`, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+```
+En criterios.js del componente criterios:
+
+```JavaScript
+useEffect(() => {
+        async function checkBoard() {
+            try {
+                const response = await fetch(`/api/v1/boards/${matchId}/${playerId}`, {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${jwt}`,
+                        "Content-Type": "application/json"
+                    },
+                });
+```
+En BoardRestController.java del componente board en backend:
+
+```JavaScript
+@GetMapping("/{matchId}/{playerId}")
+    public ResponseEntity<Board> findBoardByMatchIdAndUserId(@PathVariable("matchId") Integer matchId,
+            @PathVariable("playerId") Integer userId) {
+
+        return new ResponseEntity<>(bs.findBoardByMatchIdAndUserId(matchId, userId), HttpStatus.OK);
+    }
+```
+
+#### Estado del código refactorizado
+
+En index.js del componente board:
+
+```JavaScript
+  const fetchMatchData = async () => {
+        try {
+            const response = await fetch(`/api/v1/matches/${matchId}`, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+
+        if (!response.ok) {
+            if (response.status === 403) {
+                alert("No tienes permisos para acceder a esta partida. Por favor, vuelve a iniciar sesión.");
+                navigate("/");
+                return;
+            }
+            console.error("Error al obtener los datos del match:", response.statusText);
+            return;
+        }
+
+```
+En criterios.js del componente criterios:
+
+```JavaScript
+ useEffect(() => {
+        async function checkBoard() {
+            try {
+                const response = await fetch(`/api/v1/boards/${matchId}/${playerId}`, {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${jwt}`,
+                        "Content-Type": "application/json"
+                    },
+                });
+
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(errorMessage);
+                }
+
+```
+En BoardRestController.java del componente board en backend:
+
+```JavaScript
+@GetMapping("/{matchId}/{playerId}")
+    public ResponseEntity<?> findBoardByMatchIdAndUserId(
+            @PathVariable("matchId") Integer matchId,
+            @PathVariable("playerId") Integer userId) {
+
+        Integer currentUserId = us.findCurrentUser().getId();
+
+        Optional<Match> matchOpt = matchRepository.findById(matchId);
+        if (matchOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        if (!currentUserId.equals(userId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No puedes acceder al tablero de otro jugador");
+        }
+
+        return new ResponseEntity<>(bs.findBoardByMatchIdAndUserId(matchId, userId), HttpStatus.OK);
+    }
+```
+
+#### Problema que nos hizo realizar la refactorización
+Se podía acceder al tablero de otro jugador poniendo la url del tablero en el navegador
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Con esta modificación, solo puede acceder al tablero el jugador asociado a ese tablero.
