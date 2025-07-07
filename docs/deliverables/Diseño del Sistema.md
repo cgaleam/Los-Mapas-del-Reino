@@ -399,31 +399,8 @@ Como grupo teníamos dudas en cuanto a la implementación de los dados y turnos 
 • Se hacen peticiones incluso cuando no hay cambios, lo cual empeora el rendimiento.
 • Las actualizaciones son más lentas y menos fluidas.
 
-### Decisión 9
-#### Descripción del problema:*
-Como grupo teníamos dudas en cuanto a la implementación del poder +/- 1 concretamente en el momento del turno de dibujar la casilla correspondiente al poder. Es decir, el número de casilla en el que se puede usar el poder. 
-
-Aclaración: Como se ha especificado en la decisión de diseño 7, el poder +/- 1 se utiliza en el mismo momento en el que se dibuja la casilla correspondiente al poder.
-
-#### Alternativas de solución evaluadas:
-
-*Alternativa 9.a*: La casilla del poder +/- 1 se puede dibujar en cualquier momento del turno. Es decir, si por ejemplo el jugador elige el dado con valor 3, puede dibujar la casilla del poder +/- 1 en cualquier momento del turno, tanto en la primera que dibuja, como en la segunda como en la tercera.
-
-*Ventajas:*
-• El poder se puede utilizar en cualquier momento del turno.
-
-*Inconvenientes:*
-• Error y dudas de como debería comportarse si se usa el poder para restar 1 en la última casilla que dibuja el jugador en el turno. Ya que debe restar en 1 el número de casillas que puede dibujar pero ya ha dibujado todas provocandose una incongruencia.
-• Mayor dificultad de implementación.
-
-*Alternativa 9.b*: La casilla del poder +/- 1 no se puede dibujar si es la última casilla que puede dibujar el jugador en ese turno. Es decir, si por ejemplo el jugador elige el dado con valor 3, puede dibujar la casilla del poder +/- 1 tanto en la primera que dibuja, como en la segunda pero no en la tercera casilla que dibuja ya que es la última que puede dibujar en el turno. Porque si el jugador ha dibujado 2 casillas y dibuja la tercera y ultima en la casilla del poder, se produce un conflicto en el caso de que quiera restar (ha dibujado 3 casillas y al restar pasa a tener que haber dibujado 2).
-
-*Ventajas:*
-• Mayor facilidad de implementación.
-• No puede ocurrir que use el poder para restar en el último momento del turno.
-
-*Inconvenientes:*
-• No se puede usar el poder en la última casilla que se va a dibujar en el turno.
+#### Justificación de la solución adoptada
+Finalmente, el grupo escogió la alternativa b ya que su implementación es más sencilla y además es una de las metodologías propuestas y explicadas en la asignatura. Por otro lado, no es necesario configurar el servidor del socket y es por tanto más sencillo. Con esta opción, cada jugador realiza un fetch cada cierto periodo de tiempo de los datos de la partida lo que mantiene consistentes los turnos y dados para todos los jugadores.
 
 ### Decisión 9
 #### Descripción del problema:*
@@ -454,9 +431,41 @@ Aclaración: Como se ha especificado en la decisión de diseño 7, el poder +/- 
 #### Justificación de la solución adoptada
 Finalmente, el grupo escogió la alternativa b ya que facilita la implementación y no se produce el caso en el que se reste 1 cuando ya se han colocado todas las casillas y por tanto no tendría efecto el uso ya que se han dibujado las casillas y no se pueden borrar. Esto soluciona la duda que teníamos acerca del comportamiento del juego si se da ese caso.
 
+### Decisión 10
+#### Descripción del problema:*
+Como grupo teníamos dudas respecto a las funciones disponibles para los usuarios con rol admin, en concreto acerca de si los administradores pueden jugar o no partidas.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa 10.a*: Los administradores pueden jugar partidas al igual que los usuarios con rol player.
+
+*Ventajas:*
+• Si un admin quiere jugar, no es necesario que se cree otro usuario con rol player.
+• Menor número de usuarios y cuentas ya que los admins pueden jugar y gestionar con el mismo usuario.
+• Facilita las pruebas ya que los admins pueden testear cambios de las partidas sin tener que cambiar de usuario.
+
+*Inconvenientes:*
+• Mezcla las funciones de cada rol difuminándose las responsabilidades y funciones de cada uno.
+• Posibles errores y conflictos de permisos.
+
+*Alternativa 10.b*: Los administradores no pueden jugar partidas, esta funcionalidad solo está disponible para usuarios con rol player.
+
+*Ventajas:*
+• Mayor coherencia ya que lo lógico que es que los únicos que pueden jugar partidas sean los players.
+• Mejor separación y diferenciación de roles, cada uno tiene su propia función y responsbilidad por separado.
+• Diseño e implementación más simple ya que permite ofrecer interfaces distintas dependiendo del rol.
+
+*Inconvenientes:*
+• Los admins deben tener otro usuario con rol player si quieren jugar partidas.
+• Mayor número de cuentas y usuarios.
+• Mayor dificultad para realizar pruebas relativas a las partidas ya que los admins deben iniciar sesión con un usuario con rol player.
+
+#### Justificación de la solución adoptada
+Finalmente, el grupo escogió la alternativa b ya que es la opción más lógica y que permite una mayor diferenciación entre roles. Con esto los roles quedan perfectamente separados y definidos, cada uno con sus propias funcionalidades disponibles exclusivamente para ese rol. Separar las funcionalidades disponibles para cada rol permite que el sistema mantenga una arquitectura más ordenada, con roles bien definidos y sin solapamiento de responsabilidades.
+
 ## Refactorizaciones aplicadas
 
-### Refactorización 1: 
+### Refactorización 1:
 En esta refactorización añadimos más funcionalidad al botón "Crear Partida" para ayudar a tener una mejor gestión de los jugadores, utilizando una lobby donde se encuentra el código generado, identifica la partida y permite que los jugadores se unan, ofreciendo un listado de estos.
 #### Estado inicial del código
 
@@ -2550,7 +2559,7 @@ Se podía dibujar en una casilla ya dibujada, restandóse el contador de número
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
 Con esta modificación, no se puede dibujar en una casilla ya dibujada y por tanto no se resta el contador de número de casillas a dibujar cuando se pulsa en una casilla ya dibujada.
 
-### Refactorización 13:
+### Refactorización 13
 En esta refactorización, hemos ajustado varias líneas de código en los controladores principales del backend para alinearlas con las buenas prácticas de la asignatura. Anteriormente, existía código que no debía estar presente en estas clases, así como relaciones con otras clases que no respetaban la separación de capas definida en la estructura de nuestro proyecto.
 
 #### Estado inicial del código
@@ -2726,4 +2735,123 @@ El principal problema que motivó la refactorización fue que los nuevos usuario
 
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
 La nueva versión del sistema asigna automáticamente el rol adecuado al usuario durante el proceso de registro, garantizando que pueda desempeñar las funciones correspondientes según su tipo. Esto permite que los nuevos jugadores (Player) puedan participar en partidas desde el inicio, mientras que los administradores (Admin) tienen acceso a las funcionalidades de gestión. Como resultado, el sistema es más funcional, coherente y acorde a los objetivos planteados, mejorando la experiencia de usuario y facilitando el mantenimiento del código.
+
+### Refactorización 15:
+En esta refactorización, hemos modificado ciertas líneas de código de la clase index del componente board en frontend, de la clase criterios del frontend y de BoardRestController del backend. Con ello, hemos logrado que no se pueda acceder al tablero de un jugador de una partida en curso estando registrado como un player que no corresponde con el jugador del tablero. Es decir, al tablero asociado a un player en un match solo puede acceder dicho player. Esto protege el get hacking ya que al intentar acceder a la url del tablero de un jugador estando registrado como un jugador distinto, aparece un mensaje indicando que no se puede acceder.
+
+#### Estado inicial del código
+En el código, solo se incluyen las funciones que han sido modificadas, añadidas o eliminadas.
+
+En index.js del componente board:
+
+```JavaScript
+ const fetchMatchData = async () => {
+        try {
+            const response = await fetch(`/api/v1/matches/${matchId}`, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+```
+En criterios.js del componente criterios:
+
+```JavaScript
+useEffect(() => {
+        async function checkBoard() {
+            try {
+                const response = await fetch(`/api/v1/boards/${matchId}/${playerId}`, {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${jwt}`,
+                        "Content-Type": "application/json"
+                    },
+                });
+```
+En BoardRestController.java del componente board en backend:
+
+```JavaScript
+@GetMapping("/{matchId}/{playerId}")
+    public ResponseEntity<Board> findBoardByMatchIdAndUserId(@PathVariable("matchId") Integer matchId,
+            @PathVariable("playerId") Integer userId) {
+
+        return new ResponseEntity<>(bs.findBoardByMatchIdAndUserId(matchId, userId), HttpStatus.OK);
+    }
+```
+
+#### Estado del código refactorizado
+
+En index.js del componente board:
+
+```JavaScript
+  const fetchMatchData = async () => {
+        try {
+            const response = await fetch(`/api/v1/matches/${matchId}`, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+            });
+
+        if (!response.ok) {
+            if (response.status= 403) {
+                alert("No tienes permisos para acceder a esta partida. Por favor, vuelve a iniciar sesión.");
+                navigate("/");
+                return;
+            }
+            console.error("Error al obtener los datos del match:", response.statusText);
+            return;
+        }
+
+```
+En criterios.js del componente criterios:
+
+```JavaScript
+ useEffect(() => {
+        async function checkBoard() {
+            try {
+                const response = await fetch(`/api/v1/boards/${matchId}/${playerId}`, {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${jwt}`,
+                        "Content-Type": "application/json"
+                    },
+                });
+
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(errorMessage);
+                }
+
+```
+En BoardRestController.java del componente board en backend:
+
+```JavaScript
+@GetMapping("/{matchId}/{playerId}")
+    public ResponseEntity<?> findBoardByMatchIdAndUserId(
+            @PathVariable("matchId") Integer matchId,
+            @PathVariable("playerId") Integer userId) {
+
+        Integer currentUserId = us.findCurrentUser().getId();
+
+        Optional<Match> matchOpt = matchRepository.findById(matchId);
+        if (matchOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        if (!currentUserId.equals(userId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No puedes acceder al tablero de otro jugador");
+        }
+
+        return new ResponseEntity<>(bs.findBoardByMatchIdAndUserId(matchId, userId), HttpStatus.OK);
+    }
+```
+
+#### Problema que nos hizo realizar la refactorización
+Se podía acceder al tablero de otro jugador poniendo la url del tablero en el navegador
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Con esta modificación, solo puede acceder al tablero el jugador asociado a ese tablero.
 

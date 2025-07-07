@@ -325,6 +325,7 @@ Como jugador, una vez terminada la partida, quiero que me aparezca el ganador o 
 |Mockups (prototipos de baja fidelidad en formato imagen) de la interfaz de usuario del sistema, elaborados en las fases iniciales del proyecto. Estos mockups tienen un carácter orientativo y pueden diferir del diseño final del producto.|
 |Decripción de las interacciones concretas a realizar con la interfaz de usuario del sistema para lleva a cabo la historia. |
 
+
 ## Diagrama conceptual del sistema
 
 Se deja un diagrama UML de clases que deja ilustrado de forma más clara las relaciones y atributos de cada clase.
