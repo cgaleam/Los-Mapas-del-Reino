@@ -90,16 +90,18 @@ Como administrador, quiero que el sistema me permita consultar y gestionar la in
 #### H6+E1: Consultar usuarios
 Como administrador, quiero que cuando pulse en el boton de jugadores registrados se me redirija a una pantalla con un listado de todos los usuarios que se han registrado.
 
+![H6+E1](images/H6+E1.jpg)
+
 ### H7: Crear usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/49]
 Como administrador, quiero que el sistema me permita poder crear usuarios para realizar pruebas o posibles necesidades futuras.
 
 ![H7](./images/H7.jpg)
 
 #### H7+E1: Crear usuario correctamenrte
-Como administrador, al crear un usuario con parámetros válidos, deberá crearse de manera correcta.
+Como administrador, al crear un jugador o admin con parámetros válidos, deberá crearse de manera correcta.
 
 #### H7-E1: Crear usuario incorrectamente
-Como administrador, al crear un usuario con parámetros no válidos, debera aparecer un error que indique que parámetros son los que impiden la creación del jugador.
+Como administrador, al crear un jugador o admin con parámetros no válidos, debera aparecer un error que indique que parámetros son los que impiden la creación del jugador.
 
 ### H8-(ISSUE#52): Actualizar usuario [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/52]
 Como administrador, quiero poder actualizar usuarios para mantener la información de la cuenta actualizada y reflejar cambios relevantes en los roles, permisos o datos personales de los usuarios.
@@ -120,13 +122,16 @@ Como administrador, quiero que el sistema me permita eliminar usuarios para que 
 #### H9+E1: Eliminar usuario correctamente
 Como administrador, al pulsar sobre el botón de eliminar usuario este se elimina correctamente de la base de datos de forma permanente.
 
+#### H9+E2: Eliminar usuario incorrectamente
+Como administrador, al pulsar sobre el botón de eliminar usuario sobre un admin o sobre el propio usuario este no se elimine e indique la razón por la que no se puede eliminar.
+
 ### H10-(ISSUE#55): Crear partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/55]
 Como jugador, quiero que el sistema me permita crear una partida para poder jugar.
 
 ![H10](./images/H10.jpg)
 
 #### H10+E1: Crear partida correctamente
-Como jugador, al pulsar sobre el botón de crear partida, aparece un formulario en el que se genera aleatoriamente el código de la partida y me redirige al lobby del juego donde se me mostrará como lider de la partida y podré realizar diferentes acciones como comenzar la partida, abandonarla y eliminarla.
+Como jugador, al pulsar sobre el botón de crear partida, aparecerá un lobby en el que yo, como jugador, seré el creador de ella, y el que tendrá la posibilidad de empezar, eliminar o abandonar la partida.
 
 ### H11-(ISSUE#): Visualizar mis partidas []
 Como jugador, quiero poder visualizar las partidas que he jugado anteriormente para poder llevar el recuento de cuantas partidas he jugado y con quien las he jugado.
@@ -134,31 +139,34 @@ Como jugador, quiero poder visualizar las partidas que he jugado anteriormente p
 ![H11](./images/H11.jpg)
 
 #### H11+E1: Visualizar partidas correctamente
-Como jugador, al pulsar sobre el botón de mis partidas se me redirige a una pantalla en la que se me muestran todas las partidas que he jugado anteriormente con los jugadores y la fecha de finalización.
+Como jugador, al pulsar sobre el botón de mis partidas se me redirige a una pantalla en la que se me muestran todas las partidas que he jugado con los jugadores, la fecha de inicio y finalización, y el estado de la partida. Si la partida no se ha terminado todavía aparecerá una fecha futura que al terminar la partida se ajustará.
 
 ### H12-(ISSUE#50): Visualizar partidas finalizadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/50]
 Como jugador, quiero que el sistema me permita visualizar las partidas finalizadas.
 
 ![H12](./images/H12.jpg)
 
-### H13-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
-Como jugador, quiero que el sistema me permita acceder a una partida.
+### H13-(ISSUE#51): Mostrar partidas en espera [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
+Como jugador quiero ver un listado con las partidas disponibles a las que me puedo unir.
 
-#### H13+E1: Acceder a la partida correctamente
-Como jugador, quiero que al poner el código de la partida que quiera jugar me añada a la partida que va a comenzar.
+### H14-(ISSUE#51): Acceder a la partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/51]
+Como jugador, quiero que el sistema me permita unirme a una partida.
 
-### H14-(ISSUE#56): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/56]
+#### H14+E1: Acceder a la partida correctamente
+Como jugador, quiero que al pinchar en el botón de Unirse a Partida aparezca  en el lobby al que me he unido con los jugadores que estaban en el listado y con la opción de abandonar la partida antes de que se inicie.
+
+### H15-(ISSUE#56): Visualizar partidas creadas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/56]
 Como administrador quiero que el sistema me permita visualizar todas las partidas creadas por los jugadores.
 
-![H14](./images/H14.jpg)
-
-### H14+E1: Visualizar partidas creadas correctamente
-Como administrador, al pulsar sobre el botón de partidas creadas se me redirige a una pantalla en la que se me muestran todas las partidas que se han creado con los jugadores y la fecha de creación.
-
-### H15-(ISSUE#57): Visualizar jugadores registrados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/57]
-Como administrador quiero que el sistema me permita visualizar todos los jugadores que se han registrado en el juego.
-
 ![H15](./images/H15.jpg)
+
+### H15+E1: Visualizar partidas en curso correctamente
+Como administrador, al pulsar sobre el botón de "Partidas en curso" se me redirige a una pantalla en la que se me muestran todas las partidas que se han creado con los jugadores, el creador de la partida y el estado de la partida.
+
+![H15+E1](./images/H15+E1.jpg)
+
+### H15+E2: Visualizar partidas terminadas correctamente
+Como administrador, al pulsar sobre el botón de "Partidas terminadas" se me redirige a una pantalla en la que se me muestran todas las partidas terminadas con los jugadores, las fechas de creación y finalización, el creador y el ganador o ganadores.
 
 ### H16-(ISSUE#58): Colocar casillas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/58]
 Como jugador, quiero poder colocar casillas para completar el mapa y con estas conseguir el mayor número de puntos posibles.
@@ -169,13 +177,13 @@ Como jugador, quiero poder colocar casillas para completar el mapa y con estas c
 Como jugador, al colocar la primera casilla de la primera ronda, se me permite colocarla correctamente en cualquier casilla del mapa, actualizando el mismo en la base de datos.
 
 #### H16+E2: Colocar primera casilla del resto de rondas
-Como jugador, al colocar el primer territorio del resto de rondas adyacente a alguna de las casillas colocadas previamente, se me permite colocarlo correctamente y se actualiza el mapa en la base de datos.
+Como jugador, al colocar el primer territorio del resto de rondas, esta tiene que estar adyacente a alguna de las casillas colocadas previamente, se me permite colocarlo correctamente y se actualiza el mapa en la base de datos.
 
 #### H16+E3: Colocar resto de casillas de cada ronda
-Como jugador al colocar el resto de casillas de cada ronda adyacente únicamente a alguna de las casillas previamente colocadas en la misma ronda, se me permite colocarla correctamente y se actualiza el mapa en la base de datos.
+Como jugador al colocar el resto de casillas de cada ronda adyacente únicamente a la última casilla previamente colocada en la misma ronda, se me permite colocarla correctamente y se actualiza el mapa en la base de datos.
 
 #### H16+E4: Colocación de casillas incorrecta durante la partida
-Como jugador, al colocar una casilla que no es la primera de la primera ronda sin que sea adyacente a alguna otra casilla, se me mostrará un mensaje de error y no se me permitirá colocarla.
+Como jugador, al colocar una casilla que no es la primera de la primera ronda sin que sea adyacente a la última casilla colocada, se me mostrará un mensaje de error y no se me permitirá colocarla.
 
 #### H16+E5: Colocación de casilla sobre otra casilla
 Como jugador, al colocar una casilla sobre otra casilla, se me mostrará un mensaje de error y no se me permitirá colocarla.
@@ -186,18 +194,23 @@ Como jugador, en el momento en el que el mapa está lo suficientemente lleno par
 ### H17-(ISSUE#84): Tirar dados [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/84]
 Como jugador, quiero poder tirar los dados para tomar decisiones durante la partida.
 
-#### H17.1: Determinación de objetivos de partida
-Como jugador, quiero poder tirar los dados para determinar cuales van a ser los objetivos de la partida.
+#### H17.1: Determinación de criterios de la partida
+Como jugador, quiero poder tirar los dados para determinar cuales van a ser los criterios de la partida.
 
-![H17-1](./images/H31.jpg)
+![H17](./images/H17.jpg)
 
-#### H17.1+E1: Determinación correcta de los objetivos
-Como jugador, al tirar 4 dados se determinan los 4 criterios de la partida, dos del sector A y dos del sector B, y se actualizan en la base de datos.
+#### H17.1+E1: Determinación correcta de los criterios
+Como jugador, quiero que al tirar 4 dados se determinan los 4 criterios de la partida, dos del sector A y dos del sector B, y, si no se repiten los mismos criterios de un tipo, se actualizan en la base de datos correctamente.
+
+#### H17.1+E2: Determinación incorrecta de los criterios
+Como jugador, quiero que al tirar 4 dados y se repitan los criterios de un mismo sector me salte un mensaje indicandome que no es posible, que vuelva a tirar el segundo dado para que el criterio sea diferente.
+
+![H17.1+E2](./images/H17.1+E2.jpg)
 
 #### H17.2: Determinar número de casillas
 Como jugador, quiero poder tirar los dados para determinar el número de casillas que voy a jugar en mi turno.
 
-![H17-2](./images/H19.jpg)
+![H17-2](./images/H17.2.jpg)
 
 #### H17.2+E1: Determinacion correcta del número de casillas
 Como jugador activo, una vez iniciada la partida, al tirar tantos dados como jugadores haya en la partida más uno, determino con el valor de los dados las opciones de cuantas casillas puedo colocar en mi turno.
@@ -208,57 +221,49 @@ Como jugador, quiero poder elegir, una vez se han tirado los dados, el dado que 
 ![H18](./images/H18.jpg)
 
 #### H18+E1: Elección de dados correcta (jugador activo)
-Como jugador, si en ese turno soy el jugador activo, puedo elegir cualquiera de los dados de la mesa, y ese es el número de casillas que se me permite colocar.
+Como jugador, quiero que si en ese turno soy el jugador activo, puedo elegir cualquiera de los dados de la mesa, y ese es el número de casillas que se me permite colocar.
 
 #### H18+E2: Elección de dados correcta (jugador pasivo)
-Como jugador, si en ese turno soy el jugador pasivo, puedo elegir entre cualquiera de los dados restantes, y ese será el número de casillas que se me permite colocar.
+Como jugador, quiero que si en ese turno soy el jugador pasivo, puedo elegir entre cualquiera de los dados restantes, y ese será el número de casillas que se me permite colocar.
 
 #### H18+E3: Descarte de dado (jugador activo)
-Como jugador, si soy el jugador activo y ya he elegido un dado, dicho dado no aparece como opción a elegir para los jugadores pasivos.
+Como jugador, quiero que si soy el jugador activo y ya he elegido un dado, dicho dado no aparezca como opción a elegir para los jugadores pasivos.
 
 #### H18+E4: Descarte de dado (jugador pasivo)
-Como jugador, si soy jugador pasivo y otro jugador ya ha elegido el dado que he elegido, no habrá problema, y ese será el número de casillas que pueda colocar en ese turno.
+Como jugador, quiero que si soy jugador pasivo y otro jugador ya ha elegido el dado que he elegido, no haya problema, y ese será el número de casillas que pueda colocar en ese turno.
 
 ### H19-(ISSUE#87): Elegir el tipo de casilla [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/87]
 Como jugador, quiero poder elegir, una vez tirados los dados, el tipo de territorio que quiero colocar en el mapa.
 
-![H19](./images/H19.jpg)
-
 #### H19+E1: Elección de casilla correcta
-Como jugador activo, al seleccionar el tipo de casilla que quiero colocar en el mapa en esa ronda, todas las casillas que coloque en esa ronda serán de ese tipo concreto.
+Como jugador activo, quiero que al seleccionar el tipo de casilla que quiero colocar en el mapa en esa ronda, todas las casillas que coloque en esa ronda sean de ese tipo concreto.
 
-#### H19+E2: Elección de casilla correcta
+#### H19+E2: Elección de casilla incorrecta
 Como jugador pasivo, quiero ser notificado del territorio que ha elegido el jugador activo y solo podré dibujar ese tipo de territorios en mi turno.
 
+![H19+E2](./images/H19+E2.jpg)
+
 #### H19+E3: Límite alcanzado de tipo de casilla
-Como jugador, si he alcanzado la cantidad posible de casillas que puedo elegir colocar al ser jugador activo, no se me da la opción de volver a elegirla en las rondas que falten de la partida.
+Como jugador, quiero que si he alcanzado la cantidad posible de casillas que puedo elegir colocar al ser jugador activo, no se me de la opción de volver a elegirla en las rondas que falten de la partida.
 
 ### H20-(ISSUE#103): Casillas especiales [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/103]
 Como jugador, quiero poder hacer uso de casillas especiales para disfrutar de ventajas que puedan ayudar a ganar la partida.
 
-![H20](./images/H20.jpg)
-
 #### H20+E1: Casilla de interrogación
-Como jugador, al colocar un terrirtorio en la casilla de interrogación, se me permite elegir uno de los criterios de puntuación y calcular al momento mi puntuación actual en base a uno de los criterios de la partida y dicha puntuación se sumará a mi puntuación final.
+Como jugador, quiero que al colocar un terrirtorio en la casilla de interrogación, se calcule al momento mi puntuación actual en base a los criterios de la partida y dicha puntuación se sume a mi puntuación final.
 
 ![H20-1](./images/H20-1.jpg)
 
 #### H20+E2: Casilla de +1/-1
-Como jugador, al colocar un territorio en la casilla de +1/-1, se me permite acumular la opción de añadir o quitar 1 al dado que elija en cualquier turno.
+Como jugador, quiero que al colocar un territorio en la casilla de +1/-1, se me permita añadir o quitar 1 al dado que elija en ese turno.
 
 ![H20-2](./images/H20-1.jpg)
 
 #### H20+E3: Sobrepasar el límite inferior
 Como jugador, si intento hacer uso de uno o varios poderes para poder colocar menos de una casilla, el juego no me permite realizar dicha acción, limitando el número de territorios a 1.
 
-### H21-(ISSUE#61): Pantalla de inicio [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/61]
-Como usuario, quiero poder visualizar una pantalla de inicio para poder acceder a las diferentes opciones y que me sirva de guía para saber qué puedo hacer en el juego.
-
-![H21](./images/H21.jpg)
-
-#### H21+E1: Pantalla de inicio completa
-Como usuario, quiero que al acceder a la pantalla de inicio se muestren opciones de inicio de sesión y registro.
-
+### H21-(ISSUE#61): Mostrar Reglas [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/61]
+Como usuario, quiero poder visualizar un enlace en el menú de navegación para poder acceder a las reglas del juego y que me sirva de guía para saber qué puedo hacer en el juego.
 
 ### H22-(ISSUE#99): Salir de partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/99]
 Como jugador, quiero poder salirme de una partida que aún no haya comenzado para poder unirme a otra o simplemente no jugar.
@@ -279,77 +284,45 @@ Como jugador, al pulsar sobre el botón de eliminar partida se elimina correctam
 ### H24-(ISSUE#82): Crear tablero [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/82]
 Como jugador, quiero poder crear y ver un tablero único para poder jugar una partida.
 
-![H24](./images/H24.jpg)
-
 #### H24+E1: Crear tablero correctamente
-Como creador, al tirar los dados que determinan los criterios, puedo crear correctamente mi tablero personal y dar la orden al resto de jugadores para que creen el suyo.
+Como jugador, quiero que al tirar los dados que determinan los criterios, puedo crear correctamente mi tablero personal y dar la orden al resto de jugadores para que creen el suyo.
 
-### H25-(ISSUE#105): Anunciar casilla [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/105]
-Como jugador, quiero poder anunciar una casilla para que el resto de jugadores sepan cual es la que se tiene que colocar en esa ronda.
+### H25-(ISSUE#93): Pasar turno [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/93]
+Como jugador, quiero poder pasar mi turno una vez que haya colocado todas las casillas que me corresponden en esa ronda.
 
 ![H25](./images/H25.jpg)
 
-#### H25+E1: Casilla anunciada establecida
-Como jugador, una vez se ha anunciado la casilla, los demás jugadores saben que casilla es la determinada para colocar en dicho turno.
+#### H25+E1: Turno finalizado correctamente
+Como jugador, quiero que al colocar todas las casillas que me corresponden en una ronda se me impide colocar más casillas y se me da la opción de pasar mi turno.
 
-### H26-(ISSUE#93): Terminar turno [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/93]
-Como jugador, quiero poder terminar mi turno una vez que haya colocado todas las casillas que me corresponden en esa ronda.
-
-![H26](./images/H26.jpg)
-
-#### H26+E1: Turno finalizado correctamente
-Como jugador, al colocar todas las casillas que me corresponden en una ronda se me impide colocar más casillas y se me da la opción de terminar mi turno.
-
-### H27-(ISSUE#115): Avanzar de ronda [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/115]
+### H26-(ISSUE#115): Avanzar de ronda [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/115]
 Como jugador, quiero poder avanzar de ronda una vez que todos los jugadores hayan terminado su turno y solo quede un dado.
 
-#### H27+E1: Ronda avanzada correctamente
-Como jugador, al colocar todas las casillas que me corresponden en mi turno se me impide colocar más casillas y se me da la opción de terminar mi turno. Si soy el último jugador antes de que cambie el jugador activo y solo queda 1 dado, se pasa a la siguiente ronda y por tanto se vuelven a lanzar tantos dados como número de jugadores haya en la partida + 1.
+#### H26+E1: Ronda avanzada correctamente
+Como jugador, quiero que al colocar todas las casillas que me corresponden en mi turno se me impida colocar más casillas y se me de la opción de terminar mi turno. Si soy el último jugador antes de que cambie el jugador activo y solo queda 1 dado, se pasa a la siguiente ronda y por tanto se vuelven a lanzar tantos dados como número de jugadores haya en la partida + 1.
 
-### H28-(ISSUE#107): Finalizar partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/107]
+### H27-(ISSUE#107): Finalizar partida [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/107]
 Como jugador, quiero poder finalizar la partida una vez que se hayan cumplido las condiciones de finalización de la partida.
 
-![H28](./images/H28.jpg)
-
-#### H28+E1: Finalización de partida
+#### H27+E1: Finalización de partida
 Como jugador, si hay uno o varios jugadores que no han podido colocar los territorios seleccionados y los demás jugadores que si podían ya han terminado su turno, se me permite finalizar la partida cuando el siguiente jugador activo lanza los dados.
 
-### H29-(ISSUE#): Advertencias durante el juego []
-Como jugador, quiero poder recibir advertencias durante el juego para saber si estoy haciendo algo incorrecto.
+### H28-(ISSUE#): Advertencias durante el juego []
+Como jugador, quiero poder recibir mensajes por parte del juego para saber si estoy haciendo algo incorrecto.
 
-![H29](./images/H29.jpg)
+### H29-(ISSUE#): Visualizar puntuaciones []
+Como jugador, quiero que al finalizar la partida se me muestre un resumen con mi puntuación final.
 
-#### H29+E1: Aparición de advertencias
-Como jugador, si he realizado una acción incorrecta, el sistema me avisa mediante una advertencia.
-
-### H30-(ISSUE#): Visualizar partidas en curso []
-Como administrador, quiero poder visualizar las partidas en curso para llevar un seguimiento de las partidas que se están jugando. Incluyendo el creador de la misma y los jugadores que están participando.
+### H30-(ISSUE#): Cálculo de puntuaciones [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/91]
+Como jugador, quiero que se calculen automáticamente mis puntuaciones al final de la partida y en base a los criterios establecidos previamente.
 
 ![H30](./images/H30.jpg)
 
-#### H30+E1: Visualizar partidas en curso correctamente
-Como administrador, al pulsar sobre el botón de partidas en curso se me redirige a una pantalla en la que se me muestran todas las partidas que se están jugando actualmente con los jugadores que están participando.
+#### H31: Visualizar ganadores []
+Como jugador, una vez terminada la partida, quiero que me aparezca el ganador o ganadores de la partida en un recuadro final.
 
-### H31-(ISSUE#): Visualizar puntuaciones []
-Como jugador, quiero poder visualizar las puntuaciones de cada uno de los jugadores al terminar la partida para saber quien ha ganado.
 
-![H31](./images/H31-32-33.jpg)
-
-#### H31+E1: Visualización de puntuacion correcta
-Como jugador, al finalizar la partida se me muestra un resumen con tu puntuación final.
-
-### H32-(ISSUE#): Cálculo de puntuaciones [https://github.com/gii-is-DP1/DP1-2024-2025--l6-02/issues/91]
-Como jugador, quiero que se calculen automáticamente mis puntuaciones al final de la partida y en base a los criterios establecidos previamente.
-
-![H32](./images/H31-32-33.jpg)
-
-#### H32+E1: Puntuaciones calculadas
-Como jugador, una vez terminada la partida, el juego ha hecho el cálculo pertinente de las puntuaciones según los criterios seleccionados al principio de la partida y los territorios colocados en el mapa.
-
-| 
-
-|-----|
-|Mockups (prototipos en formato imagen de baja fidelidad) de la interfaz de usuario del sistema|
+|Mockups (prototipos de baja fidelidad en formato imagen) de la interfaz de usuario del sistema, elaborados en las fases iniciales del proyecto. Estos mockups tienen un carácter orientativo y pueden diferir del diseño final del producto.|
 |Decripción de las interacciones concretas a realizar con la interfaz de usuario del sistema para lleva a cabo la historia. |
 
 ## Diagrama conceptual del sistema
