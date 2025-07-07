@@ -3,6 +3,9 @@ package es.us.dp1.l6_02_24_25.los_mapas_del_reino.match;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.board.Criteria;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.model.BaseEntity;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
@@ -32,6 +35,7 @@ public class Match extends BaseEntity{
     joinColumns = @JoinColumn(name="match_id"),
     inverseJoinColumns = @JoinColumn(name="player_id")
     )
+    @OnDelete(action = OnDeleteAction.CASCADE)
     public List<Player> players;
 
     @Enumerated(EnumType.STRING)
@@ -43,6 +47,7 @@ public class Match extends BaseEntity{
 
     @ManyToOne(optional=false)
     @JoinColumn(name = "creator_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     Player creator;
 
     @ManyToMany
@@ -50,6 +55,7 @@ public class Match extends BaseEntity{
     joinColumns = @JoinColumn(name = "match_id"), 
     inverseJoinColumns = @JoinColumn(name = "player_id")
     )
+    @OnDelete(action = OnDeleteAction.CASCADE)
     List<Player> winners;
 
     @Enumerated(EnumType.STRING)

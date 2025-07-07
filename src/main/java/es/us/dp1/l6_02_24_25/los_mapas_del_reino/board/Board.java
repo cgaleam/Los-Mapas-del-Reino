@@ -1,15 +1,11 @@
 package es.us.dp1.l6_02_24_25.los_mapas_del_reino.board;
 
-import java.util.List;
-
-
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.match.Match;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.model.BaseEntity;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
-import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
@@ -29,6 +25,7 @@ public class Board extends BaseEntity {
     private Match match;
     
     @OneToOne
+    @OnDelete(action = OnDeleteAction.CASCADE)
     Player player;
 
     @Min(0)

@@ -1,5 +1,7 @@
 package es.us.dp1.l6_02_24_25.los_mapas_del_reino.board;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -34,8 +36,6 @@ import es.us.dp1.l6_02_24_25.los_mapas_del_reino.match.MatchRepository;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerRepository;
 import org.springframework.web.context.WebApplicationContext;
-import static org.mockito.Mockito.reset;
-import static org.mockito.Mockito.when;
 
 
 @SpringBootTest
@@ -217,4 +217,74 @@ public class BoardRestControllerTest {
         mockMvc.perform(delete("/api/v1/boards/{boardId}", 1))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    public void testUpdateBoardScoreSuccess() throws Exception {
+        Integer boardId = 1;
+        Integer newScore = 100;
+        Board existingBoard = new Board();
+        existingBoard.setId(boardId);
+        existingBoard.setScore(50);
+    
+        Board updatedBoard = new Board();
+        updatedBoard.setId(boardId);
+        updatedBoard.setScore(newScore);
+    
+        BoardDTO boardDTO = new BoardDTO();
+        boardDTO.setScore(newScore);
+    
+        when(boardRepository.findById(boardId)).thenReturn(Optional.of(existingBoard));
+        when(boardRepository.save(any(Board.class))).thenReturn(updatedBoard);
+    
+        
+        mockMvc.perform(put("/api/v1/boards/{boardId}/score", boardId)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(boardDTO)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(boardId))
+            .andExpect(jsonPath("$.score").value(newScore));
+    
+       
+        verify(boardRepository).findById(boardId);
+        verify(boardRepository).save(any(Board.class));
+    }
+
+    @Test
+    public void testUpdateBoardScoreNotFound() throws Exception {
+        Integer boardId = 999;
+        BoardDTO boardDTO = new BoardDTO();
+        boardDTO.setScore(100);
+    
+        when(boardRepository.findById(boardId)).thenReturn(Optional.empty());
+    
+    
+        mockMvc.perform(put("/api/v1/boards/{boardId}/score", boardId)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(boardDTO)))
+            .andExpect(status().isNotFound());
+    
+    
+        verify(boardRepository).findById(boardId);
+        verify(boardRepository, never()).save(any(Board.class));
+}
+
+    @Test
+    public void testEqualsAndHashCodeBoardDTO() {
+        BoardDTO dto1 = new BoardDTO(1, 2, 100, "A1", "A2", "B1", "B2");
+        BoardDTO dto2 = new BoardDTO(1, 2, 100, "A1", "A2", "B1", "B2");
+
+        assertEquals(dto1, dto2);
+        assertEquals(dto1.hashCode(), dto2.hashCode());
+    }
+
+    @Test
+    public void testToStringBoardDTO() {
+        BoardDTO dto = new BoardDTO(1, 2, 100, "A1", "A2", "B1", "B2");
+        String str = dto.toString();
+        assertTrue(str.contains("playerId=1"));
+        assertTrue(str.contains("matchId=2"));
+}
+
+
+    
 }

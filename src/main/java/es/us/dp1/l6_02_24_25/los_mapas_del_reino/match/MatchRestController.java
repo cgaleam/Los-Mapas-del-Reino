@@ -1,9 +1,6 @@
 package es.us.dp1.l6_02_24_25.los_mapas_del_reino.match;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -19,8 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ConflictException;
-import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundException;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerService;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.UserService;
@@ -46,59 +41,20 @@ public class MatchRestController {
 
     @GetMapping
     public ResponseEntity<List<Match>> findAll() {
-        return new ResponseEntity<>((List<Match>) matchService.findAllMatches(), HttpStatus.OK);
+        return new ResponseEntity<>(matchService.findAllMatches(), HttpStatus.OK);
     }
 
     @GetMapping("{matchId}")
     public ResponseEntity<?> findMatchById(@PathVariable("matchId") int matchId) {
-        Optional<Match> matchOptional = matchService.findMatchWithPlayersById(matchId);
-
-        if (matchOptional.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-
-        Match match = matchOptional.get();
-
-        Integer userId = userService.findCurrentUser().getId();
-        System.out.println("Usuario actual: " + userId);
-
-        boolean jugadorEnPartida = match.getPlayers().stream()
-                .anyMatch(player -> player.getUser().getId().equals(userId));
-
-        if (!jugadorEnPartida) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body("No tienes permiso para acceder a esta partida");
-        }
-
-        return ResponseEntity.ok(match);
+        return matchService.getMatchByIdWithAccessCheck(matchId, userService.findCurrentUser().getId());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<Match> createMatch() {
-        Match match = new Match();
         Integer userId = userService.findCurrentUser().getId();
         Player player = playerService.findPlayerByUserId(userId);
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-        match.setPlayers(players);
-        match.setState(MatchState.CREATED);
-        match.setCreator(player);
-        match.setWinners(new ArrayList<>());
-        match.setStartDate(LocalDateTime.now());
-        match.setFinishDate(null);
-        match.setCriteriaA1(null);
-        match.setCriteriaA2(null);
-        match.setCriteriaB1(null);
-        match.setCriteriaB2(null);
-        match.setCurrentActivePlayer(0);
-        match.setCurrentPlayerTurn(0);
-        match.setDice(new ArrayList<>());
-        match.setRound(0);
-        match.setIsLastRound(false);
-        match.setIsLastTurn(false);
-        match.setTerritory(null);
-        matchService.save(match);
+        Match match = matchService.createMatch(player);
         return new ResponseEntity<>(match, HttpStatus.CREATED);
     }
 
@@ -109,29 +65,12 @@ public class MatchRestController {
 
     @PutMapping("/{matchId}/finish")
     public ResponseEntity<Void> finishMatch(@PathVariable Integer matchId) {
-        Optional<Match> matchOptional = matchService.findMatchById(matchId);
-        if (matchOptional.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-        try {
-            matchService.finishMatch(matchId);
-            return ResponseEntity.ok().build();
-        } catch (ResourceNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-        }
+        return matchService.handleFinishMatch(matchId);
     }
 
     @GetMapping("/created")
     public ResponseEntity<List<Match>> findCreatedMatches() {
-        List<Match> matches = matchService.findCreatedMatches();
-        List<Match> filteredMatches = matches.stream()
-                .filter(match -> !match.getPlayers().isEmpty())
-                .toList();
-        return new ResponseEntity<>(filteredMatches, HttpStatus.OK);
+        return new ResponseEntity<>(matchService.getFilteredCreatedMatches(), HttpStatus.OK);
     }
 
     @GetMapping("/started")
@@ -147,11 +86,9 @@ public class MatchRestController {
     @PutMapping("/join/{matchId}")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Match> joinMatch(@PathVariable("matchId") Integer matchId) {
-        Match match = matchService.findMatchById(matchId).get();
         Integer userId = userService.findCurrentUser().getId();
         Player player = playerService.findPlayerByUserId(userId);
-        matchService.addPlayerToMatch(match.getId(), player.getId());
-        matchService.save(match);
+        Match match = matchService.joinMatch(matchId, player);
         return new ResponseEntity<>(match, HttpStatus.OK);
     }
 
@@ -161,7 +98,6 @@ public class MatchRestController {
         Integer userId = userService.findCurrentUser().getId();
         Player player = playerService.findPlayerByUserId(userId);
         Match updatedMatch = matchService.removePlayerFromMatch(matchId, player.getId());
-
         return new ResponseEntity<>(updatedMatch, HttpStatus.OK);
     }
 
@@ -175,9 +111,7 @@ public class MatchRestController {
     @PutMapping("/start/{matchId}")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Match> startMatch(@PathVariable("matchId") Integer matchId) {
-        Match match = matchService.findMatchById(matchId).get();
-        match.setState(MatchState.STARTED);
-        matchService.save(match);
+        Match match = matchService.startMatch(matchId);
         return new ResponseEntity<>(match, HttpStatus.OK);
     }
 
@@ -186,54 +120,8 @@ public class MatchRestController {
             @PathVariable Integer matchId,
             @RequestBody MatchUpdateRequest updateRequest) {
 
-        Match match = matchService.findMatchById(matchId)
-                .orElseThrow(() -> new ResourceNotFoundException("Match", "ID", matchId));
-
         Integer userId = userService.findCurrentUser().getId();
-        boolean esJugador = match.getPlayers().stream().anyMatch(p -> p.getUser().getId().equals(userId));
-
-        if (!esJugador) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
-        }
-
-        if (!match.getVersion().equals(updateRequest.getVersion())) {
-            throw new ConflictException("Concurrent modification of Match! Reload first!");
-        }
-
-        try {
-            if (updateRequest.getCurrentActivePlayer() != null) {
-                match.setCurrentActivePlayer(updateRequest.getCurrentActivePlayer());
-            }
-
-            if (updateRequest.getCurrentPlayerTurn() != null) {
-                match.setCurrentPlayerTurn(updateRequest.getCurrentPlayerTurn());
-            }
-
-            if (updateRequest.getDice() != null) {
-                match.setDice(updateRequest.getDice());
-            }
-            if (updateRequest.getRound() != null) {
-                match.setRound(updateRequest.getRound());
-            }
-
-            if (updateRequest.getIsLastRound() != null) {
-                match.setIsLastRound(updateRequest.getIsLastRound());
-            }
-
-            if (updateRequest.getIsLastTurn() != null) {
-                match.setIsLastTurn(updateRequest.getIsLastTurn());
-            }
-            if (updateRequest.getTerritory() != null) {
-                match.setTerritory(updateRequest.getTerritory());
-            }
-
-            matchService.save(match);
-
-            return ResponseEntity.ok(match);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        return matchService.updateMatch(matchId, updateRequest, userId);
     }
 
     @GetMapping("/{matchId}/winners")
@@ -244,8 +132,7 @@ public class MatchRestController {
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null); // Error genérico
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
     }
-
 }
