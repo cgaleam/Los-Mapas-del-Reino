@@ -51,10 +51,10 @@ public class MatchRestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<Match> createMatch() {
+    public ResponseEntity<Match> createMatch(@RequestBody MatchCreateRequest createRequest) {
         Integer userId = userService.findCurrentUser().getId();
         Player player = playerService.findPlayerByUserId(userId);
-        Match match = matchService.createMatch(player);
+        Match match = matchService.createMatch(player, createRequest);
         return new ResponseEntity<>(match, HttpStatus.CREATED);
     }
 

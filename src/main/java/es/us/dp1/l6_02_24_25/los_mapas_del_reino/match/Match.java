@@ -84,6 +84,9 @@ public class Match extends BaseEntity{
   
     private String territory;
 
+    @Enumerated(EnumType.STRING)
+    private MatchMode mode;
+
     @Version
     private Integer version;
 }

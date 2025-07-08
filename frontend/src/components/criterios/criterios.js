@@ -207,7 +207,7 @@ export default function Criterios() {
         const boardRequest = {
             matchId: matchId,
             playerId: playerId,
-            criteriaA1: criteriaA1, // Solo se envía si eres el primero
+            criteriaA1: criteriaA1,
             criteriaA2: criteriaA2,
             criteriaB1: criteriaB1,
             criteriaB2: criteriaB2,

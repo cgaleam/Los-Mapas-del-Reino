@@ -76,7 +76,7 @@ export default function MatchList() {
                             <th style={{
                                 padding: '15px',
                                 fontSize: '22px', // Aumentar tamaño de letra en encabezados
-                                textAlign: 'left',
+                                textAlign: 'center',
                                 borderBottom: '2px solid gray'
                             }}>
                                 Jugadores
@@ -84,7 +84,7 @@ export default function MatchList() {
                             <th style={{
                                 padding: '15px',
                                 fontSize: '22px',
-                                textAlign: 'left',
+                                textAlign: 'center',
                                 borderBottom: '2px solid gray'
                             }}>
                                 Creador
@@ -92,7 +92,7 @@ export default function MatchList() {
                             <th style={{
                                 padding: '15px',
                                 fontSize: '22px',
-                                textAlign: 'left',
+                                textAlign: 'center',
                                 borderBottom: '2px solid gray'
                             }}>
                                 Restantes
@@ -100,7 +100,15 @@ export default function MatchList() {
                             <th style={{
                                 padding: '15px',
                                 fontSize: '22px',
-                                textAlign: 'left',
+                                textAlign: 'center',
+                                borderBottom: '2px solid gray'
+                            }}>
+                                Velocidad
+                            </th>
+                            <th style={{
+                                padding: '15px',
+                                fontSize: '22px',
+                                textAlign: 'center',
                                 borderBottom: '2px solid gray'
                             }}>
                                 Acción
@@ -131,6 +139,11 @@ export default function MatchList() {
                                         padding: '15px',
                                     }}>
                                         {4 - match.players.length}
+                                    </td>
+                                    <td style={{
+                                        padding: '15px',
+                                    }}>
+                                        {match.mode}
                                     </td>
                                     <td style={{
                                         padding: '15px',
