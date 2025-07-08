@@ -122,24 +122,6 @@ export default function UserEditAdmin() {
               </small>
             )}
           </div>
-          <Label for="authority" className="custom-form-input-label">
-            Authority
-          </Label>
-          <div className="custom-form-input">
-            <Input
-              type="select"
-              name="authority"
-              id="authority"
-              value={user.authority?.id || ""}
-              onChange={handleChange}
-              className="custom-input"
-              required
-              disabled={!!user.id}
-            >
-              <option value="">None</option>
-              {authOptions}
-            </Input>
-          </div>
           <div className="custom-button-row">
             <button className="auth-button">Guardar</button>
             <Link
