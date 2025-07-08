@@ -14,7 +14,7 @@ export default function Home() {
     const [isInMatch, setIsInMatch] = useState(false);
     const [matchId, setMatchId] = useState(null);
     const [playerId, setPlayerId] = useState(null);
-    const [matchStatus, setMatchStatus] = useState(null);    
+    const [matchStatus, setMatchStatus] = useState(null);
     const [isLoadingMatch, setIsLoadingMatch] = useState(true);
 
     const checkIfInMatch = async () => {
@@ -62,8 +62,8 @@ export default function Home() {
             match.players.some((player) => player.user.id === user.id)
         );
         if (activeMatch) {
-            setIsInMatch(true); 
-            setMatchId(activeMatch.id); 
+            setIsInMatch(true);
+            setMatchId(activeMatch.id);
             setPlayerId(activeMatch.players.find((player) => player.user.id === user.id).id);
             setMatchStatus(activeMatch.state);
             console.log(`Usuario en partida activa con ID: ${activeMatch.id}`);
@@ -74,9 +74,9 @@ export default function Home() {
         }
         setIsLoadingMatch(false);
     };
-    
 
-    const crearLobby = async () => {
+
+    const crearLobby = async (mode) => {
         if (!user.username) {
             alert('Por favor, ingresa tu nombre de usuario.');
             return;
@@ -85,27 +85,30 @@ export default function Home() {
             alert('No estás autenticado. Por favor, inicia sesión.');
             return;
         }
-    
-            const response = await fetch(`/api/v1/matches`, {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${jwt}`,
-                    "Content-Type": "application/json"
-                },
-            });
-            
-    
-            if (!response.ok) {
-                throw new Error('Error al crear la partida');
-            }
-    
-            const matchData = await response.json();
-            const matchId = matchData.id; 
-    
-            navigate(`/lobbies/${matchId}`);
-        
+
+        const response = await fetch(`/api/v1/matches`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${jwt}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                mode: mode
+            })
+        });
+
+
+        if (!response.ok) {
+            throw new Error('Error al crear la partida');
+        }
+
+        const matchData = await response.json();
+        const matchId = matchData.id;
+
+        navigate(`/lobbies/${matchId}`);
+
     };
-    
+
 
     useEffect(() => {
         const jwt = JSON.parse(window.localStorage.getItem("jwt"));
@@ -120,16 +123,16 @@ export default function Home() {
             alert('Por favor, ingresa tu nombre de usuario.');
             return;
         }
-        
+
         navigate('/matchList');
     };
 
     const handleReconectar = async () => {
         if (!matchStatus) {
-        alert("Aún no se ha cargado el estado de la partida. Intenta de nuevo en unos segundos.");
-        console.warn("matchStatus aún no está definido al reconectar.");
-        return;
-    }
+            alert("Aún no se ha cargado el estado de la partida. Intenta de nuevo en unos segundos.");
+            console.warn("matchStatus aún no está definido al reconectar.");
+            return;
+        }
 
         console.log("Reconectando a la partida..." + matchStatus);
         if (matchStatus === "CREATED") {
@@ -198,9 +201,9 @@ export default function Home() {
                 {isLoggedIn && !isAdmin && (
                     <div className="buttons-container">
                         {isInMatch ? (
-                        <div>
-                            <p>Ya estás en una partida</p>
-                            
+                            <div>
+                                <p>Ya estás en una partida</p>
+
                                 <button
                                     onClick={handleReconectar}
                                     className="start-match-button"
@@ -208,19 +211,31 @@ export default function Home() {
                                 >
                                     Reconectar a partida
                                 </button>
-                            
-                        </div>
-                    ) : (
-                        <>
-                            <button onClick={crearLobby} className="btn-crear">
-                                Crear Partida
-                            </button>
-                            <button onClick={handleUnirmePartida} className="btn-unirme">
-                                Unirme a Partida
-                            </button>
-                        </>
-                    )}
-                </div>
+
+                            </div>
+                        ) : (
+                            <>
+                                <p style={{ textAlign: "center", fontSize: "20px", marginBottom: "-10px" }}>¡Crea o únete a una partida!</p>
+                                <div style={{ display: "flex", gap: "6px", justifyContent: "center", marginTop: "0" }}>
+                                    <button onClick={() => {crearLobby("SLOW")}} className="btn-crear">
+                                        Lento
+                                    </button>
+                                    <button onClick={() => {crearLobby("STANDARD")}} className="btn-crear">
+                                        Estándar
+                                    </button>
+                                    <button onClick={() => {crearLobby("FAST")}} className="btn-crear">
+                                        Rápido
+                                    </button>
+                                </div>
+                                <p style={{ textAlign: "center", fontSize: "20px", marginBottom: "-10px" }}>También puedes unirte a una partida ya creada</p>
+                                <div style={{ display: "flex", gap: "6px", justifyContent: "center", marginBottom: "1px" }}>
+                                    <button onClick={handleUnirmePartida} className="btn-unirme">
+                                        Unirme a Partida
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </div>
                 )}
 
                 {isAdmin && (
