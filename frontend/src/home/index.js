@@ -215,7 +215,7 @@ export default function Home() {
                             </div>
                         ) : (
                             <>
-                                <p style={{ textAlign: "center", fontSize: "20px", marginBottom: "-10px" }}>¡Crea o únete a una partida!</p>
+                                <p style={{ textAlign: "center", fontSize: "20px", marginBottom: "-10px" }}>¡Elige la velocidad de la partida!</p>
                                 <div style={{ display: "flex", gap: "6px", justifyContent: "center", marginTop: "0" }}>
                                     <button onClick={() => {crearLobby("SLOW")}} className="btn-crear">
                                         Lento
