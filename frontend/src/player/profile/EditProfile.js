@@ -211,6 +211,11 @@ export default function EditProfile() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                 />
+                {user.id && (
+                  <small className="text-muted">
+                    Deja en blanco para mantener la contraseña actual
+                  </small>
+                )}
               </>
             )}
 
