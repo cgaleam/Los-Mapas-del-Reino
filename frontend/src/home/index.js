@@ -230,7 +230,7 @@ export default function Home() {
                                 <p style={{ textAlign: "center", fontSize: "20px", marginBottom: "-10px" }}>También puedes unirte a una partida ya creada</p>
                                 <div style={{ display: "flex", gap: "6px", justifyContent: "center", marginBottom: "1px" }}>
                                     <button onClick={handleUnirmePartida} className="btn-unirme">
-                                        Unirme a Partida
+                                        Listado de partidas
                                     </button>
                                 </div>
                             </>
