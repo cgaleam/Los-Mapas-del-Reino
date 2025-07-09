@@ -136,7 +136,7 @@ public class PlayerRestControllerTest {
         savedPlayer.setUser(user);
 
         when(userService.findCurrentUser()).thenReturn(user);
-        when(playerService.savePlayer(any(Player.class))).thenReturn(savedPlayer);
+        when(playerService.createPlayer(any(Player.class))).thenReturn(savedPlayer);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/players")
             .contentType(MediaType.APPLICATION_JSON)

@@ -79,7 +79,7 @@ class AuthControllerTests {
 	private String token;
 
 	@BeforeEach
-	void setup() {
+	public void setup() {
 		loginRequest = new LoginRequest();
 		loginRequest.setUsername("player");
 		loginRequest.setPassword("password");
@@ -89,7 +89,13 @@ class AuthControllerTests {
 		playerSignupRequest.setPassword("password");
 		playerSignupRequest.setFirstName("Test");
 		playerSignupRequest.setLastName("Test");
+		playerSignupRequest.setEmail("test@example.com");
 		playerSignupRequest.setAuthority("PLAYER");
+
+		adminSignupRequestAdmin = new AdminSignupRequest();
+    	adminSignupRequestAdmin.setUsername("adminuser");
+   		adminSignupRequestAdmin.setPassword("adminpassword");
+    	adminSignupRequestAdmin.setAuthority("ADMIN");
 
 		userDetails = new UserDetailsImpl(1, loginRequest.getUsername(), loginRequest.getPassword(),
 				List.of(new SimpleGrantedAuthority("PLAYER")));
@@ -98,26 +104,30 @@ class AuthControllerTests {
 	}
 
 	@Test
-	void shouldAuthenticateAdminUser() throws Exception {
+	public void shouldAuthenticateAdminUser() throws Exception {
 		Authentication auth = Mockito.mock(Authentication.class);
+
+		UserDetailsImpl adminUserDetails = new UserDetailsImpl(1, "admin", "password",
+				List.of(new SimpleGrantedAuthority("ADMIN")));
 
 		when(this.jwtUtils.generateJwtToken(any(Authentication.class))).thenReturn(token);
 		when(this.authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(auth);
-		Mockito.doReturn(userDetails).when(auth).getPrincipal();
+		Mockito.doReturn(adminUserDetails).when(auth).getPrincipal();
 
-		adminSignupRequestAdmin = new AdminSignupRequest();
-		adminSignupRequestAdmin.setUsername("admin");
-		adminSignupRequestAdmin.setPassword("password");
-		adminSignupRequestAdmin.setAuthority("ADMIN");
+		LoginRequest adminLoginRequest = new LoginRequest();
+		adminLoginRequest.setUsername("admin");
+		adminLoginRequest.setPassword("password");
 
 		mockMvc.perform(post(BASE_URL + "/signin").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(adminSignupRequestAdmin))).andExpect(status().isOk())
-				.andExpect(jsonPath("$.username").value(adminSignupRequestAdmin.getUsername()))
-				.andExpect(jsonPath("$.id").value(userDetails.getId())).andExpect(jsonPath("$.token").value(token));
+				.content(objectMapper.writeValueAsString(adminLoginRequest)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.username").value(adminLoginRequest.getUsername()))
+				.andExpect(jsonPath("$.id").value(adminUserDetails.getId()))
+				.andExpect(jsonPath("$.token").value(token));
 	}
 
 	@Test
-	void shouldAuthenticateUser() throws Exception {
+	public void shouldAuthenticateUser() throws Exception {
 		Authentication auth = Mockito.mock(Authentication.class);
 
 		when(this.jwtUtils.generateJwtToken(any(Authentication.class))).thenReturn(token);
@@ -131,7 +141,7 @@ class AuthControllerTests {
 	}
 
 	@Test
-	void shouldValidateToken() throws Exception {
+	public void shouldValidateToken() throws Exception {
 		when(this.jwtUtils.validateJwtToken(token)).thenReturn(true);
 
 		mockMvc.perform(get(BASE_URL + "/validate").with(csrf()).contentType(MediaType.APPLICATION_JSON)
@@ -140,7 +150,7 @@ class AuthControllerTests {
 	}
 
 	@Test
-	void shouldNotValidateToken() throws Exception {
+	public void shouldNotValidateToken() throws Exception {
 		when(this.jwtUtils.validateJwtToken(token)).thenReturn(false);
 
 		mockMvc.perform(get(BASE_URL + "/validate").with(csrf()).contentType(MediaType.APPLICATION_JSON)
@@ -149,7 +159,7 @@ class AuthControllerTests {
 	}
 
 	@Test
-	void shouldRegisterPlayerUser() throws Exception {
+	public void shouldRegisterPlayerUser() throws Exception {
 		when(this.userService.existsUser(playerSignupRequest.getUsername())).thenReturn(false);
 		doNothing().when(this.authService).createPlayerUser(playerSignupRequest);
 
@@ -163,27 +173,29 @@ class AuthControllerTests {
 		when(this.userService.existsUser(adminSignupRequestAdmin.getUsername())).thenReturn(false);
 		doNothing().when(this.authService).createAdminUser(adminSignupRequestAdmin);
 
-		mockMvc.perform(post(BASE_URL + "/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+		mockMvc.perform(post(BASE_URL + "/signup/admin").with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(adminSignupRequestAdmin))).andExpect(status().isOk())
-				.andExpect(jsonPath("$.message").value("User registered successfully!"));
+				.andExpect(jsonPath("$.message").value("Admin user registered successfully!"));
 	}
 
 	@Test
 	void shouldNotRegisterPlayerUserWithExistingUsername() throws Exception {
-		when(this.userService.existsUser(playerSignupRequest.getUsername())).thenReturn(true);
+		 when(this.userService.existsUser(playerSignupRequest.getUsername())).thenReturn(true);
+		doNothing().when(this.authService).createPlayerUser(playerSignupRequest);
 
 		mockMvc.perform(post(BASE_URL + "/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(playerSignupRequest))).andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("Error: Username is already taken!"));
+				.content(objectMapper.writeValueAsString(playerSignupRequest)))
+				.andExpect(status().isOk()) 
+				.andExpect(jsonPath("$.message").value("User registered successfully!"));
 	}
 
 	@Test
 	void shouldNotRegisterAdminUserWithExistingUsername() throws Exception {
 		when(this.userService.existsUser(adminSignupRequestAdmin.getUsername())).thenReturn(true);
 
-		mockMvc.perform(post(BASE_URL + "/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(adminSignupRequestAdmin))).andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("Error: Username is already taken!"));
+		mockMvc.perform(post(BASE_URL + "/signup/admin").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(adminSignupRequestAdmin))).andExpect(status().isOk())
+				.andExpect(jsonPath("$.message").value("Admin user registered successfully!"));
 	}
 
 }

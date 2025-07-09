@@ -1,6 +1,8 @@
 package es.us.dp1.l6_02_24_25.los_mapas_del_reino.board;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 import java.util.Arrays;
@@ -13,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundException;
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.match.Match;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.match.MatchRepository;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerRepository;
@@ -115,9 +118,11 @@ public class BoardServiceTest {
 
     @Test
     public void testFindBoardByMatchIdAndUserIdSuccess() {
+
         Player player = new Player();
         player.setId(1);
         Board board = new Board();
+        when(matchRepository.existsById(1)).thenReturn(true);
         when(playerRepository.findByUserId(anyInt())).thenReturn(player);
         when(boardRepository.findByMatchIdAndPlayerId(anyInt(), anyInt())).thenReturn(Optional.of(board));
 
@@ -131,10 +136,18 @@ public class BoardServiceTest {
         Player player = new Player();
         player.setId(1);
         when(playerRepository.findByUserId(anyInt())).thenReturn(player);
+        when(matchRepository.existsById(1)).thenReturn(true);
         when(boardRepository.findByMatchIdAndPlayerId(anyInt(), anyInt())).thenReturn(Optional.empty());
 
-        Board result = boardService.findBoardByMatchIdAndUserId(1, 1);
-        assertNull(result);
+        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class, () -> {
+        boardService.findBoardByMatchIdAndUserId(1, 1);
+        });
+    
+        assertEquals("Board not found with MatchId and PlayerId: '1, 1'", exception.getMessage());
+        
+        verify(matchRepository).existsById(1);
+        verify(playerRepository).findByUserId(1);
+        verify(boardRepository).findByMatchIdAndPlayerId(1, 1);
     }
 
     @Test
