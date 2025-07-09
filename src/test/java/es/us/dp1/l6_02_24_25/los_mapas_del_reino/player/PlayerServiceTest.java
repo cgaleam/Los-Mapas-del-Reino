@@ -5,62 +5,87 @@ import static org.mockito.Mockito.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataAccessException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundException;
-import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
-import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerRepository;
-import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerService;
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.User;
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.UserService;
 
 import java.util.Optional;
-import java.util.Collections;
+import java.util.Arrays;
+import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class PlayerServiceTest {
-
-    @InjectMocks
-    private PlayerService playerService;
 
     @Mock
     private PlayerRepository playerRepository;
 
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private PasswordEncoder encoder;
+
+    @InjectMocks
+    private PlayerService playerService;
+
+    private Player player;
+    private User user;
+
     @BeforeEach
-    public void setup() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
-    }
+        user = new User();
+        user.setId(1);
+        user.setUsername("testuser");
+        user.setPassword("password");
 
-    @Test
-    public void testFindAllSuccess() throws DataAccessException {
-        when(playerRepository.findAll()).thenReturn(Collections.singletonList(new Player()));
-        
-        Iterable<Player> players = playerService.findAll();
-        
-        assertNotNull(players);
-        verify(playerRepository, times(1)).findAll();
-    }
-
-    @Test
-    public void testFindAllDataAccessException() {
-        when(playerRepository.findAll()).thenThrow(new DataAccessException("Error") {});
-        
-        assertThrows(DataAccessException.class, () -> playerService.findAll());
-        verify(playerRepository, times(1)).findAll();
-    }
-
-    @Test
-    public void testFindPlayerByIdSuccess() throws DataAccessException {
-        Player player = new Player();
+        player = new Player();
         player.setId(1);
+        player.setUser(user);
+    }
+
+    @Test
+    public void testFindAllSuccess() {
         
+        List<Player> players = Arrays.asList(player);
+        when(playerRepository.findAll()).thenReturn(players);
+
+        Iterable<Player> result = playerService.findAll();
+
+        assertNotNull(result);
+        assertTrue(result.iterator().hasNext());
+        verify(playerRepository).findAll();
+    }
+
+    @Test
+    public void testFindAllEmpty() {
+        when(playerRepository.findAll()).thenReturn(Arrays.asList());
+
+        Iterable<Player> result = playerService.findAll();
+
+        assertNotNull(result);
+        assertFalse(result.iterator().hasNext());
+        verify(playerRepository).findAll();
+    }
+
+    @Test
+    public void testFindPlayerByIdSuccess() {
         when(playerRepository.findById(1)).thenReturn(Optional.of(player));
-        
-        Player foundPlayer = playerService.findPlayerById(1);
-        
-        assertNotNull(foundPlayer);
-        assertEquals(1, foundPlayer.getId());
-        verify(playerRepository, times(1)).findById(1);
+
+        Player result = playerService.findPlayerById(1);
+
+        assertNotNull(result);
+        assertEquals(1, result.getId());
+        assertEquals("testuser", result.getUser().getUsername());
+        verify(playerRepository).findById(1);
     }
 
     @Test

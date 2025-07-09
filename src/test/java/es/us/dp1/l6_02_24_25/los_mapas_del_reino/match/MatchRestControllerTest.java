@@ -18,12 +18,16 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.YamlProcessor.MatchStatus;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
@@ -33,6 +37,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundException;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerService;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.User;
@@ -94,46 +99,86 @@ public class MatchRestControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "testuser", authorities = {"PLAYER"})
     public void testFindMatchByIdSuccess() throws Exception {
-        Match match = new Match();
         int matchId = 1;
-        when(matchService.findMatchById(matchId)).thenReturn(Optional.of(match));
-
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/matches/{matchId}", matchId))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON));
-    }
-
-    @Test
-    public void testFindMatchByIdNotFound() throws Exception {
-        int matchId = 1;
-        when(matchService.findMatchById(anyInt())).thenReturn(Optional.empty());
-
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/matches/{matchId}", matchId))
-                .andExpect(MockMvcResultMatchers.status().isNotFound());
-    }
-
-    @Test
-    public void testCreateMatchSuccess() throws Exception {
+        Integer userId = 123;
+        
+        User currentUser = new User();
+        currentUser.setId(userId);
+        
         Match match = new Match();
-        match.setId(1); // Configura el ID del Match
-        Player player = new Player();
-        User user = new User();
-        user.setId(123); // Configura el ID del usuario actual
+        match.setId(matchId);
+        match.setState(MatchState.CREATED);
+        
+        when(userService.findCurrentUser()).thenReturn(currentUser);
+        doReturn(ResponseEntity.ok(match)) // doReturn evita problemas de tipos
+                .when(matchService).getMatchByIdWithAccessCheck(matchId, userId);
 
-        when(userService.findCurrentUser()).thenReturn(user);
-        when(playerService.findPlayerByUserId(user.getId())).thenReturn(player);
-        when(matchService.save(any(Match.class))).thenAnswer(invocation -> {
-            Match savedMatch = invocation.getArgument(0);
-            savedMatch.setId(1); // Simula que el servicio asigna un ID al guardar el Match
-            return savedMatch;
-        });
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/matches")
+        mockMvc.perform(get("/api/v1/matches/{matchId}", matchId)
                 .contentType(MediaType.APPLICATION_JSON))
-                .andDo(MockMvcResultHandlers.print()) // Imprime la respuesta para depuración
-                .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(1));
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(matchId))
+                .andExpect(jsonPath("$.state").value("CREATED"));
+        
+        verify(userService).findCurrentUser();
+        verify(matchService).getMatchByIdWithAccessCheck(matchId, userId);
+    }
+
+    @Test
+    @WithMockUser(username = "testuser", authorities = {"PLAYER"})
+    public void testFindMatchByIdNotFound() throws Exception {
+        int matchId = 999;
+        Integer userId = 123;
+        
+        User currentUser = new User();
+        currentUser.setId(userId);
+        
+        when(userService.findCurrentUser()).thenReturn(currentUser);
+        doReturn(ResponseEntity.notFound().build())
+                .when(matchService).getMatchByIdWithAccessCheck(matchId, userId);
+
+        mockMvc.perform(get("/api/v1/matches/{matchId}", matchId)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+        
+        verify(userService).findCurrentUser();
+        verify(matchService).getMatchByIdWithAccessCheck(matchId, userId);
+    }
+
+     @Test
+     @WithMockUser(username = "testuser", authorities = {"PLAYER"})
+     public void testCreateMatchSuccess() throws Exception {
+        Integer userId = 123;
+        
+        User currentUser = new User();
+        currentUser.setId(userId);
+        
+        Player player = new Player();
+        player.setId(1);
+        player.setUser(currentUser);
+        
+        Match createdMatch = new Match();
+        createdMatch.setId(1);
+        createdMatch.setState(MatchState.CREATED);
+        
+        when(userService.findCurrentUser()).thenReturn(currentUser);
+        when(playerService.findPlayerByUserId(userId)).thenReturn(player);
+        when(matchService.createMatch(player)).thenReturn(createdMatch);
+
+        // Act & Assert
+        mockMvc.perform(post("/api/v1/matches")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.state").value("CREATED"));
+        
+        verify(userService).findCurrentUser();
+        verify(playerService).findPlayerByUserId(userId);
+        verify(matchService).createMatch(player);
     }
 
     @Test
@@ -143,6 +188,27 @@ public class MatchRestControllerTest {
         mockMvc.perform(post("/api/v1/matches")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isInternalServerError());
+    }
+
+    @Test
+    @WithMockUser(username = "testuser", authorities = {"PLAYER"})
+    public void testCreateMatchPlayerNotFound() throws Exception {
+        Integer userId = 123;
+        
+        User currentUser = new User();
+        currentUser.setId(userId);
+        
+        when(userService.findCurrentUser()).thenReturn(currentUser);
+        when(playerService.findPlayerByUserId(userId))
+                .thenThrow(new ResourceNotFoundException("Player", "UserId", userId));
+
+        mockMvc.perform(post("/api/v1/matches")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound()); // Asumiendo que hay un @ExceptionHandler
+        
+        verify(userService).findCurrentUser();
+        verify(playerService).findPlayerByUserId(userId);
+        verify(matchService, never()).createMatch(any(Player.class));
     }
 
     @Test
@@ -224,39 +290,149 @@ public class MatchRestControllerTest {
 
     @Test
     public void testFinishMatchNegative() throws Exception {
+        Integer matchId = 999;
+        
+        when(matchService.handleFinishMatch(matchId))
+                .thenReturn(new ResponseEntity<>(HttpStatus.NOT_FOUND));
 
-        when(matchService.findMatchById(anyInt())).thenReturn(Optional.empty());
-
-        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/matches/{matchId}/finish", 1))
-                .andExpect(MockMvcResultMatchers.status().isNotFound());
+        mockMvc.perform(put("/api/v1/matches/{matchId}/finish", matchId)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+        
+        verify(matchService).handleFinishMatch(matchId);
     }
 
     @Test
     public void testJoinMatchSuccess() throws Exception {
-        Match match = new Match();
-        match.setId(1);
-        match.setPlayers(new ArrayList<>());
+        
+        Integer matchId = 1;
+        Integer userId = 123;
+        Integer playerId = 10;
+    
+        User user = new User();
+        user.setId(userId);
+
         Player player = new Player();
-        player.setId(10);
-        es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.User user = new es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.User();
-        user.setId(20);
-
-        when(matchService.findMatchById(1)).thenReturn(Optional.of(match));
+        player.setId(playerId);
+        
+        Match match = new Match();
+        match.setId(matchId);
+        match.setPlayers(new ArrayList<>(List.of(player)));
+        
         when(userService.findCurrentUser()).thenReturn(user);
-        when(playerService.findPlayerByUserId(20)).thenReturn(player);
-
-        mockMvc.perform(put("/api/v1/matches/join/1"))
-                .andExpect(status().isOk());
-        verify(matchService).addPlayerToMatch(1, 10);
-        verify(matchService).save(match);
+        when(playerService.findPlayerByUserId(userId)).thenReturn(player);
+        when(matchService.joinMatch(matchId, player)).thenReturn(match);
+        
+        
+        mockMvc.perform(put("/api/v1/matches/join/{matchId}", matchId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(matchId))
+                .andExpect(jsonPath("$.players.length()").value(1))
+                .andExpect(jsonPath("$.players[0].id").value(playerId));
+        
+        
+        verify(userService).findCurrentUser();
+        verify(playerService).findPlayerByUserId(userId);
+        verify(matchService).joinMatch(matchId, player);
     }
 
     @Test
-    public void testJoinMatchNegativeMatchNotFound() throws Exception {
-        when(matchService.findMatchById(1)).thenReturn(Optional.empty());
+    public void testJoinMatchServiceThrowsException() throws Exception {
+        
+        Integer matchId = 1;
+        Integer userId = 123;
+        
+        User user = new User();
+        user.setId(userId);
+        
+        Player player = new Player();
+        player.setId(10);
+        
+        when(userService.findCurrentUser()).thenReturn(user);
+        when(playerService.findPlayerByUserId(userId)).thenReturn(player);
+        when(matchService.joinMatch(matchId, player))
+                .thenThrow(new IllegalStateException("Match is full"));
+        
+       
+        mockMvc.perform(put("/api/v1/matches/join/{matchId}", matchId))
+                .andExpect(status().isInternalServerError());
+        
+        verify(userService).findCurrentUser();
+        verify(playerService).findPlayerByUserId(userId);
+        verify(matchService).joinMatch(matchId, player);
+    }
 
-        mockMvc.perform(put("/api/v1/matches/1"))
-                .andExpect(status().is5xxServerError()); // Puede lanzar excepción por .get()
+    @Test
+    public void testJoinMatchUserNotFound() throws Exception {
+       
+        Integer matchId = 1;
+        
+        when(userService.findCurrentUser()).thenThrow(new RuntimeException("User not found"));
+        
+        
+        mockMvc.perform(put("/api/v1/matches/join/{matchId}", matchId))
+                .andExpect(status().isInternalServerError());
+        
+        verify(userService).findCurrentUser();
+        verify(playerService, never()).findPlayerByUserId(any());
+        verify(matchService, never()).joinMatch(any(), any());
+    }
+
+    @Test
+    public void testJoinMatchPlayerNotFound() throws Exception {
+        
+        Integer matchId = 1;
+        Integer userId = 123;
+        
+        User user = new User();
+        user.setId(userId);
+        
+        when(userService.findCurrentUser()).thenReturn(user);
+        when(playerService.findPlayerByUserId(userId))
+                .thenThrow(new RuntimeException("Player not found"));
+        
+        
+        mockMvc.perform(put("/api/v1/matches/join/{matchId}", matchId))
+                .andExpect(status().isInternalServerError());
+        
+        verify(userService).findCurrentUser();
+        verify(playerService).findPlayerByUserId(userId);
+        verify(matchService, never()).joinMatch(any(), any());
+    }
+
+    @Test
+    public void testJoinMatchWithMultiplePlayers() throws Exception {
+        
+        Integer matchId = 1;
+        Integer userId = 123;
+        Integer playerId = 10;
+        
+        User user = new User();
+        user.setId(userId);
+        
+        Player player1 = new Player();
+        player1.setId(1);
+        
+        Player player2 = new Player();
+        player2.setId(playerId);
+        
+        Match match = new Match();
+        match.setId(matchId);
+        match.setPlayers(new ArrayList<>(List.of(player1, player2)));
+        
+        when(userService.findCurrentUser()).thenReturn(user);
+        when(playerService.findPlayerByUserId(userId)).thenReturn(player2);
+        when(matchService.joinMatch(matchId, player2)).thenReturn(match);
+        
+        
+        mockMvc.perform(put("/api/v1/matches/join/{matchId}", matchId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(matchId))
+                .andExpect(jsonPath("$.players.length()").value(2));
+        
+        verify(userService).findCurrentUser();
+        verify(playerService).findPlayerByUserId(userId);
+        verify(matchService).joinMatch(matchId, player2);
     }
 
     @Test
@@ -281,14 +457,46 @@ public class MatchRestControllerTest {
         verify(matchService, never()).delete(1);
     }
 
-    @Test
-    public void testLeaveMatchNegativeMatchNotFound() throws Exception {
-        when(matchService.findMatchById(1)).thenReturn(Optional.empty());
+   @Test
+   public void testLeaveMatchUserNotFound() throws Exception {
+    Integer matchId = 1;
+    
+    when(userService.findCurrentUser()).thenThrow(new RuntimeException("User not found"));
 
-        mockMvc.perform(put("/api/v1/matches/leave/1"))
-                .andExpect(status().isOk());
-        verify(matchService, never()).removePlayerFromMatch(anyInt(), anyInt());
-    }
+    mockMvc.perform(put("/api/v1/matches/leave/{matchId}", matchId)
+            .contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isInternalServerError());
+    
+    verify(userService).findCurrentUser();
+    verify(playerService, never()).findPlayerByUserId(anyInt());
+    verify(matchService, never()).removePlayerFromMatch(anyInt(), anyInt());
+   }
+
+   @Test
+   public void testLeaveMatchMatchNotFound() throws Exception {
+        Integer matchId = 999; // Match que no existe
+        Integer userId = 123;
+        Integer playerId = 1;
+        
+        User currentUser = new User();
+        currentUser.setId(userId);
+        
+        Player player = new Player();
+        player.setId(playerId);
+        
+        when(userService.findCurrentUser()).thenReturn(currentUser);
+        when(playerService.findPlayerByUserId(userId)).thenReturn(player);
+        when(matchService.removePlayerFromMatch(matchId, playerId))
+                .thenThrow(new ResourceNotFoundException("Match", "ID", matchId));
+
+        mockMvc.perform(put("/api/v1/matches/leave/{matchId}", matchId)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+        
+        verify(userService).findCurrentUser();
+        verify(playerService).findPlayerByUserId(userId);
+        verify(matchService).removePlayerFromMatch(matchId, playerId);
+   }
 
     @Test
     public void testDeleteMatchSuccess() throws Exception {
