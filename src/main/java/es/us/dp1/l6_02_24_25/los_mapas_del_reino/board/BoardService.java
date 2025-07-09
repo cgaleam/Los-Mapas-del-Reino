@@ -22,7 +22,8 @@ public class BoardService {
     private final MatchRepository matchRepository;
 
     @Autowired
-    public BoardService(BoardRepository boardRepository, PlayerRepository playerRepository, MatchRepository matchRepository) {
+    public BoardService(BoardRepository boardRepository, PlayerRepository playerRepository,
+            MatchRepository matchRepository) {
         this.boardRepository = boardRepository;
         this.playerRepository = playerRepository;
         this.matchRepository = matchRepository;
@@ -69,29 +70,34 @@ public class BoardService {
 
     @Transactional
     public Board createBoard(BoardRequest boardRequest) {
-        Match match = matchRepository.findById(boardRequest.getMatchId())
-                .orElseThrow(() -> new ResourceNotFoundException("Partida no encontrada"));
+        try {
+            Match match = matchRepository.findById(boardRequest.getMatchId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Partida no encontrada"));
 
-        Player player = playerRepository.findById(boardRequest.getPlayerId())
-                .orElseThrow(() -> new ResourceNotFoundException("Jugador no encontrado"));
+            Player player = playerRepository.findById(boardRequest.getPlayerId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Jugador no encontrado"));
 
-        if (match.getCriteriaA1() == null || match.getCriteriaA2() == null ||
-            match.getCriteriaB1() == null || match.getCriteriaB2() == null) {
+            if (match.getCriteriaA1() == null || match.getCriteriaA2() == null ||
+                    match.getCriteriaB1() == null || match.getCriteriaB2() == null) {
 
-            match.setCriteriaA1(boardRequest.getCriteriaA1());
-            match.setCriteriaA2(boardRequest.getCriteriaA2());
-            match.setCriteriaB1(boardRequest.getCriteriaB1());
-            match.setCriteriaB2(boardRequest.getCriteriaB2());
+                match.setCriteriaA1(boardRequest.getCriteriaA1());
+                match.setCriteriaA2(boardRequest.getCriteriaA2());
+                match.setCriteriaB1(boardRequest.getCriteriaB1());
+                match.setCriteriaB2(boardRequest.getCriteriaB2());
 
-            matchRepository.save(match);
+                matchRepository.save(match);
+            }
+
+            Board board = new Board();
+            board.setMatch(match);
+            board.setPlayer(player);
+            board.setScore(0);
+
+            return boardRepository.save(board);
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error al crear el tablero", e);
         }
-
-        Board board = new Board();
-        board.setMatch(match);
-        board.setPlayer(player);
-        board.setScore(0);
-
-        return boardRepository.save(board);
     }
 
     @Transactional
