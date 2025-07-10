@@ -1,6 +1,7 @@
 package es.us.dp1.l6_02_24_25.los_mapas_del_reino.player;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -11,7 +12,9 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
 
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundException;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.User;
@@ -167,8 +170,15 @@ public class PlayerServiceTest {
 
         when(playerRepository.findById(1)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class, () -> playerService.updatePlayer(player, 1));
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class, 
+            () -> playerService.updatePlayer(player, 1)
+        );
+        
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exception.getStatusCode());
+        
         verify(playerRepository, times(1)).findById(1);
+        verify(playerRepository, never()).save(any(Player.class));
     }
 
     @Test

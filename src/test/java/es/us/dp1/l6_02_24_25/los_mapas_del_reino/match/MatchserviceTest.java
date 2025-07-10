@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
@@ -179,74 +180,108 @@ public class MatchserviceTest {
     }
 
     @Test
-    public void testCreateMatchSuccess() {
+    public void testCreateMatchStandardMode() {
         Player player = new Player();
         player.setId(1);
-        player.setUser(new User());
-        player.getUser().setId(1);
+        player.setFirstName("Juan");
+        player.setLastName("Martos");
         
-        Match savedMatch = new Match();
-        savedMatch.setId(1);
-        savedMatch.setPlayers(new ArrayList<>(List.of(player)));
-        savedMatch.setState(MatchState.CREATED);
-        savedMatch.setCreator(player);
+        MatchCreateRequest createRequest = new MatchCreateRequest();
+        createRequest.setMode(MatchMode.STANDARD);
         
-        when(matchRepository.save(any(Match.class))).thenAnswer(invocation -> {
-            Match match = invocation.getArgument(0);
-            match.setId(1); // Simular que la base de datos asigna un ID
-            return match; // Devolver el mismo objeto que se está guardando
-        });
+        Match standardMatch = new Match();
+        standardMatch.setId(1);
+        standardMatch.setMode(MatchMode.STANDARD);
+        standardMatch.setCreator(player);
         
-        Match result = matchService.createMatch(player);
+        when(matchRepository.save(any(Match.class))).thenReturn(standardMatch);
         
-        assertNotNull(result);
-        assertEquals(1, result.getId());
-        assertEquals(MatchState.CREATED, result.getState());
-        assertEquals(player, result.getCreator());
-        assertTrue(result.getPlayers().contains(player));
-        assertEquals(1, result.getPlayers().size());
-        assertNotNull(result.getStartDate());
-        assertNull(result.getFinishDate());
-        assertEquals(0, result.getCurrentActivePlayer());
-        assertEquals(0, result.getCurrentPlayerTurn());
-        assertEquals(0, result.getRound());
-        assertFalse(result.getIsLastRound());
-        assertFalse(result.getIsLastTurn());
-        assertNotNull(result.getWinners());
-        assertTrue(result.getWinners().isEmpty());
-        assertNotNull(result.getDice());
-        assertTrue(result.getDice().isEmpty());
-        
-        verify(matchRepository).save(any(Match.class));
+        try (MockedStatic<MatchFactory> mockedFactory = mockStatic(MatchFactory.class)) {
+            mockedFactory.when(() -> MatchFactory.createStandardMatch(player)).thenReturn(standardMatch);
+            
+            Match result = matchService.createMatch(player, createRequest);
+            
+            assertNotNull(result);
+            assertEquals(MatchMode.STANDARD, result.getMode());
+            assertEquals(player, result.getCreator());
+            
+            verify(matchRepository).save(standardMatch);
+            mockedFactory.verify(() -> MatchFactory.createStandardMatch(player));
+        }
     }
 
     @Test
-    public void testCreateMatchInitialValues() {
+    public void testCreateMatchSlowMode() {
         Player player = new Player();
         player.setId(1);
         
-        when(matchRepository.save(any(Match.class))).thenAnswer(invocation -> {
-            Match match = invocation.getArgument(0);
-            match.setId(1);
-            return match;
-        });
+        MatchCreateRequest createRequest = new MatchCreateRequest();
+        createRequest.setMode(MatchMode.SLOW);
         
-        Match result = matchService.createMatch(player);
+        Match slowMatch = new Match();
+        slowMatch.setId(1);
+        slowMatch.setMode(MatchMode.SLOW);
+        slowMatch.setCreator(player);
         
-        assertEquals(MatchState.CREATED, result.getState());
-        assertEquals(player, result.getCreator());
-        assertNull(result.getCriteriaA1());
-        assertNull(result.getCriteriaA2());
-        assertNull(result.getCriteriaB1());
-        assertNull(result.getCriteriaB2());
-        assertNull(result.getTerritory());
-        assertEquals(0, result.getCurrentActivePlayer());
-        assertEquals(0, result.getCurrentPlayerTurn());
-        assertEquals(0, result.getRound());
-        assertFalse(result.getIsLastRound());
-        assertFalse(result.getIsLastTurn());
+        when(matchRepository.save(any(Match.class))).thenReturn(slowMatch);
         
-        verify(matchRepository).save(any(Match.class));
+        try (MockedStatic<MatchFactory> mockedFactory = mockStatic(MatchFactory.class)) {
+            mockedFactory.when(() -> MatchFactory.createSlowMatch(player)).thenReturn(slowMatch);
+            
+            Match result = matchService.createMatch(player, createRequest);
+            
+            assertNotNull(result);
+            assertEquals(MatchMode.SLOW, result.getMode());
+            assertEquals(player, result.getCreator());
+            
+            verify(matchRepository).save(slowMatch);
+            mockedFactory.verify(() -> MatchFactory.createSlowMatch(player));
+        }
+    }
+
+@Test
+    public void testCreateMatchFastMode() {
+        Player player = new Player();
+        player.setId(1);
+        
+        MatchCreateRequest createRequest = new MatchCreateRequest();
+        createRequest.setMode(MatchMode.FAST);
+        
+        Match fastMatch = new Match();
+        fastMatch.setId(1);
+        fastMatch.setMode(MatchMode.FAST);
+        fastMatch.setCreator(player);
+        
+        when(matchRepository.save(any(Match.class))).thenReturn(fastMatch);
+        
+        try (MockedStatic<MatchFactory> mockedFactory = mockStatic(MatchFactory.class)) {
+            mockedFactory.when(() -> MatchFactory.createFastMatch(player)).thenReturn(fastMatch);
+            
+            Match result = matchService.createMatch(player, createRequest);
+            
+            assertNotNull(result);
+            assertEquals(MatchMode.FAST, result.getMode());
+            assertEquals(player, result.getCreator());
+            
+            verify(matchRepository).save(fastMatch);
+            mockedFactory.verify(() -> MatchFactory.createFastMatch(player));
+        }
+    }
+
+    @Test
+    public void testCreateMatchInvalidModeNull() {
+        Player player = new Player();
+        player.setId(1);
+        
+        MatchCreateRequest createRequest = new MatchCreateRequest();
+        createRequest.setMode(null); // Modo nulo
+        
+        NullPointerException exception = assertThrows(
+            NullPointerException.class, 
+            () -> matchService.createMatch(player, createRequest)
+        );
+        
+        verify(matchRepository, never()).save(any(Match.class));
     }
 
     @Test
