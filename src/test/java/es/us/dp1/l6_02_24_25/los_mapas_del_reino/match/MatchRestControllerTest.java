@@ -38,6 +38,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.AccessDeniedException;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundException;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerService;
@@ -246,6 +247,40 @@ public class MatchRestControllerTest {
                 .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.length()").value(0));
     }
+
+    @Test
+    public void testFindCreatedMatchesSuccess() throws Exception {
+        Player player = new Player();
+        player.setId(1);
+        
+        Match match1 = new Match();
+        match1.setId(1);
+        match1.setState(MatchState.CREATED);
+        match1.setPlayers(Arrays.asList(player));
+        
+        Match match2 = new Match();
+        match2.setId(2);
+        match2.setState(MatchState.CREATED);
+        match2.setPlayers(Arrays.asList(player));
+        
+        when(matchService.getFilteredCreatedMatches()).thenReturn(Arrays.asList(match1, match2));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/matches/created"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    public void testFindCreatedMatchesEmpty() throws Exception {
+        when(matchService.getFilteredCreatedMatches()).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/matches/created"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.length()").value(0));
+    }
+
 
      @Test
     public void testFindStartedMatchsSuccess() throws Exception {
@@ -526,6 +561,61 @@ public class MatchRestControllerTest {
     }
 
     @Test
+    public void testStartMatchSuccess() throws Exception {
+        Integer matchId = 1;
+        Match match = new Match();
+        match.setId(matchId);
+        match.setState(MatchState.STARTED);
+        
+        when(matchService.startMatch(matchId)).thenReturn(match);
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/matches/start/{matchId}", matchId))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(matchId))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.state").value("STARTED"));
+     }
+
+     @Test
+     public void testStartMatchNotFound() throws Exception {
+        Integer matchId = 999;
+        
+        when(matchService.startMatch(matchId)).thenThrow(new ResourceNotFoundException("Match not found"));
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/matches/start/{matchId}", matchId))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+     }
+
+     @Test
+     public void testUpdateMatchSuccess() throws Exception {
+        Integer matchId = 1;
+        Integer userId = 1;
+        
+        User currentUser = new User();
+        currentUser.setId(userId);
+        
+        MatchUpdateRequest updateRequest = new MatchUpdateRequest();
+        updateRequest.setVersion(1);
+        updateRequest.setCurrentActivePlayer(2);
+        updateRequest.setRound(3);
+        
+        Match updatedMatch = new Match();
+        updatedMatch.setId(matchId);
+        updatedMatch.setCurrentActivePlayer(2);
+        updatedMatch.setRound(3);
+        
+        when(userService.findCurrentUser()).thenReturn(currentUser);
+        when(matchService.updateMatch(matchId, updateRequest, userId))
+                .thenReturn(new ResponseEntity<>(updatedMatch, HttpStatus.OK));
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/matches/{matchId}", matchId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateRequest)))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andDo(MockMvcResultHandlers.print()); 
+    }
+
+    @Test
     void getWinnersSuccess() throws Exception {
         Player player = new Player();
         player.setId(1);
@@ -537,10 +627,20 @@ public class MatchRestControllerTest {
     }
 
     @Test
-    void getWinnersNegative() throws Exception {
+    void getWinnersIllegalStateException() throws Exception {
         when(matchService.getWinners(1)).thenThrow(new IllegalStateException());
 
         mockMvc.perform(get("/api/v1/matches/1/winners"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testGetWinnersAccessDeniedException() throws Exception {
+        Integer matchId = 1;
+        
+        when(matchService.getWinners(matchId)).thenThrow(new AccessDeniedException("Access denied"));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/matches/{matchId}/winners", matchId))
+                .andExpect(MockMvcResultMatchers.status().isInternalServerError());
     }
 }

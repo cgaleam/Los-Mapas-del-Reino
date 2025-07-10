@@ -22,7 +22,9 @@ import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.Player;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.player.PlayerRepository;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.user.User;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -42,10 +44,47 @@ public class MatchserviceTest {
     @Mock
     private BoardRepository boardRepository;
 
+    private Match testMatch;
+    private Player testPlayer1;
+    private Player testPlayer2;
+
     @BeforeEach
-    public void setup() {
+    void setUp() {
+
         MockitoAnnotations.openMocks(this);
+        // Crear usuarios de prueba
+        User user1 = new User();
+        user1.setId(1);
+        user1.setUsername("player1");
+
+        User user2 = new User();
+        user2.setId(2);
+        user2.setUsername("player2");
+
+        // Crear jugadores de prueba
+        testPlayer1 = new Player();
+        testPlayer1.setId(1);
+        testPlayer1.setFirstName("John");
+        testPlayer1.setLastName("Doe");
+        testPlayer1.setUser(user1);
+
+        testPlayer2 = new Player();
+        testPlayer2.setId(2);
+        testPlayer2.setFirstName("Jane");
+        testPlayer2.setLastName("Smith");
+        testPlayer2.setUser(user2);
+
+        // Crear match de prueba con jugadores
+        testMatch = new Match();
+        testMatch.setId(1);
+        testMatch.setCreator(testPlayer1);
+        testMatch.setMode(MatchMode.STANDARD);
+        testMatch.setState(MatchState.CREATED);
+        testMatch.setStartDate(LocalDateTime.now());
+        testMatch.setPlayers(new ArrayList<>(Arrays.asList(testPlayer1, testPlayer2)));
     }
+
+    
     
     @Test
     public void testFindAllMatchesSuccess() {
@@ -81,6 +120,42 @@ public class MatchserviceTest {
         assertFalse(foundMatch.isPresent());
         verify(matchRepository, times(1)).findById(1);
     }
+
+    @Test
+    public void testFindMatchWithPlayersByIdSuccess() {
+        // Arrange
+        Integer matchId = 1;
+        when(matchRepository.findMatchWithPlayersById(matchId)).thenReturn(Optional.of(testMatch));
+
+        // Act
+        Optional<Match> result = matchService.findMatchWithPlayersById(matchId);
+
+        // Assert
+        assertTrue(result.isPresent(), "Should return a match");
+        assertEquals(testMatch, result.get(), "Should return the correct match");
+        assertEquals(2, result.get().getPlayers().size(), "Should have 2 players");
+        assertTrue(result.get().getPlayers().contains(testPlayer1), "Should contain player 1");
+        assertTrue(result.get().getPlayers().contains(testPlayer2), "Should contain player 2");
+        
+        verify(matchRepository).findMatchWithPlayersById(matchId);
+    }
+
+    @Test
+    public void testFindMatchWithPlayersByIdNotFound() {
+        // Arrange
+        Integer matchId = 999;
+        when(matchRepository.findMatchWithPlayersById(matchId)).thenReturn(Optional.empty());
+
+        // Act
+        Optional<Match> result = matchService.findMatchWithPlayersById(matchId);
+
+        // Assert
+        assertTrue(result.isEmpty(), "Should return empty Optional when match not found");
+        
+        verify(matchRepository).findMatchWithPlayersById(matchId);
+    }
+
+
 
     @Test
     public void testFindAllMatchesByPlayerIdSuccess() {
@@ -598,6 +673,61 @@ public class MatchserviceTest {
     }
 
     @Test
+    public void testRemovePlayerFromMatchLastPlayerDeletesMatch() {
+        // Arrange
+        Integer matchId = 1;
+        Integer playerId = 1;
+        
+        // Match con solo un jugador
+        Match singlePlayerMatch = new Match();
+        singlePlayerMatch.setId(1);
+        singlePlayerMatch.setCreator(testPlayer1);
+        singlePlayerMatch.setPlayers(new ArrayList<>(Arrays.asList(testPlayer1)));
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(singlePlayerMatch));
+        when(playerRepository.findById(playerId)).thenReturn(Optional.of(testPlayer1));
+
+        // Act
+        Match result = matchService.removePlayerFromMatch(matchId, playerId);
+
+        // Assert
+        assertNull(result, "Should return null when match is deleted");
+        
+        verify(matchRepository).findById(matchId);
+        verify(playerRepository).findById(playerId);
+        verify(matchRepository).delete(singlePlayerMatch);
+        verify(boardRepository, never()).findByMatchIdAndPlayerId(any(), any());
+        verify(matchRepository, never()).save(any());
+    }
+
+    @Test
+    public void testRemovePlayerFromMatchCreatorChanges() {
+        // Arrange
+        Integer matchId = 1;
+        Integer playerId = 1; // Remover al creator (testPlayer1)
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(testMatch));
+        when(playerRepository.findById(playerId)).thenReturn(Optional.of(testPlayer1));
+        when(boardRepository.findByMatchIdAndPlayerId(matchId, playerId)).thenReturn(Optional.empty());
+        when(matchRepository.save(testMatch)).thenReturn(testMatch);
+
+        // Act
+        Match result = matchService.removePlayerFromMatch(matchId, playerId);
+
+        // Assert
+        assertNotNull(result, "Should return updated match");
+        assertEquals(1, result.getPlayers().size(), "Should have 2 players left");
+        assertFalse(result.getPlayers().contains(testPlayer1), "Should not contain removed creator");
+        assertEquals(testPlayer2, result.getCreator(), "Creator should change to first remaining player");
+        
+        verify(matchRepository).findById(matchId);
+        verify(playerRepository).findById(playerId);
+        verify(boardRepository).findByMatchIdAndPlayerId(matchId, playerId);
+        verify(matchRepository).save(testMatch);
+    }
+
+
+    @Test
     public void testFinishMatchSuccess() {
         
         Integer matchId = 1;
@@ -653,6 +783,21 @@ public class MatchserviceTest {
         
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(match, result.getBody());
+        verify(matchRepository).findMatchWithPlayersById(matchId);
+    }
+
+    @Test
+    public void testGetMatchByIdWithAccessCheckUserNotInMatch() {
+        Integer matchId = 1;
+        Integer userId = 999; 
+        
+        when(matchRepository.findMatchWithPlayersById(matchId)).thenReturn(Optional.of(testMatch));
+
+        ResponseEntity<?> result = matchService.getMatchByIdWithAccessCheck(matchId, userId);
+
+        assertEquals(HttpStatus.FORBIDDEN, result.getStatusCode());
+        assertEquals("No tienes permiso para acceder a esta partida", result.getBody());
+        
         verify(matchRepository).findMatchWithPlayersById(matchId);
     }
 
@@ -726,6 +871,22 @@ public class MatchserviceTest {
         assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
         verify(matchRepository).findById(matchId);
     }
+
+    @Test
+    public void testHandleFinishMatchInternalServerError() {
+        Integer matchId = 1;
+        Match match = new Match();
+        match.setId(matchId);
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
+        when(matchRepository.save(match)).thenThrow(new RuntimeException("Database error"));
+        
+        ResponseEntity<Void> result = matchService.handleFinishMatch(matchId);
+        
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
+        verify(matchRepository, times(2)).findById(matchId);
+    }
+
 
     @Test
     public void testGetFilteredCreatedMatchesSuccess() {
@@ -812,6 +973,107 @@ public class MatchserviceTest {
         
         verify(matchRepository).findById(matchId);
         verify(matchRepository, never()).save(any(Match.class));
+    }
+
+    @Test
+    public void testUpdateMatchUserNotInMatch() {
+        Integer matchId = 1;
+        Integer userId = 999; // Usuario que no está en la partida
+        Integer version = 1;
+        
+        testMatch.setVersion(version);
+        
+        MatchUpdateRequest updateRequest = new MatchUpdateRequest();
+        updateRequest.setVersion(version);
+        updateRequest.setCurrentActivePlayer(1);
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(testMatch));
+        
+        ResponseEntity<Match> result = matchService.updateMatch(matchId, updateRequest, userId);
+        
+        assertEquals(HttpStatus.FORBIDDEN, result.getStatusCode());
+        assertNull(result.getBody());
+        
+        verify(matchRepository).findById(matchId);
+        verify(matchRepository, never()).save(any());
+    }
+
+    @Test
+    public void testUpdateMatchWithDice() {
+        Integer matchId = 1;
+        Integer userId = 1;
+        Integer version = 1;
+        
+        testMatch.setVersion(version);
+        
+        List<Integer> diceValues = Arrays.asList(1, 2, 3, 4, 5, 6);
+        
+        MatchUpdateRequest updateRequest = new MatchUpdateRequest();
+        updateRequest.setVersion(version);
+        updateRequest.setDice(diceValues);
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(testMatch));
+        when(matchRepository.save(testMatch)).thenReturn(testMatch);
+        
+        ResponseEntity<Match> result = matchService.updateMatch(matchId, updateRequest, userId);
+        
+        assertEquals(HttpStatus.OK, result.getStatusCode());
+        assertEquals(testMatch, result.getBody());
+        assertEquals(diceValues, testMatch.getDice());
+        
+        verify(matchRepository).findById(matchId);
+        verify(matchRepository).save(testMatch);
+    }
+
+    @Test
+    public void testUpdateMatchWithTerritory() {
+        Integer matchId = 1;
+        Integer userId = 1;
+        Integer version = 1;
+        
+        testMatch.setVersion(version);
+        
+        String territory = "TestTerritory";
+        
+        MatchUpdateRequest updateRequest = new MatchUpdateRequest();
+        updateRequest.setVersion(version);
+        updateRequest.setTerritory(territory);
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(testMatch));
+        when(matchRepository.save(testMatch)).thenReturn(testMatch);
+        
+        ResponseEntity<Match> result = matchService.updateMatch(matchId, updateRequest, userId);
+        
+        assertEquals(HttpStatus.OK, result.getStatusCode());
+        assertEquals(testMatch, result.getBody());
+        assertEquals(territory, testMatch.getTerritory());
+        
+        verify(matchRepository).findById(matchId);
+        verify(matchRepository).save(testMatch);
+    }
+
+    @Test
+    public void testUpdateMatchInternalServerError() {
+        Integer matchId = 1;
+        Integer userId = 1;
+        Integer version = 1;
+        
+        testMatch.setVersion(version);
+        
+        MatchUpdateRequest updateRequest = new MatchUpdateRequest();
+        updateRequest.setVersion(version);
+        updateRequest.setCurrentActivePlayer(1);
+        
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(testMatch));
+        when(matchRepository.save(testMatch)).thenThrow(new RuntimeException("Database error"));
+        
+        ResponseEntity<Match> result = matchService.updateMatch(matchId, updateRequest, userId);
+        
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
+        assertNull(result.getBody());
+        
+        verify(matchRepository).findById(matchId);
+        verify(matchRepository).save(testMatch);
     }
 
     @Test
