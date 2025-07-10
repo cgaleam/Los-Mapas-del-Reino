@@ -2,6 +2,7 @@ package es.us.dp1.l6_02_24_25.los_mapas_del_reino.match;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -49,6 +50,9 @@ public class MatchRestControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @MockBean
     private MatchService matchService;
@@ -148,9 +152,9 @@ public class MatchRestControllerTest {
         verify(matchService).getMatchByIdWithAccessCheck(matchId, userId);
     }
 
-     @Test
-     @WithMockUser(username = "testuser", authorities = {"PLAYER"})
-     public void testCreateMatchSuccess() throws Exception {
+    @Test
+    @WithMockUser(username = "testuser", authorities = {"PLAYER"})
+    public void testCreateMatchSuccess() throws Exception {
         Integer userId = 123;
         
         User currentUser = new User();
@@ -160,26 +164,34 @@ public class MatchRestControllerTest {
         player.setId(1);
         player.setUser(currentUser);
         
+        MatchCreateRequest createRequest = new MatchCreateRequest();
+        createRequest.setMode(MatchMode.STANDARD);
+        
         Match createdMatch = new Match();
         createdMatch.setId(1);
         createdMatch.setState(MatchState.CREATED);
-        
+        createdMatch.setMode(MatchMode.STANDARD);
+        createdMatch.setCreator(player);
+
         when(userService.findCurrentUser()).thenReturn(currentUser);
         when(playerService.findPlayerByUserId(userId)).thenReturn(player);
-        when(matchService.createMatch(player)).thenReturn(createdMatch);
+        when(matchService.createMatch(eq(player), any(MatchCreateRequest.class)))
+                .thenReturn(createdMatch);
 
-        // Act & Assert
         mockMvc.perform(post("/api/v1/matches")
-                .contentType(MediaType.APPLICATION_JSON))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(createRequest)))
                 .andExpect(status().isCreated())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.state").value("CREATED"));
+                .andExpect(jsonPath("$.state").value("CREATED"))
+                .andExpect(jsonPath("$.mode").value("STANDARD"));
         
         verify(userService).findCurrentUser();
         verify(playerService).findPlayerByUserId(userId);
-        verify(matchService).createMatch(player);
+        verify(matchService).createMatch(eq(player), any(MatchCreateRequest.class));
     }
+
 
     @Test
     public void testCreateMatchNegative() throws Exception {
@@ -190,9 +202,9 @@ public class MatchRestControllerTest {
                 .andExpect(status().isInternalServerError());
     }
 
-    @Test
-    @WithMockUser(username = "testuser", authorities = {"PLAYER"})
-    public void testCreateMatchPlayerNotFound() throws Exception {
+   @Test
+   @WithMockUser(username = "testuser", authorities = {"PLAYER"})
+   public void testCreateMatchPlayerNotFound() throws Exception {
         Integer userId = 123;
         
         User currentUser = new User();
@@ -203,13 +215,14 @@ public class MatchRestControllerTest {
                 .thenThrow(new ResourceNotFoundException("Player", "UserId", userId));
 
         mockMvc.perform(post("/api/v1/matches")
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isNotFound()); // Asumiendo que hay un @ExceptionHandler
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"mode\":\"STANDARD\"}"))
+                .andExpect(status().isNotFound());
         
         verify(userService).findCurrentUser();
         verify(playerService).findPlayerByUserId(userId);
-        verify(matchService, never()).createMatch(any(Player.class));
-    }
+        verify(matchService, never()).createMatch(any(Player.class), any(MatchCreateRequest.class));
+   }
 
     @Test
     public void testFindMatchsByPlayerIdSuccess() throws Exception {
