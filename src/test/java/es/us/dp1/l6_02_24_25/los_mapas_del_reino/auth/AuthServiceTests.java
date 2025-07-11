@@ -71,6 +71,7 @@ public class AuthServiceTests {
 		request.setAuthority(auth);
 		request.setFirstName("prueba");
 		request.setLastName("prueba");
+		request.setEmail("prueba@example.com");
 		request.setPassword("prueba");
 		request.setUsername(username);
 

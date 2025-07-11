@@ -2,11 +2,21 @@
 
 ## Introducción
 
-Los Mapas Del Reino es un juego de mesa de 2 a 4 jugadores, en el que se juegan con n+1 dados siendo n el número de jugadores. El objetivo de este juego es conseguir el máximo número de puntos a raíz de las combinaciones hechas en el panel de juego, estas combinaciones se reglan por una serie de criterios que se eligen al principio de la partida con una tirada de 4 dados. Al final del juego, se suman los puntos obtenidos por cada jugador según esos 4 criterios basándose en cómo dibujó los territorios en su mapa. 
-En cada turno, el jugador activo lanza los dados y elige qué tipo de territorio dibujar, además de apartar un dado que indica cuántas casillas debe dibujar. Los jugadores pasivos eligen un dado de los restantes y todos dibujan la cantidad de casillas elegidas. Luego el turno pasa al siguiente jugador, que repite el proceso con los dados restantes (menos el que fue apartado). Hay que destacar que cada jugador tiene un número limitado de usos para cada tipo de territorio según la cantidad de jugadores (3/2/1 usos para 2/3/4 jugadores) y que cuando se agotan no pueden elegir ese tipo en su turno activo. Además, el primer  dibujado por cada jugador en cada turno debe conectarse a uno ya dibujado y los territorios dibujados ese turno deben estar agrupados.
+Los Mapas Del Reino es un juego de mesa de 2 a 4 jugadores, en el que se juegan con *n+1* dados siendo *n* el número de jugadores.
+
+El objetivo de este juego es conseguir el máximo número de puntos a raíz de las combinaciones hechas en el panel de juego, estas combinaciones se reglan por una serie de criterios que se eligen al principio de la partida con una tirada de 4 dados. Al final del juego, se suman los puntos obtenidos por cada jugador según esos 4 criterios basándose en cómo dibujó los territorios en su mapa. 
+
+En cada turno, el jugador activo lanza los dados y elige qué tipo de territorio dibujar, además de apartar un dado que indica cuántas casillas debe dibujar. Los jugadores pasivos eligen un dado de los restantes y todos dibujan la cantidad de casillas elegidas. Luego el turno pasa al siguiente jugador, que repite el proceso con los dados restantes (menos el que fue apartado).
+
+Hay que destacar que cada jugador tiene un número limitado de usos para cada tipo de territorio según la cantidad de jugadores (3/2/1 usos para 2/3/4 jugadores) y que cuando se agotan no pueden elegir ese tipo en su turno activo. Además, el primer  dibujado por cada jugador en cada turno debe conectarse a uno ya dibujado y los territorios dibujados ese turno deben estar agrupados.
+
 Una ronda termina cuando, tras el último turno, solo queda un dado sin usar. Para comenzar una nueva ronda, se reúnen nuevamente todos los dados (número de jugadores + 1) y el siguiente jugador en turno inicia lanzándolos.
+
 Hay una serie de poderes en el tablero de la partida que tendrán todos los jugadores cuando pasen por ellos, estos son: +/- 1 y el ?, el primero de ellos te suma 1 o -1 a tu elección en la tirada que quiera, asi puede abarcar más o menos celdas a gusto del jugador, el poder de ? suma todas las combinaciones que hay en el tablero hasta el momento y las cuenta y anota en su casilla correspondiente. 
-La partida termina cuando uno o más jugadores no puedan dibujar territorios en celdas, aunque utilice los poderes de +/- 1. Esto puede suceder cuando dicho jugador o jugadores tengan celdas disponibles, pero no tantas como el número del dado escogido, o el tablero completo. El turno se desarrolla sin que el jugador en cuestión pueda dibujar nada, y al final de éste, la partida finalizará. Una vez finalizada la partida, se calculan los puntos de cada jugador y se muestra el ganador, es decir el jugador que más puntos ha obtenido.
+
+La partida termina cuando uno o más jugadores no puedan dibujar territorios en celdas, aunque utilice los poderes de +/- 1. Esto puede suceder cuando dicho jugador o jugadores tengan celdas disponibles, pero no tantas como el número del dado escogido, o el tablero completo. El turno se desarrolla sin que el jugador en cuestión pueda dibujar nada, y al final de éste, la partida finalizará. 
+
+Una vez finalizada la partida, se calculan los puntos de cada jugador y se muestra el ganador, es decir el jugador que más puntos ha obtenido.
 
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](https://youtu.be/3vbqDzdNn9U)
 ## Diagrama(s) UML:
@@ -23,7 +33,10 @@ En esta sección se proporciona un diagrama UML de clases que describe el conjun
 
 ## Descomposición del tablero de juego en componentes
 
-En esta sección procesaremos el tablero de juego (o los mockups si el tablero cambia en las distintas fases del juego). Etiquetaremos las zonas de cada una de las pantallas para identificar componentes a implementar. Para cada mockup se especificará el árbol de jerarquía de componentes, así como, para cada componente el estado que necesita mantener, las llamadas a la API que debe realizar y los parámetros de configuración global que consideramos que necesita usar cada componente concreto. 
+En esta sección procesaremos el tablero de juego (o los mockups si el tablero cambia en las distintas fases del juego). Etiquetaremos las zonas de cada una de las pantallas para identificar componentes a implementar. 
+
+Para cada mockup se especificará el árbol de jerarquía de componentes, así como, para cada componente el estado que necesita mantener, las llamadas a la API que debe realizar y los parámetros de configuración global que consideramos que necesita usar cada componente concreto. 
+
 Por ejemplo, para la pantalla de visualización de métricas del usuario en un hipotético módulo de juego social:
 
 ![Descomposición en componentes de la interfaz de la partida](<images/Tablero.png>)
@@ -47,28 +60,28 @@ Si lo desea puede aplicar la aproximación descrita en https://vmaks.github.io/2
 En esta sección de especificar el conjunto de patrones de diseño y arquitectónicos aplicados durante el proyecto. Para especificar la aplicación de cada patrón puede usar la siguiente plantilla:
 
 ### Patrón: Single Page Application
-#### *Tipo*: 
+#### Tipo: 
 
 Diseño 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 Nuestra aplicación tiene el formato de una SPA, lo cuál significa solo tiene una única páginam HTML que se actualiza dinámicamente cada vez que el usuario interactúa con ella. Esta página se carga en el navegador una sola vez ahorrándonos un gran número de recargas, disminuyendo así la carga devolviendo JSON y no HTML.
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 Clases asociadas a las entidades Match, Player y Board.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 Se reducen el número de recargas de la aplicación así como la carga útil enviándose JSON y no HTML. La interfaz se actualiza dinámicamente sin tener que cargar una página entera. Se mejora así la eficiencia y el rendimiento.
 
 ### Patrón: MVC
-#### *Tipo*: 
+#### Tipo: 
 
 Arquitectónico 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 Durante nuestro proyecto hemos aplicado el patrón de diseño MVC en el backend, para implementar todas las entidades y sus funcionalidades de obtención y manipulación de datos. Para ello, se han creado paquetes con cada una de ellas con las clases correspondientes. Este patrón separa los datos de la aplicación, la interfaz de usuario y la lógica de negocio en los siguientes 3 componentes:
 
@@ -79,7 +92,7 @@ Controlador: Responde a eventos de la interfaz de usuario e invoca cambios en el
 
 Vista: Es la presentación del modelo y representa la información proporcionada por el controlador.
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 En cuanto a los modelos y controladores, se han realizado una clase Repository, Service y Controller por cada una de las entidades siguientes:
 
@@ -87,194 +100,194 @@ Board, Match, Player.
 
 Además, las vistas se encuentran en /frontend/src en cada una de las carpetas respectivas a cada entidad.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 Debido a que la implementación del backend se ha realizado con Spring Boot y basándonos en el proyecto de ejemplo y los conociminetos obtenidos de los apuntes de teoría, creemos que es necesario utilizar dicho patrón. Además se ha utilizado JavaScript para hacer las vistas, lo cuál cuadra con el uso del patrón.
 
 ### Patrón: Decomposition of UI into components and modules
-#### *Tipo*: 
+#### Tipo: 
 
 Diseño 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 Se ha dividido la UI en componentes y módulos para lograr encapsulación y un bajo acoplamiento. Con esto se consiguen piezas reutilizables de código encapsuladas que solo se relacionan mediante export/import.
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 Se ha dividido el frontend en App, AppNavBar, home, match, playerMatches, lobby. Se ha dividido el frontend encapsulando cada funcionalidad y sección.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 Con este modelo, se logra un bajo acomplamiento y se evita el acceso a información por parte de módulos que no deben y colisiones de nombre mediante import/export.
 
 ### Patrón: Dependency Injection
-#### *Tipo*: 
+#### Tipo: 
 
 Diseño 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 Se utiliza el patrón de Inyección de Dependencias para gestionar las dependencias entre componentes de manera flexible y sencilla. 
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 Las clases mencionadas en el patrón MVC, los repositorios se inyectan en los servicios y los servicios en los controladores.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 Con este modelo, se logra un bajo acomplamiento y un mejor control de dependencias al asegurarnos de que solo se crea un instancia de las clases y que las clases que lo necesiten puedan acceder a ellas.
 
 ### Patrón: Domain Model
-#### *Tipo*: 
+#### Tipo: 
 
 Diseño 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 Este patrón nos ha ayudado a que el juego esté sostenido por objetos cuya interacción depende de la comunicación entre ellos. Es el patrón utilizado el 99% de las veces y ayuda a implementar la lógica de negocio compleja.
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 Las clases Match, Board y Player, las cuales son entidades.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 Permite implementar lógica de negocio compleja, es compatible con la mayoría de los frameworks y mantiene la consistencia y coherencia de los objetos.
 
 ### Patrón: Service Layer
-#### *Tipo*: 
+#### Tipo: 
 
 Diseño 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 Define la frontera de la aplicación con una capa de servicios que establece un conjunto de operaciones disponibles y coordina la respuesta de la aplicación en cada operación. La capa de presentación interactúa con la de dominio a través de la capa de servicio.
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 Las clases MatchService, BoardService y PlayerService.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 Aísla la lógica de negocio en un nivel independiente, evitando que esta se mezcle con la lógica de presentación o acceso a datos. Además divide la lógica de negocio separando responsabilidades y facilita la gestión de transacciones.
 
 ### Patrón: (Meta) Data Mapper
-#### *Tipo*: 
+#### Tipo: 
 
 Diseño 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 Aunque no se definen clases de mapeo específicas, se realiza un mapeo entre las entidades y la base de datos. El patrón nos permite realizar una transferencia bidireccional de datos entre la BD y el objeto de forma automática.
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 Las clases Match, Board y Player, en concreto mediante las anotaciones realizadas en cada una de ellas.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 Permite la transferencia de datos entre la BD y los objetos mientras los mantiene independientes entre sí. 
 
 ### Patrón: Identify Field
-#### *Tipo*: 
+#### Tipo: 
 
 Diseño 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 El patrón se utiliza para identificar de manera correcta y rápida a las entidades del modelo.
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 Las clases Match, Board y Player, en concreto mediante las anotaciones acerca del id y la identificacion.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 El patrón permite una rápida identificación de las entidades y asegura la unicidad de estas. El patrón genera claves primarias y gestiona el identificador de manera automática.
 
 ### Patrón: Repository pattern
-#### *Tipo*: 
+#### Tipo: 
 
 Diseño 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 Para acceder a los datos de la BD, hemos implementado repositorios para cada entidad.
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 Las clases MatchRepository, BoardRepository y PlayerRepository.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 El patrón simplifica la lógica de acceso a la base de datos dando la impresión de que se accede a un colección objetos en memoria en lugar de a una base de datos.
 
 ### Patrón: Data Transfer Objects(DTO)
-#### *Tipo*: 
+#### Tipo: 
 
 Diseño 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 Ante la necesidad de transferir algunos atributos específicos de la clase Board, implementamos una clase BoardDTO para ello. Igual procedimiento para la clase Match para la cual creamos la clase MatchUpdateRequest.
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 La clase BoardDTO y MatchUpdateRequest.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 Reduce el número de llamadas, aumenta la encapsulación y reduce el acoplamiento.
 
 ### Patrón: Pagination
-#### *Tipo*: 
+#### Tipo: 
 
 Diseño 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 Se ha utilizado paginación para mostrar conjuntos extensos de datos como el listado de usuarios.
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 No se han creado clases sino que se han añadido métodos y se ha modificado la clase /frontend/src/admin/users/UserAdminList.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 Mejora la experiencia y simplifica la visualización de datos extensos mostrando porciones de estos datos. Además mejora la eficiencia y reduce los tiempos al mostrar una parte de los datos evitando tener que mostrarlos todos.
 
 ### Patrón: Builder
-#### *Tipo*: 
+#### Tipo: 
 
 Diseño 
 
-#### *Contexto de Aplicación*:
+#### Contexto de Aplicación:
 
 La creación de la partida en el Service ocupaba muchas líneas de código, además de que no era escalable si querías en un futuro modificar ciertos atributos de la partida antes de crearla como hemos hecho con la velocidad de la partida.
 
-#### *Clases o paquetes creados*:
+#### Clases o paquetes creados:
 
 Se ha creado la clase MatchBuilder que permite construir los objetos Match modificando los valores que únicamente se establecerán una vez.
 
-#### *Ventajas alcanzadas al aplicar el patrón*:
+#### Ventajas alcanzadas al aplicar el patrón:
 
 Mejora mucho la mantenibilidad y legibilidad del código, evitando errores por la cantidad de parámetros de la clase Match, y facilita la reutilización del proceso de creación de partidas en MatchFactory.
 
 ### Patrón: Factory
-#### *Tipo*
+#### Tipo
 
 Diseño 
 
-#### *Contexto de Aplicación*
+#### Contexto de Aplicación
 
 En el desarrollo del backend de nuestro sistema de partidas, vimos la necesidad de crear instancias de Match con diferentes configuraciones iniciales según el tipo de partida: estándar, lenta o rápida. Aplicar el patrón Factory nos permitió centralizar esta lógica de creación en una única clase y facilitar futuras extensiones.
 
-#### *Clases o paquetes creados*
+#### Clases o paquetes creados
 
 Se ha creado la clase MatchFactory que almacena la lógicua de creación de partidas y utiliza MatchBuilder, ya implementado previamente.
 
-#### *Ventajas alcanzadas al aplicar el patrón*
+#### Ventajas alcanzadas al aplicar el patrón
 
 Simplifica mucho la implementación en backend, ya que evita la repetición de código. Además, reduce la cantidad de código ilegible para el futuro mantenimiento de la aplicación.
 
@@ -282,222 +295,293 @@ Simplifica mucho la implementación en backend, ya que evita la repetición de c
 _En esta sección describiremos las decisiones de diseño que se han tomado a lo largo del desarrollo de la aplicación que vayan más allá de la mera aplicación de patrones de diseño o arquitectónicos._
 
 ### Decisión 1
-#### Descripción del problema:*
+#### Descripción del problema:
 Como grupo encontramos problemas a la hora de diseñar el tablero ya que es un tablero complejo con celdas hexagonales. El tablero debe tener en cuenta la posición de las celdas así como si está o no rellena y en caso afirmativo, el tipo de territorio.
 
 #### Alternativas de solución evaluadas:
 
 *Alternativa 1.a*: Diseñar el tablero como un grafo en el que las celdas son nodos.
 
-*Ventajas:*
+Ventajas:
+
 • La relación de proximidad entre las celdas sería más sencillo de describir.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • Difícil implementación.
+
 • Difícil manejo del grafo por su extensión.
 
 *Alternativa 1.b*: Diseñar el tablero asignando a las casillas coordenadas X, Y, Z.
 
-*Ventajas:*
+Ventajas:
+
 • Facilidad para dirigirse a una casilla específica a la hora de asignarle un territorio.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • Difícil depuración de errores debido a que un error en las coordenadas de una casilla influiría en las demás.
 
 #### Justificación de la solución adoptada
 Debido a la complejidad de diseñar el tablero como un grafo y tras la recomendación de la profesora, decidimos diseñar el tablero mediante celdas con coordenadas.  
 
 ### Decisión 2
-#### Descripción del problema:*
+#### Descripción del problema:
 Como grupo teníamos distintas opiniones acerca de cómo crear una partida y unirse a ella.
 
 #### Alternativas de solución evaluadas:
 
 *Alternativa 2.a*: El creador se une directamente a la partida que ha creado y espera a que los demás jugadores se unan a ella.
 
-*Ventajas:*
+Ventajas:
+
 • Más facilidad a la hora de programar.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • El creador no sabe cuando se han unido los demás jugadores y por tanto cuando iniciar la partida.
+
 • No es el estilo convencional de los juegos de mesa actuales.
 
 *Alternativa 2.b*: El creador de la partida crea una lobby, espera al resto de jugadores y una vez unidos los jugadores comienza la partida.
 
-*Ventajas:*
+Ventajas:
+
 • Facilidad del creador para organizar la partida.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • Mayor dificultad a la hora de desarrollar el código.
 
 #### Justificación de la solución adoptada
 Debido a las restricciones para jugar una partida, optamos por una mejor organización para iniciar la partida correctamente usando una lobby.
 
 ### Decisión 3
-#### Descripción del problema:*
+#### Descripción del problema:
 Como grupo teníamos distintas opiniones acerca de los atributos de Player y User y la relación entre ellas.
 
 #### Alternativas de solución evaluadas:
 
 *Alternativa 3.a*: Player hereda todos los atributos de User y la clase no tendría ningún atributo propio.
 
-*Ventajas:*
+Ventajas:
+
 • Simplicidad en la estructura del código.
+
 • Facilidad en la integración con el resto de clases.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • Se cuestiona la necesidad de una clase Player en el código.
+
 • Si se implementase en un futuro una nueva funcionalidad, sería más complicado refactorizar el código.
 
 *Alternativa 3.b*: Player tiene un atributo User y un atributo propio "email".
 
-*Ventajas:*
+Ventajas:
+
 • La clase Player coge importancia y se diferencia de User.
+
 • La clase User queda más elemental teniendo los atributos lógicos y necesarios para un usuario.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • Mayor complejidad de implementación del sistema.
+
 • La integración con el resto de clases tiene una complejidad mayor.
 
 #### Justificación de la solución adoptada
 Pese a la dificultad de implementación de la clase Player, nos hemos decantado por darle atributos propios a Player para que la implementación de posibles nuevos atributos sea más sencilla.
 
 ### Decisión 4
-#### Descripción del problema:*
+#### Descripción del problema:
 Como grupo teníamos distintas opiniones acerca de donde situar las instrucciones del juego para que los jugadores que no sepan cómo se juega puedan aprender y consultar la información necesaria sobre el juego.
 
 #### Alternativas de solución evaluadas:
 
 *Alternativa 4.a*: Instrucciones a la izquierda del tablero.
 
-*Ventajas:*
+Ventajas:
+
 • Mayor facilidad para encontrarlas.
+
 • Visualmente más accesibles y siempre disponibles.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • Para jugadores ya experimentados, un obstáculo visual en el juego.
+
 • Estéticamente, el tablero sería menos atractivo con un folio explicativo de las instrucciones.
 
 *Alternativa 4.b*: Una ruta en el AppNavbar.
 
-*Ventajas:*
+Ventajas:
+
 • Se puede acceder a las instrucciones cuando se desee y es fácil de encontrar.
+
 • No estorba a nivel visual en la partida.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • El usuario podría distraerse de la partida.
 
 #### Justificación de la solución adoptada
 Finalmente, el grupo escogió situar las instrucciones en la barra de navegación, ya que pareció ser la mejor opción. A nivel organizativo, resulta más conveniente que añadir elementos que obstaculicen el diseño del tablero.
 
 ### Decisión 5
-#### Descripción del problema:*
+#### Descripción del problema:
 Como grupo teníamos dudas en cuanto al número de jugadores que deben estar en el lobby para empezar la partida y si deberíamos especificar el número de jugadores máximos al crear la partida.
 
 #### Alternativas de solución evaluadas:
 
 *Alternativa 5.a*: Especificar el número de jugadores que participarán en la partida y una vez que haya ese número de jugadores en el lobby, poder empezar la partida.
 
-*Ventajas:*
+Ventajas:
+
 • Evitar que se empiece la partida accidentalmente cuando faltan jugadores.
+
 • Sencillez de implementación.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • Si no está el número de jugadores especificados, no se puede empezar la partida. Si hay un jugador que finalmente no puede jugar, hay que crear otra partida.
+
 • Si se especifica un número de jugadores y un nuevo jugador también quiere jugar, hay que crear otra partida.
 
 *Alternativa 5.b*: No especificar el número de jugadores de la partida sino que estos se van uniendo (hasta un máximo de 4 jugadores y no menos de 2), pudiendo el creador empezar la partida cuando quiera.
 
-*Ventajas:*
+Ventajas:
+
 • Puede variar el número de jugadores tras crear la partida y no es necesario crear otra si el número cambia.
+
 • Mayor libertad a la hora de empezar la partida.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • Implementación más compleja.
 
 #### Justificación de la solución adoptada
 Finalmente, el grupo escogió la alternativa b ya que creemos que es más lógico y cómodo poder empezar la partida cuando quiera el creador y que pueda variar el número de jugadores de la partida una vez ha sido creada.
 
 ### Decisión 6
-#### Descripción del problema:*
+#### Descripción del problema:
 Como grupo teníamos dudas en cuanto al procedimiento a seguir cuando un jugador no finaliza su turno y supera el tiempo máximo de turno.
 
 #### Alternativas de solución evaluadas:
 
 *Alternativa 6.a*: Pasar de turno al siguiente jugador correspondiente haciendo además que el jugador que ha perdido el turno sea expulsado de la partida.
 
-*Ventajas:*
+Ventajas:
+
 • Forma lógica de resolución.
+
 • Los demás jugadores pueden continuar la partida.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • Con la forma de implementación de los turnos y los dados, no se puede llevar a cabo esta opción ya que habría problemas a la hora de cambiar de turno al siguiente jugador.
-• Si el jugador que pierde el turno es el jugador activo(lanza los dados y elige el territorio a dibujar), al pasar su turno el siguiente jugador debería pasar a ser el jugador activo. Esto es difícil y daría errores debido a la forma de implementación de los turnos.
+
+• Si el jugador que pierde el turno es el jugador activo (lanza los dados y elige el territorio a dibujar), al pasar su turno el siguiente jugador debería pasar a ser el jugador activo. Esto es difícil y daría errores debido a la forma de implementación de los turnos.
+
 • Además, al expulsar al jugador de la partida, el número de jugadores de esta se reduciría en 1 provocando errores y dudas debido a que cuando finaliza la ronda el jugador activo debe lanzar tantos dados como jugadores haya en la partida más uno.
+
 • Por otro lado, en las instrucciones del juego no se especifica el procedimiento a seguir si se sobrepasa el límite de tiempo ni si existe un tiempo máximo de turno. 
 
 *Alternativa 6.b*: Terminar la partida si un jugador sobrepasa el límite de timepo de turno.
 
-*Ventajas:*
+Ventajas:
+
 • Mayor facilidad de implementación.
+
 • Consistencia con la forma de implementación de los turno y dados reduciendo problemas.
 
-*Inconvenientes:*
+Inconvenientes:
+
 • No es la forma lógica de resolución del problema.
+
 • Todos los jugadores son fastidiados por uno ya que se termina la partida y tienen que volver a empezar una de nuevo.
 
 #### Justificación de la solución adoptada
 Debido a que las instrucciones no especifican el procedimiento a seguir, hemos optado por la opción más cómoda y que creemos mejor ya que los jugadores deben estar atentos a la partida y esta debe ser dinámica para que no se haga pesada.
 
 ### Decisión 7
-#### Descripción del problema:*
+#### Descripción del problema:
 Como grupo teníamos dudas en cuanto a la implementación del poder +/- 1, concretamente el momento del uso del poder.
 
 #### Alternativas de solución evaluadas:
 
 *Alternativa 7.a*: Cuando se dibuja en una casilla del poder +/- 1, se guarda el poder en un contador que almacena el número de poderes +/- 1 que puede utilizar el jugador. Además, el jugador puede utilizar el poder en cualquier turno siempre y cuando haya dibujado en al menos una casilla de poder +/- 1 y le queden usos de dicho poder.
 
-*Ventajas:*
+Ventajas:
+
 • Libertad de los jugadores para usar el poder.
+
 • Se pueden usar más de una vez el poder en el mismo turno.
-*Inconvenientes:*
+
+Inconvenientes:
+
 • Mayor dificultad de implementación.
+
 • Errores en el caso de utilizar el poder para sumar y restar en el mismo turno.
 
 *Alternativa 7.b*: El poder se usa en el mismo turno en el que se dibuja la casilla del poder.
 
-*Ventajas:*
+Ventajas:
+
 • Mayor facilidad de implementación.
+
 • El poder gana protagonismo y se premia al jugador que elige mejor el turno en el que dibuja la casilla del poder. 
 
-*Inconvenientes:*
+Inconvenientes:
+
 • Los jugadores pierden libertad en cuanto al momento de uso del poder.
 
 #### Justificación de la solución adoptada
 Finalmente, el grupo escogió la alternativa b ya que facilita la implementación y premia al jugador que sabe el turno y el momento en el que debe dibujar la casilla del poder. En cambio, con la alternativa a, el jugador puede usar el poder en cualquier momento restando valor al momento en el que dibujas una casilla del poder. Con esto creemos que el poder +/- 1 será más interesante y tendrá un mayor valor su correcto uso.
 
 ### Decisión 8
-#### Descripción del problema:*
+#### Descripción del problema:
 Como grupo teníamos dudas en cuanto a la implementación de los dados y turnos para que fueran coherentes y consistentes para todos los jugadores.
 
 #### Alternativas de solución evaluadas:
 
 *Alternativa 8.a*: Utilizar stomp y sockets para implementar la lógica de turnos y dados.
 
-*Ventajas:*
+Ventajas:
+
 • Rendimiento.
+
 • Eficiencia.
 
-*Inconvenientes:*
+Inconvenientes:
+
 • Mayor dificultad de implementación.
+
 • Necesita una configuración adecuada de la infraestructura de servidores. 
 
 *Alternativa 8.b*: Se realiza un fetch de la partida cada cierto tiempo mediante un polling. Con esto, se recargan los datos de la partida constantemente.
 
-*Ventajas:*
+Ventajas:
+
 • Mayor facilidad de implementación.
+
 • Mayor simplicidad en las peticiones.
+
 • No son necesarias configuraciones adicionales y cada petición es autónoma.
 
-*Inconvenientes:*
+Inconvenientes:
+
 • Peor rendimiento debido a que se necesita que constantemente se hagan peticiones.
+
 • Se hacen peticiones incluso cuando no hay cambios, lo cual empeora el rendimiento.
+
 • Las actualizaciones son más lentas y menos fluidas.
 
 #### Justificación de la solución adoptada
 Finalmente, el grupo escogió la alternativa b ya que su implementación es más sencilla y además es una de las metodologías propuestas y explicadas en la asignatura. Por otro lado, no es necesario configurar el servidor del socket y es por tanto más sencillo. Con esta opción, cada jugador realiza un fetch cada cierto periodo de tiempo de los datos de la partida lo que mantiene consistentes los turnos y dados para todos los jugadores.
 
 ### Decisión 9
-#### Descripción del problema:*
+#### Descripción del problema:
 Como grupo teníamos dudas en cuanto a la implementación del poder +/- 1 concretamente en el momento del turno de dibujar la casilla correspondiente al poder. Es decir, el número de casilla en el que se puede usar el poder. 
 
 Aclaración: Como se ha especificado en la decisión de diseño 7, el poder +/- 1 se utiliza en el mismo momento en el que se dibuja la casilla correspondiente al poder.
@@ -506,52 +590,69 @@ Aclaración: Como se ha especificado en la decisión de diseño 7, el poder +/- 
 
 *Alternativa 9.a*: La casilla del poder +/- 1 se puede dibujar en cualquier momento del turno. Es decir, si por ejemplo el jugador elige el dado con valor 3, puede dibujar la casilla del poder +/- 1 en cualquier momento del turno, tanto en la primera que dibuja, como en la segunda como en la tercera.
 
-*Ventajas:*
+Ventajas:
+
 • El poder se puede utilizar en cualquier momento del turno.
 
-*Inconvenientes:*
+Inconvenientes:
+
 • Error y dudas de como debería comportarse si se usa el poder para restar 1 en la última casilla que dibuja el jugador en el turno. Ya que debe restar en 1 el número de casillas que puede dibujar pero ya ha dibujado todas provocandose una incongruencia.
+
 • Mayor dificultad de implementación.
 
 *Alternativa 9.b*: La casilla del poder +/- 1 no se puede dibujar si es la última casilla que puede dibujar el jugador en ese turno. Es decir, si por ejemplo el jugador elige el dado con valor 3, puede dibujar la casilla del poder +/- 1 tanto en la primera que dibuja, como en la segunda pero no en la tercera casilla que dibuja ya que es la última que puede dibujar en el turno. Porque si el jugador ha dibujado 2 casillas y dibuja la tercera y ultima en la casilla del poder, se produce un conflicto en el caso de que quiera restar (ha dibujado 3 casillas y al restar pasa a tener que haber dibujado 2).
 
-*Ventajas:*
+Ventajas:
+
 • Mayor facilidad de implementación.
+
 • No puede ocurrir que use el poder para restar en el último momento del turno.
 
-*Inconvenientes:*
+Inconvenientes:
+
 • No se puede usar el poder en la última casilla que se va a dibujar en el turno.
 
 #### Justificación de la solución adoptada
 Finalmente, el grupo escogió la alternativa b ya que facilita la implementación y no se produce el caso en el que se reste 1 cuando ya se han colocado todas las casillas y por tanto no tendría efecto el uso ya que se han dibujado las casillas y no se pueden borrar. Esto soluciona la duda que teníamos acerca del comportamiento del juego si se da ese caso.
 
 ### Decisión 10
-#### Descripción del problema:*
+#### Descripción del problema:
 Como grupo teníamos dudas respecto a las funciones disponibles para los usuarios con rol admin, en concreto acerca de si los administradores pueden jugar o no partidas.
 
 #### Alternativas de solución evaluadas:
 
 *Alternativa 10.a*: Los administradores pueden jugar partidas al igual que los usuarios con rol player.
 
-*Ventajas:*
+Ventajas:
+
 • Si un admin quiere jugar, no es necesario que se cree otro usuario con rol player.
+
 • Menor número de usuarios y cuentas ya que los admins pueden jugar y gestionar con el mismo usuario.
+
 • Facilita las pruebas ya que los admins pueden testear cambios de las partidas sin tener que cambiar de usuario.
 
-*Inconvenientes:*
+Inconvenientes:
+
 • Mezcla las funciones de cada rol difuminándose las responsabilidades y funciones de cada uno.
+
 • Posibles errores y conflictos de permisos.
 
 *Alternativa 10.b*: Los administradores no pueden jugar partidas, esta funcionalidad solo está disponible para usuarios con rol player.
 
-*Ventajas:*
+Ventajas:
+
 • Mayor coherencia ya que lo lógico que es que los únicos que pueden jugar partidas sean los players.
+
 • Mejor separación y diferenciación de roles, cada uno tiene su propia función y responsbilidad por separado.
+
 • Diseño e implementación más simple ya que permite ofrecer interfaces distintas dependiendo del rol.
 
-*Inconvenientes:*
+Inconvenientes:
+
 • Los admins deben tener otro usuario con rol player si quieren jugar partidas.
+
 • Mayor número de cuentas y usuarios.
+
 • Mayor dificultad para realizar pruebas relativas a las partidas ya que los admins deben iniciar sesión con un usuario con rol player.
 
 #### Justificación de la solución adoptada
@@ -2949,3 +3050,328 @@ Se podía acceder al tablero de otro jugador poniendo la url del tablero en el n
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
 Con esta modificación, solo puede acceder al tablero el jugador asociado a ese tablero.
 
+### Refactorización 16
+En esta refactorización, se ha reducido la lógica de los dados y los turnos de jugador activo y turno actual en casi 2000 líneas de código. Esta lógica estaba implementada en el frontend del tablero, donde se gestiona cual va a ser el jugador siguiente en tirar los dados y cual debe elegir de los dados restantes. Debido al poco tiempo que teníamos y que el juego sigue un sistema de turnos mediante secuencia, se hizo mediante bloques if-else repetitivos llegando a tener el componente más de 4000 líneas de código. La refactorización ha consistido en meter en funciones las secuencias de dados que se seguían para 2, 3 y 4 jugadores en cada una de las rondas, debido a que varios turnos se repetían en la forma de jugar. Además se ha separado la lógica de dados de la del jugador activo y el turno actual, y ahora es manejada mediante una tabla de transiciones.
+
+
+#### Estado inicial del código
+
+```JavaScript
+  if (playerCount === 2) { // 2 jugadores
+                if (round === 0) {  // 2 jugadores - Ronda 0
+                    if (activePlayer === 0 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 1;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, null, null];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                        if (dado1 === 0) {
+                            diceValues = [0, null, null, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [null, 0, null, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [null, null, 0, null, null];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 0;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, null, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, null, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, null, null];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                        diceValues = [null, null, null, null, null];
+                    }
+                }
+
+                if (round === 1) { // 2 jugadores - Ronda 1
+                    if (activePlayer === 1 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 0;
+                        if (dado1 === 0) {
+                            diceValues = [0, dado2, dado3, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [dado1, 0, dado3, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [dado1, dado2, 0, null, null];
+                        }
+                    }
+                    if (activePlayer === 1 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                        if (dado1 === 0) {
+                            diceValues = [0, null, null, null, null];
+                        }
+                        if (dado2 === 0) {
+                            diceValues = [null, 0, null, null, null];
+                        }
+                        if (dado3 === 0) {
+                            diceValues = [null, null, 0, null, null];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 0) {
+                        newActivePlayer = 0;
+                        nextTurn = 1;
+                        if (dado1 === 0 && dado2 === 0) {
+                            diceValues = [0, 0, dado3, null, null];
+                        }
+                        if (dado1 === 0 && dado3 === 0) {
+                            diceValues = [0, dado2, 0, null, null];
+                        }
+                        if (dado2 === 0 && dado3 === 0) {
+                            diceValues = [dado1, 0, 0, null, null];
+                        }
+                    }
+                    if (activePlayer === 0 && currentTurn === 1) {
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                        diceValues = [null, null, null, null, null];
+                    }
+                }
+            }
+
+            if (playerCount === 2) {
+                if (round === 0) {
+                    if (newActivePlayer === 0 && nextTurn === 0) {
+                        nextRound = 1;
+                        newActivePlayer = 1;
+                        nextTurn = 1;
+                    } else nextRound = 0;
+                }
+                if (round === 1) {
+                    if (newActivePlayer === 1 && nextTurn === 1) {
+                        nextRound = 0;
+                        newActivePlayer = 0;
+                        nextTurn = 0;
+                    } else nextRound = 1;
+                }
+            }
+```
+
+#### Estado del código refactorizado
+
+```JavaScript
+    const setDiceWithZero = (...dados) => {
+        return dados.map(d => d === 0 ? 0 : d);
+    };
+
+    const setSingleZero = (...dados) => {
+        return dados.map(d => d === 0 ? 0 : null);
+    };
+
+    function getZeroCombo2P(d1, d2, d3) {
+        if (d1 === 0 && d2 === 0) return [0, 0, d3, null, null];
+        else if (d1 === 0 && d3 === 0) return [0, d2, 0, null, null];
+        else if (d2 === 0 && d3 === 0) return [d1, 0, 0, null, null];
+    }
+
+    if (playerCount === 2) {
+        if (round === 0) {  // 2 jugadores - Ronda 0
+            if (activePlayer === 0 && currentTurn === 0) diceValues = setDiceWithZero(dado1, dado2, dado3);
+            else if (activePlayer === 0 && currentTurn === 1) diceValues = setSingleZero(dado1, dado2, dado3);
+            else if (activePlayer === 1 && currentTurn === 0) diceValues = [null, null, null, null, null];
+            else if (activePlayer === 1 && currentTurn === 1) diceValues = getZeroCombo2P(dado1, dado2, dado3);
+        }
+        if (round === 1) {  // 2 jugadores - Ronda 1
+            if (activePlayer === 1 && currentTurn === 0) diceValues = setSingleZero(dado1, dado2, dado3);
+            else if (activePlayer === 1 && currentTurn === 1) diceValues = setDiceWithZero(dado1, dado2, dado3);
+            else if (activePlayer === 0 && currentTurn === 1) diceValues = [null, null, null, null, null];
+            else if (activePlayer === 0 && currentTurn === 0) diceValues = getZeroCombo2P(dado1, dado2, dado3);
+        }
+    }
+
+    let transitions = {};
+    if (playerCount === 2) {
+        transitions = {
+            '0-0-0': { nextRound: 0, newActivePlayer: 0, nextTurn: 1 },
+            '0-0-1': { nextRound: 0, newActivePlayer: 1, nextTurn: 1 },
+            '0-1-1': { nextRound: 0, newActivePlayer: 1, nextTurn: 0 },
+            '0-1-0': { nextRound: 1, newActivePlayer: 1, nextTurn: 1 },
+            '1-1-1': { nextRound: 1, newActivePlayer: 1, nextTurn: 0 },
+            '1-1-0': { nextRound: 1, newActivePlayer: 0, nextTurn: 0 },
+            '1-0-0': { nextRound: 1, newActivePlayer: 0, nextTurn: 1 },
+            '1-0-1': { nextRound: 0, newActivePlayer: 0, nextTurn: 0 }
+        };
+    }
+
+    const key = `${round}-${activePlayer}-${currentTurn}`;
+    const transition = transitions[key];
+
+    if (transition) {
+        nextTurn = transition.nextTurn;
+        newActivePlayer = transition.newActivePlayer;
+        nextRound = transition.nextRound;
+    }
+```
+
+#### Problema que nos hizo realizar la refactorización
+La lógica contenía elementos repetidos que hacía que el componente ocupase demasiadas líneas de código
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Con esta modificación la lógica ha sido muy reducida y optimizada, sobre todo para 3 y 4 jugadores. Ahora es más legible, lo cual facilita el mantenimiento del código.
+
+### Refactorización 17
+En esta refactorización, se ha simplificado la creación de las partidas mediante un patrón de diseño Builder, que además permite modificar ciertos atributos de la partida antes de crearla. Además, ahora la aplicación es fácilmente escalable a añadir distintas modalidades de partidas gracias a la implementación de un patrón de diseño Factory.
+
+#### Estado inicial del código
+
+```Java
+public class MatchBuilder {
+
+    @Transactional
+    public Match createMatch(Player player) {
+        Match match = new Match();
+        match.setPlayers(new ArrayList<>(List.of(player)));
+        match.setState(MatchState.CREATED);
+        match.setCreator(player);
+        match.setWinners(new ArrayList<>());
+        match.setStartDate(LocalDateTime.now());
+        match.setFinishDate(null);
+        match.setCriteriaA1(null);
+        match.setCriteriaA2(null);
+        match.setCriteriaB1(null);
+        match.setCriteriaB2(null);
+        match.setCurrentActivePlayer(0);
+        match.setCurrentPlayerTurn(0);
+        match.setDice(new ArrayList<>());
+        match.setRound(0);
+        match.setIsLastRound(false);
+        match.setIsLastTurn(false);
+        match.setTerritory(null);
+        return save(match);
+    }
+}
+```
+
+#### Estado del código refactorizado
+
+```Java
+public class MatchBuilder {
+
+    private Match match;
+
+    public MatchBuilder() {
+        this.match = new Match();
+    }
+
+    public MatchBuilder withPlayers(List<Player> players) {
+        this.match.setPlayers(players);
+        return this;
+    }
+
+    public MatchBuilder withStartDate(LocalDateTime startDate) {
+        this.match.setStartDate(startDate);
+        return this;
+    }
+
+    public MatchBuilder withCreator(Player creator) {
+        this.match.setCreator(creator);
+        return this;
+    }
+
+    public MatchBuilder withMode(MatchMode mode) {
+        this.match.setMode(mode);
+        return this;
+    }
+
+    public Match build() {
+        match.setState(MatchState.CREATED);
+        match.setWinners(new ArrayList<>());
+        match.setFinishDate(null);
+        match.setCriteriaA1(null);
+        match.setCriteriaA2(null);
+        match.setCriteriaB1(null);
+        match.setCriteriaB2(null);
+        match.setCurrentActivePlayer(0);
+        match.setCurrentPlayerTurn(0);
+        match.setDice(new ArrayList<>());
+        match.setRound(0);
+        match.setIsLastRound(false);
+        match.setIsLastTurn(false);
+        match.setTerritory(null);
+        return match;
+    }
+}
+
+public class MatchFactory {
+    
+    public static Match createStandardMatch(Player player) {
+        return new MatchBuilder()
+                .withPlayers(new ArrayList<>(List.of(player)))
+                .withStartDate(LocalDateTime.now())
+                .withCreator(player)
+                .withMode(MatchMode.STANDARD)
+                .build();
+    }
+
+    public static Match createSlowMatch(Player player) {
+        return new MatchBuilder()
+                .withPlayers(new ArrayList<>(List.of(player)))
+                .withStartDate(LocalDateTime.now())
+                .withCreator(player)
+                .withMode(MatchMode.SLOW)
+                .build();
+    }
+
+    public static Match createFastMatch(Player player) {
+        return new MatchBuilder()
+                .withPlayers(new ArrayList<>(List.of(player)))
+                .withStartDate(LocalDateTime.now())
+                .withCreator(player)
+                .withMode(MatchMode.FAST)
+                .build();
+    }
+}
+
+
+public class MatchService {
+
+    @Transactional
+    public Match createMatch(Player player, MatchCreateRequest createRequest) {
+    Match match;
+        switch (createRequest.getMode()) {
+            case STANDARD:
+                match = MatchFactory.createStandardMatch(player);
+                break;
+            case SLOW:
+                match = MatchFactory.createSlowMatch(player);
+                break;
+            case FAST:
+                match = MatchFactory.createFastMatch(player);
+                break;
+            default:
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid match mode");
+        }
+        return save(match);
+    }
+}
+```
+
+#### Problema que nos hizo realizar la refactorización
+La poca escalabilidad para futuras modalidades del juego.
+
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+Nos ha permitido que la implementación de las modalidades de velocidad para las partidas sea mucho más sencillo: una llamada al Service y una función en el Factory bastaría para crear una modalidad nueva.
