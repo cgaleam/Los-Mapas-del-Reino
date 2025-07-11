@@ -702,19 +702,16 @@ public class MatchserviceTest {
 
     @Test
     public void testRemovePlayerFromMatchCreatorChanges() {
-        // Arrange
         Integer matchId = 1;
-        Integer playerId = 1; // Remover al creator (testPlayer1)
+        Integer playerId = 1; 
         
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(testMatch));
         when(playerRepository.findById(playerId)).thenReturn(Optional.of(testPlayer1));
         when(boardRepository.findByMatchIdAndPlayerId(matchId, playerId)).thenReturn(Optional.empty());
         when(matchRepository.save(testMatch)).thenReturn(testMatch);
 
-        // Act
         Match result = matchService.removePlayerFromMatch(matchId, playerId);
 
-        // Assert
         assertNotNull(result, "Should return updated match");
         assertEquals(1, result.getPlayers().size(), "Should have 2 players left");
         assertFalse(result.getPlayers().contains(testPlayer1), "Should not contain removed creator");
