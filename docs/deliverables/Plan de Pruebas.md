@@ -40,8 +40,7 @@ Las pruebas se ejecutarán en el entorno de desarrollo y, eventualmente, en el e
 
 ### 5.1 Cobertura de Pruebas
 
-El informe de cobertura de pruebas se puede consultar [aquí](
-https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/target/site/jacoco/index.html).
+El informe de cobertura de pruebas es fácil de acceder mediante un Maven verify(mvn verify en consola) y tras esto acceder al index.html y mostrarlo en el server.![Cobertura de pruebas](images/Informe_Jacoco_Julio_Final.png)
 
 ### 5.2 Matriz de Trazabilidad
 
