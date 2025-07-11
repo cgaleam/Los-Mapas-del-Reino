@@ -376,7 +376,7 @@ Inconvenientes:
 
 • Si se implementase en un futuro una nueva funcionalidad, sería más complicado refactorizar el código.
 
-*Alternativa 3.b*: Player tiene un atributo User y un atributo propio "email".
+*Alternativa 3.b*: Player hereda de Person y tiene un atributo (relación) User y un atributo propio "email".
 
 Ventajas:
 
@@ -487,7 +487,7 @@ Inconvenientes:
 
 • Por otro lado, en las instrucciones del juego no se especifica el procedimiento a seguir si se sobrepasa el límite de tiempo ni si existe un tiempo máximo de turno. 
 
-*Alternativa 6.b*: Terminar la partida si un jugador sobrepasa el límite de timepo de turno.
+*Alternativa 6.b*: Terminar la partida si un jugador sobrepasa el límite de tiempo de turno.
 
 Ventajas:
 
@@ -502,7 +502,7 @@ Inconvenientes:
 • Todos los jugadores son fastidiados por uno ya que se termina la partida y tienen que volver a empezar una de nuevo.
 
 #### Justificación de la solución adoptada
-Debido a que las instrucciones no especifican el procedimiento a seguir, hemos optado por la opción más cómoda y que creemos mejor ya que los jugadores deben estar atentos a la partida y esta debe ser dinámica para que no se haga pesada.
+Debido a que las instrucciones no especifican el procedimiento a seguir, hemos optado por la opción más cómoda y que creemos mejor la cual es que si un jugador supera el tiempo de turno, se finaliza la partida y todos los jugadores son expulsados al menu principal.
 
 ### Decisión 7
 #### Descripción del problema:
