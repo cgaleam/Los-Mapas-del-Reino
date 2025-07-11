@@ -313,6 +313,8 @@ Como jugador, quiero que se calculen automáticamente mi puntuación al final de
 #### H29: Visualizar ganadores
 Como jugador, una vez terminada la partida, quiero que me aparezca el ganador o ganadores de la partida en un recuadro final.
 
+#### H30: Modalidades de partida
+Como jugador, quiero poder elegir una modalidad de juego al crear una partida lo que determina el tiempo disponible en cada turno. Deseo disponer de los modos lento, estándar y rápido y poder elegir el que prefiero al crear la partida. Cada modo de juego debe influir en el tiempo disponible por turno de cada jugador.
 
 |Mockups (prototipos de baja fidelidad en formato imagen) de la interfaz de usuario del sistema, elaborados en las fases iniciales del proyecto. Estos mockups tienen un carácter orientativo y pueden diferir del diseño final del producto.|
 |Decripción de las interacciones concretas a realizar con la interfaz de usuario del sistema para lleva a cabo la historia. |
