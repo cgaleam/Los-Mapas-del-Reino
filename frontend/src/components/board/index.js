@@ -71,14 +71,10 @@ export default function Tablero() {
     const [isCurrentActivePlayer, setIsCurrentActivePlayer] = useState(false);
     const [isCurrentPlayerTurn, setIsCurrentPlayerTurn] = useState(false);
     const [matchData, setMatchData] = useState(null);
-    const [availableDices, setAvailableDices] = useState([dado1, dado2, dado3, dado4, dado5]);
-    const [activePlayerDice, setActivePlayerDice] = useState(null);
     const [numTerritorioASeleccionar, setNumTerritorioASeleccionar] = useState(null);
     const [dadoApartado, setDadoApartado] = useState(false);
     const [showTurnScreen, setShowTurnScreen] = useState(true);
-    const [isTurno, setIsTurno] = useState(false);
     const [round, setRound] = useState(0);
-    const [jugadores1Dado, setJugadores1Dado] = useState(0);
     const [dadosInicializados, setDadosInicializados] = useState(false);
     const [territoriosColocados, setTerritoriosColocados] = useState(0);
     const [puedeSeleccionarTerritorios, setPuedeSeleccionarTerritorios] = useState(false);
@@ -89,8 +85,8 @@ export default function Tablero() {
     const [puntuacionInterrogacion, setPuntuacionInterrogacion] = useState(0);
     const [ultimoTerritorioColocado, setUltimoTerritorioColocado] = useState(null);
     const [esPrimerTerritorioDelTurno, setEsPrimerTerritorioDelTurno] = useState(true);
-    const [tiempoRestanteNoActivo, setTiempoRestanteNoActivo] = useState(60);
-    const [tiempoRestanteActivo, setTiempoRestanteActivo] = useState(240);
+    const [tiempoRestanteNoActivo, setTiempoRestanteNoActivo] = useState(null);
+    const [tiempoRestanteActivo, setTiempoRestanteActivo] = useState(null);
     const [numeroJugadores, setNumeroJugadores] = useState(null);
     const [jugadoresInicializado, setJugadoresInicializado] = useState(false);
     const [ultimaRonda, setUltimaRonda] = useState(false);
@@ -98,7 +94,6 @@ export default function Tablero() {
     const [ganadores, setGanadores] = useState([]);
     const [bloquearDado, setBloquearDado] = useState(false);
     const [ultimoTurno, setUltimoTurno] = useState(false);
-
     const [numPraderasDisponibles, setNumPraderasDisponibles] = useState(0);
     const [numCastillosDisponibles, setNumCastillosDisponibles] = useState(0);
     const [numMontañasDisponibles, setNumMontañasDisponibles] = useState(0);
@@ -106,6 +101,24 @@ export default function Tablero() {
     const [numRiosDisponibles, setNumRiosDisponibles] = useState(0);
     const [numBosquesDisponibles, setNumBosquesDisponibles] = useState(0);
     const [numTerritoriosInicializados, setNumTerritoriosInicializados] = useState(false);
+    const [matchMode, setMatchMode] = useState(null);
+
+    useEffect(() => {
+        switch (matchMode) {
+            case "SLOW":
+                setTiempoRestanteActivo(240);
+                setTiempoRestanteNoActivo(60);
+                break;
+            case "FAST":
+                setTiempoRestanteActivo(120);
+                setTiempoRestanteNoActivo(30);
+                break;
+            case "STANDARD":
+                setTiempoRestanteActivo(180);
+                setTiempoRestanteNoActivo(45);
+                break;
+        }
+    }, [matchMode]);
 
     useEffect(() => {
         if (matchData && !numTerritoriosInicializados) {
@@ -802,6 +815,7 @@ export default function Tablero() {
                     setJugadoresInicializado(true);
                 }
                 setSelectedTerritory(data.territory);
+                setMatchMode(data.mode);
             } else {
                 console.error("Error al obtener los datos del match:", response.statusText);
             }
@@ -857,8 +871,20 @@ export default function Tablero() {
             setHasRolled4(false);
             setHasRolled5(false);
             setDadoApartado(false);
-            setTiempoRestanteNoActivo(60);
-            setTiempoRestanteActivo(240);
+            switch (matchMode) {
+                case "SLOW":
+                    setTiempoRestanteActivo(240);
+                    setTiempoRestanteNoActivo(60);
+                    break;
+                case "FAST":
+                    setTiempoRestanteActivo(120);
+                    setTiempoRestanteNoActivo(30);
+                    break;
+                case "STANDARD":
+                    setTiempoRestanteActivo(180);
+                    setTiempoRestanteNoActivo(45);
+                    break;
+            }
             if (!jugadoresInicializado) {
                 setNumeroJugadores(length);
             }
@@ -933,7 +959,7 @@ export default function Tablero() {
             if (playerCount === 2) {
                 if (round === 0) {  // 2 jugadores - Ronda 0
                     if (activePlayer === 0 && currentTurn === 0) diceValues = setDiceWithZero(dado1, dado2, dado3);
-                    else if (activePlayer === 0 && currentTurn === 1) diceValues = setSingleZero(dado1, dado2, dado3); 
+                    else if (activePlayer === 0 && currentTurn === 1) diceValues = setSingleZero(dado1, dado2, dado3);
                     else if (activePlayer === 1 && currentTurn === 0) diceValues = [null, null, null, null, null];
                     else if (activePlayer === 1 && currentTurn === 1) diceValues = getZeroCombo2P(dado1, dado2, dado3);
                 }
@@ -941,7 +967,7 @@ export default function Tablero() {
                     if (activePlayer === 1 && currentTurn === 0) diceValues = setSingleZero(dado1, dado2, dado3);
                     else if (activePlayer === 1 && currentTurn === 1) diceValues = setDiceWithZero(dado1, dado2, dado3);
                     else if (activePlayer === 0 && currentTurn === 1) diceValues = [null, null, null, null, null];
-                    else if (activePlayer === 0 && currentTurn === 0) diceValues = getZeroCombo2P(dado1, dado2, dado3); 
+                    else if (activePlayer === 0 && currentTurn === 0) diceValues = getZeroCombo2P(dado1, dado2, dado3);
                 }
             }
 
@@ -967,32 +993,32 @@ export default function Tablero() {
             }
             if (playerCount === 4) {
                 if (round === 0) {  // 4 jugadores - Ronda 0
-                    if ((activePlayer === 1 && currentTurn === 1) || (activePlayer === 1 && currentTurn === 2) || (activePlayer === 1 && currentTurn === 3) 
-                        || (activePlayer === 2 && currentTurn === 2) || (activePlayer === 2 && currentTurn === 3) || (activePlayer === 2 && currentTurn === 0) 
+                    if ((activePlayer === 1 && currentTurn === 1) || (activePlayer === 1 && currentTurn === 2) || (activePlayer === 1 && currentTurn === 3)
+                        || (activePlayer === 2 && currentTurn === 2) || (activePlayer === 2 && currentTurn === 3) || (activePlayer === 2 && currentTurn === 0)
                         || (activePlayer === 3 && currentTurn === 3) || (activePlayer === 3 && currentTurn === 0) || (activePlayer === 3 && currentTurn === 1)) diceValues = getZeroCombo4P(dado1, dado2, dado3, dado4, dado5);
                     else if (activePlayer === 0 && currentTurn === 0 || activePlayer === 0 && currentTurn === 1 || activePlayer === 0 && currentTurn === 2) diceValues = setDiceWithZero(dado1, dado2, dado3, dado4, dado5);
                     else if (activePlayer === 0 && currentTurn === 3 || activePlayer === 1 && currentTurn === 0 || activePlayer === 2 && currentTurn === 1) diceValues = setSingleZero(dado1, dado2, dado3, dado4, dado5);
                     else if (activePlayer === 3 && currentTurn === 2) diceValues = [null, null, null, null, null];
                 }
                 if (round === 1) {  // 4 jugadores - Ronda 1
-                    if ((activePlayer === 2 && currentTurn === 2) || (activePlayer === 2 && currentTurn === 3) || (activePlayer === 2 && currentTurn === 0) 
-                        || (activePlayer === 3 && currentTurn === 3) || (activePlayer === 3 && currentTurn === 0) || (activePlayer === 3 && currentTurn === 1) 
+                    if ((activePlayer === 2 && currentTurn === 2) || (activePlayer === 2 && currentTurn === 3) || (activePlayer === 2 && currentTurn === 0)
+                        || (activePlayer === 3 && currentTurn === 3) || (activePlayer === 3 && currentTurn === 0) || (activePlayer === 3 && currentTurn === 1)
                         || (activePlayer === 0 && currentTurn === 0) || (activePlayer === 0 && currentTurn === 1) || (activePlayer === 0 && currentTurn === 2)) diceValues = getZeroCombo4P(dado1, dado2, dado3, dado4, dado5);
                     else if (activePlayer === 1 && currentTurn === 1 || activePlayer === 1 && currentTurn === 2 || activePlayer === 1 && currentTurn === 3) diceValues = setDiceWithZero(dado1, dado2, dado3, dado4, dado5);
                     else if (activePlayer === 1 && currentTurn === 0 || activePlayer === 2 && currentTurn === 1 || activePlayer === 3 && currentTurn === 2) diceValues = setSingleZero(dado1, dado2, dado3, dado4, dado5);
                     else if (activePlayer === 0 && currentTurn === 3) diceValues = [null, null, null, null, null];
                 }
                 if (round === 2) {  // 4 jugadores - Ronda 2
-                    if ((activePlayer === 3 && currentTurn === 3) || (activePlayer === 3 && currentTurn === 0) || (activePlayer === 3 && currentTurn === 1) 
-                        || (activePlayer === 0 && currentTurn === 0) || (activePlayer === 0 && currentTurn === 1) || (activePlayer === 0 && currentTurn === 2) 
+                    if ((activePlayer === 3 && currentTurn === 3) || (activePlayer === 3 && currentTurn === 0) || (activePlayer === 3 && currentTurn === 1)
+                        || (activePlayer === 0 && currentTurn === 0) || (activePlayer === 0 && currentTurn === 1) || (activePlayer === 0 && currentTurn === 2)
                         || (activePlayer === 1 && currentTurn === 1) || (activePlayer === 1 && currentTurn === 2) || (activePlayer === 1 && currentTurn === 3)) diceValues = getZeroCombo4P(dado1, dado2, dado3, dado4, dado5);
                     else if ((activePlayer === 2 && currentTurn === 2) || (activePlayer === 2 && currentTurn === 3) || (activePlayer === 2 && currentTurn === 0)) diceValues = setDiceWithZero(dado1, dado2, dado3, dado4, dado5);
                     else if ((activePlayer === 2 && currentTurn === 1) || (activePlayer === 3 && currentTurn === 2) || (activePlayer === 0 && currentTurn === 3)) diceValues = setSingleZero(dado1, dado2, dado3, dado4, dado5);
                     else if (activePlayer === 1 && currentTurn === 0) diceValues = [null, null, null, null, null];
                 }
                 if (round === 3) {  // 4 jugadores - Ronda 3
-                    if ((activePlayer === 0 && currentTurn === 0) || (activePlayer === 0 && currentTurn === 1) || (activePlayer === 0 && currentTurn === 2) 
-                        || (activePlayer === 1 && currentTurn === 1) || (activePlayer === 1 && currentTurn === 2) || (activePlayer === 1 && currentTurn === 3) 
+                    if ((activePlayer === 0 && currentTurn === 0) || (activePlayer === 0 && currentTurn === 1) || (activePlayer === 0 && currentTurn === 2)
+                        || (activePlayer === 1 && currentTurn === 1) || (activePlayer === 1 && currentTurn === 2) || (activePlayer === 1 && currentTurn === 3)
                         || (activePlayer === 2 && currentTurn === 2) || (activePlayer === 2 && currentTurn === 3) || (activePlayer === 2 && currentTurn === 0)) diceValues = getZeroCombo4P(dado1, dado2, dado3, dado4, dado5);
                     else if ((activePlayer === 3 && currentTurn === 3) || (activePlayer === 3 && currentTurn === 0) || (activePlayer === 3 && currentTurn === 1)) diceValues = setDiceWithZero(dado1, dado2, dado3, dado4, dado5);
                     else if ((activePlayer === 3 && currentTurn === 2) || (activePlayer === 0 && currentTurn === 3) || (activePlayer === 1 && currentTurn === 0)) diceValues = setSingleZero(dado1, dado2, dado3, dado4, dado5);
@@ -1532,7 +1558,7 @@ export default function Tablero() {
                         return prevTime - 1;
                     }
                 } else {
-                    return 60;
+                    return tiempoRestanteNoActivo;
                 }
             });
         }, 1000);
@@ -1556,7 +1582,7 @@ export default function Tablero() {
                         return prevTime - 1;
                     }
                 } else {
-                    return 240;
+                    return tiempoRestanteActivo;
                 }
             });
         }, 1000);

@@ -47,142 +47,236 @@ Si lo desea puede aplicar la aproximación descrita en https://vmaks.github.io/2
 En esta sección de especificar el conjunto de patrones de diseño y arquitectónicos aplicados durante el proyecto. Para especificar la aplicación de cada patrón puede usar la siguiente plantilla:
 
 ### Patrón: Single Page Application
-*Tipo*: Diseño 
+#### *Tipo*: 
 
-*Contexto de Aplicación*
+Diseño 
+
+#### *Contexto de Aplicación*:
+
 Nuestra aplicación tiene el formato de una SPA, lo cuál significa solo tiene una única páginam HTML que se actualiza dinámicamente cada vez que el usuario interactúa con ella. Esta página se carga en el navegador una sola vez ahorrándonos un gran número de recargas, disminuyendo así la carga devolviendo JSON y no HTML.
 
-*Clases o paquetes creados*
+#### *Clases o paquetes creados*:
+
 Clases asociadas a las entidades Match, Player y Board.
 
-*Ventajas alcanzadas al aplicar el patrón*
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
 Se reducen el número de recargas de la aplicación así como la carga útil enviándose JSON y no HTML. La interfaz se actualiza dinámicamente sin tener que cargar una página entera. Se mejora así la eficiencia y el rendimiento.
 
 ### Patrón: MVC
-*Tipo*: Arquitectónico 
+#### *Tipo*: 
 
-*Contexto de Aplicación*
+Arquitectónico 
+
+#### *Contexto de Aplicación*:
+
 Durante nuestro proyecto hemos aplicado el patrón de diseño MVC en el backend, para implementar todas las entidades y sus funcionalidades de obtención y manipulación de datos. Para ello, se han creado paquetes con cada una de ellas con las clases correspondientes. Este patrón separa los datos de la aplicación, la interfaz de usuario y la lógica de negocio en los siguientes 3 componentes:
+
 Modelo: Es la representación de la información ,incluye los datos y la lógica
 para operar con ellos. Dentro del modelo se incluyen las entidades, repositorios y servicios.
+
 Controlador: Responde a eventos de la interfaz de usuario e invoca cambios en el modelo.
+
 Vista: Es la presentación del modelo y representa la información proporcionada por el controlador.
 
-*Clases o paquetes creados*
+#### *Clases o paquetes creados*:
+
 En cuanto a los modelos y controladores, se han realizado una clase Repository, Service y Controller por cada una de las entidades siguientes:
+
 Board, Match, Player.
+
 Además, las vistas se encuentran en /frontend/src en cada una de las carpetas respectivas a cada entidad.
 
-*Ventajas alcanzadas al aplicar el patrón*
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
 Debido a que la implementación del backend se ha realizado con Spring Boot y basándonos en el proyecto de ejemplo y los conociminetos obtenidos de los apuntes de teoría, creemos que es necesario utilizar dicho patrón. Además se ha utilizado JavaScript para hacer las vistas, lo cuál cuadra con el uso del patrón.
 
 ### Patrón: Decomposition of UI into components and modules
-*Tipo*: Diseño 
+#### *Tipo*: 
 
-*Contexto de Aplicación*
+Diseño 
+
+#### *Contexto de Aplicación*:
+
 Se ha dividido la UI en componentes y módulos para lograr encapsulación y un bajo acoplamiento. Con esto se consiguen piezas reutilizables de código encapsuladas que solo se relacionan mediante export/import.
 
-*Clases o paquetes creados*
+#### *Clases o paquetes creados*:
+
 Se ha dividido el frontend en App, AppNavBar, home, match, playerMatches, lobby. Se ha dividido el frontend encapsulando cada funcionalidad y sección.
 
-*Ventajas alcanzadas al aplicar el patrón*
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
 Con este modelo, se logra un bajo acomplamiento y se evita el acceso a información por parte de módulos que no deben y colisiones de nombre mediante import/export.
 
 ### Patrón: Dependency Injection
-*Tipo*: Diseño 
+#### *Tipo*: 
 
-*Contexto de Aplicación*
+Diseño 
+
+#### *Contexto de Aplicación*:
+
 Se utiliza el patrón de Inyección de Dependencias para gestionar las dependencias entre componentes de manera flexible y sencilla. 
 
-*Clases o paquetes creados*
+#### *Clases o paquetes creados*:
+
 Las clases mencionadas en el patrón MVC, los repositorios se inyectan en los servicios y los servicios en los controladores.
 
-*Ventajas alcanzadas al aplicar el patrón*
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
 Con este modelo, se logra un bajo acomplamiento y un mejor control de dependencias al asegurarnos de que solo se crea un instancia de las clases y que las clases que lo necesiten puedan acceder a ellas.
 
 ### Patrón: Domain Model
-*Tipo*: Diseño 
+#### *Tipo*: 
 
-*Contexto de Aplicación*
+Diseño 
+
+#### *Contexto de Aplicación*:
+
 Este patrón nos ha ayudado a que el juego esté sostenido por objetos cuya interacción depende de la comunicación entre ellos. Es el patrón utilizado el 99% de las veces y ayuda a implementar la lógica de negocio compleja.
 
-*Clases o paquetes creados*
+#### *Clases o paquetes creados*:
+
 Las clases Match, Board y Player, las cuales son entidades.
 
-*Ventajas alcanzadas al aplicar el patrón*
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
 Permite implementar lógica de negocio compleja, es compatible con la mayoría de los frameworks y mantiene la consistencia y coherencia de los objetos.
 
 ### Patrón: Service Layer
-*Tipo*: Diseño 
+#### *Tipo*: 
 
-*Contexto de Aplicación*
+Diseño 
+
+#### *Contexto de Aplicación*:
+
 Define la frontera de la aplicación con una capa de servicios que establece un conjunto de operaciones disponibles y coordina la respuesta de la aplicación en cada operación. La capa de presentación interactúa con la de dominio a través de la capa de servicio.
 
-*Clases o paquetes creados*
+#### *Clases o paquetes creados*:
+
 Las clases MatchService, BoardService y PlayerService.
 
-*Ventajas alcanzadas al aplicar el patrón*
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
 Aísla la lógica de negocio en un nivel independiente, evitando que esta se mezcle con la lógica de presentación o acceso a datos. Además divide la lógica de negocio separando responsabilidades y facilita la gestión de transacciones.
 
 ### Patrón: (Meta) Data Mapper
-*Tipo*: Diseño 
+#### *Tipo*: 
 
-*Contexto de Aplicación*
+Diseño 
+
+#### *Contexto de Aplicación*:
+
 Aunque no se definen clases de mapeo específicas, se realiza un mapeo entre las entidades y la base de datos. El patrón nos permite realizar una transferencia bidireccional de datos entre la BD y el objeto de forma automática.
 
-*Clases o paquetes creados*
+#### *Clases o paquetes creados*:
+
 Las clases Match, Board y Player, en concreto mediante las anotaciones realizadas en cada una de ellas.
 
-*Ventajas alcanzadas al aplicar el patrón*
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
 Permite la transferencia de datos entre la BD y los objetos mientras los mantiene independientes entre sí. 
 
 ### Patrón: Identify Field
-*Tipo*: Diseño 
+#### *Tipo*: 
 
-*Contexto de Aplicación*
+Diseño 
+
+#### *Contexto de Aplicación*:
+
 El patrón se utiliza para identificar de manera correcta y rápida a las entidades del modelo.
 
-*Clases o paquetes creados*
+#### *Clases o paquetes creados*:
+
 Las clases Match, Board y Player, en concreto mediante las anotaciones acerca del id y la identificacion.
 
-*Ventajas alcanzadas al aplicar el patrón*
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
 El patrón permite una rápida identificación de las entidades y asegura la unicidad de estas. El patrón genera claves primarias y gestiona el identificador de manera automática.
 
 ### Patrón: Repository pattern
-*Tipo*: Diseño 
+#### *Tipo*: 
 
-*Contexto de Aplicación*
+Diseño 
+
+#### *Contexto de Aplicación*:
+
 Para acceder a los datos de la BD, hemos implementado repositorios para cada entidad.
 
-*Clases o paquetes creados*
+#### *Clases o paquetes creados*:
+
 Las clases MatchRepository, BoardRepository y PlayerRepository.
 
-*Ventajas alcanzadas al aplicar el patrón*
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
 El patrón simplifica la lógica de acceso a la base de datos dando la impresión de que se accede a un colección objetos en memoria en lugar de a una base de datos.
 
 ### Patrón: Data Transfer Objects(DTO)
-*Tipo*: Diseño 
+#### *Tipo*: 
 
-*Contexto de Aplicación*
+Diseño 
+
+#### *Contexto de Aplicación*:
+
 Ante la necesidad de transferir algunos atributos específicos de la clase Board, implementamos una clase BoardDTO para ello. Igual procedimiento para la clase Match para la cual creamos la clase MatchUpdateRequest.
 
-*Clases o paquetes creados*
+#### *Clases o paquetes creados*:
+
 La clase BoardDTO y MatchUpdateRequest.
 
-*Ventajas alcanzadas al aplicar el patrón*
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
 Reduce el número de llamadas, aumenta la encapsulación y reduce el acoplamiento.
 
 ### Patrón: Pagination
-*Tipo*: Diseño 
+#### *Tipo*: 
 
-*Contexto de Aplicación*
+Diseño 
+
+#### *Contexto de Aplicación*:
+
 Se ha utilizado paginación para mostrar conjuntos extensos de datos como el listado de usuarios.
 
-*Clases o paquetes creados*
-No se han creado clases sino que se han añadido métodos y se ha modificado la clase /frontend/src/admin/users/UserAdminList
+#### *Clases o paquetes creados*:
 
-*Ventajas alcanzadas al aplicar el patrón*
-Mejora la experiencia y simplifica la visualización de datos extensos mostrando porciones de estos datos. Además mejora la eficiencia y reduce los tiempos al mostrar una parte de los datos evitando tener que mostrarlos todos
+No se han creado clases sino que se han añadido métodos y se ha modificado la clase /frontend/src/admin/users/UserAdminList.
+
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
+Mejora la experiencia y simplifica la visualización de datos extensos mostrando porciones de estos datos. Además mejora la eficiencia y reduce los tiempos al mostrar una parte de los datos evitando tener que mostrarlos todos.
+
+### Patrón: Builder
+#### *Tipo*: 
+
+Diseño 
+
+#### *Contexto de Aplicación*:
+
+La creación de la partida en el Service ocupaba muchas líneas de código, además de que no era escalable si querías en un futuro modificar ciertos atributos de la partida antes de crearla como hemos hecho con la velocidad de la partida.
+
+#### *Clases o paquetes creados*:
+
+Se ha creado la clase MatchBuilder que permite construir los objetos Match modificando los valores que únicamente se establecerán una vez.
+
+#### *Ventajas alcanzadas al aplicar el patrón*:
+
+Mejora mucho la mantenibilidad y legibilidad del código, evitando errores por la cantidad de parámetros de la clase Match, y facilita la reutilización del proceso de creación de partidas en MatchFactory.
+
+### Patrón: Factory
+#### *Tipo*
+
+Diseño 
+
+#### *Contexto de Aplicación*
+
+En el desarrollo del backend de nuestro sistema de partidas, vimos la necesidad de crear instancias de Match con diferentes configuraciones iniciales según el tipo de partida: estándar, lenta o rápida. Aplicar el patrón Factory nos permitió centralizar esta lógica de creación en una única clase y facilitar futuras extensiones.
+
+#### *Clases o paquetes creados*
+
+Se ha creado la clase MatchFactory que almacena la lógicua de creación de partidas y utiliza MatchBuilder, ya implementado previamente.
+
+#### *Ventajas alcanzadas al aplicar el patrón*
+
+Simplifica mucho la implementación en backend, ya que evita la repetición de código. Además, reduce la cantidad de código ilegible para el futuro mantenimiento de la aplicación.
 
 ## Decisiones de diseño
 _En esta sección describiremos las decisiones de diseño que se han tomado a lo largo del desarrollo de la aplicación que vayan más allá de la mera aplicación de patrones de diseño o arquitectónicos._

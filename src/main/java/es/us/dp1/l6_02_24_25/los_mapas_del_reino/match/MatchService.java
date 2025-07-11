@@ -1,7 +1,6 @@
 package es.us.dp1.l6_02_24_25.los_mapas_del_reino.match;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -27,7 +26,8 @@ public class MatchService {
     BoardRepository boardRepository;
 
     @Autowired
-    public MatchService(MatchRepository matchRepository, PlayerRepository playerRepository, BoardRepository boardRepository) {
+    public MatchService(MatchRepository matchRepository, PlayerRepository playerRepository,
+            BoardRepository boardRepository) {
         this.matchRepository = matchRepository;
         this.playerRepository = playerRepository;
         this.boardRepository = boardRepository;
@@ -79,25 +79,21 @@ public class MatchService {
     }
 
     @Transactional
-    public Match createMatch(Player player) {
-        Match match = new Match();
-        match.setPlayers(new ArrayList<>(List.of(player)));
-        match.setState(MatchState.CREATED);
-        match.setCreator(player);
-        match.setWinners(new ArrayList<>());
-        match.setStartDate(LocalDateTime.now());
-        match.setFinishDate(null);
-        match.setCriteriaA1(null);
-        match.setCriteriaA2(null);
-        match.setCriteriaB1(null);
-        match.setCriteriaB2(null);
-        match.setCurrentActivePlayer(0);
-        match.setCurrentPlayerTurn(0);
-        match.setDice(new ArrayList<>());
-        match.setRound(0);
-        match.setIsLastRound(false);
-        match.setIsLastTurn(false);
-        match.setTerritory(null);
+    public Match createMatch(Player player, MatchCreateRequest createRequest) {
+        Match match;
+        switch (createRequest.getMode()) {
+            case STANDARD:
+                match = MatchFactory.createStandardMatch(player);
+                break;
+            case SLOW:
+                match = MatchFactory.createSlowMatch(player);
+                break;
+            case FAST:
+                match = MatchFactory.createFastMatch(player);
+                break;
+            default:
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid match mode");
+        }
         return save(match);
     }
 
