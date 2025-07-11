@@ -1553,7 +1553,8 @@ export default function Tablero() {
             setTiempoRestanteNoActivo((prevTime) => {
                 if (!isCurrentActivePlayer && isCurrentPlayerTurn) {
                     if (prevTime === 0) {
-                        nextTurn();
+                        abandonarPartida();
+                        alert("Por inactividad, se te ha expulsado de la partida.");
                     } else {
                         return prevTime - 1;
                     }
@@ -1563,7 +1564,7 @@ export default function Tablero() {
             });
         }, 1000);
         return () => clearInterval(temporizador);
-    }, [isCurrentPlayerTurn, nextTurn, isCurrentActivePlayer]);
+    }, [isCurrentPlayerTurn, abandonarPartida, isCurrentActivePlayer]);
 
     const handleShowModal = async () => {
         await obtenerGanadores(); // Espera a que se resuelva la promesa
@@ -1576,7 +1577,7 @@ export default function Tablero() {
             setTiempoRestanteActivo((prevTime) => {
                 if (isCurrentActivePlayer && isCurrentPlayerTurn) {
                     if (prevTime === 0) {
-                        finalizarPartida();
+                        abandonarPartida();
                         alert("Por inactividad, se te ha expulsado de la partida.");
                     } else {
                         return prevTime - 1;
@@ -1588,28 +1589,29 @@ export default function Tablero() {
         }, 1000);
 
         return () => clearInterval(temporizador);
-    }, [isCurrentPlayerTurn, finalizarPartida, isCurrentActivePlayer]);
-
-    useEffect(() => {
-        const intervalId = setInterval(() => {
-            if ((length !== numeroJugadores) && (length !== null) && (numeroJugadores !== null)) {
-                finalizarPartida();
-                alert("Un jugador ha abandonado la partida, redirigiendo al lobby...");
-                navigate("/");
-            }
-        }, 300);
-        return () => clearInterval(intervalId);
-    }, [length, numeroJugadores, finalizarPartida]);
+    }, [isCurrentPlayerTurn, abandonarPartida, isCurrentActivePlayer]);
 
     useEffect(() => {
         const interval = setInterval(async () => {
-            const res = await fetch(`/api/v1/matches/${matchId}`, { headers: { Authorization: `Bearer ${jwt}` } });
-            console.log("Estado de la partida:", res);
-            if (res.status === 404) {
-                alert("Un jugador ha abandonado la partida, redirigiendo al lobby...");
-                navigate("/");
+            try {
+                const res = await fetch(`/api/v1/matches/${matchId}`, {
+                    headers: { Authorization: `Bearer ${jwt}` },
+                });
+                if (res.status === 404) {
+                    alert("La partida fue eliminada. Redirigiendo al lobby...");
+                    abandonarPartida();
+                    return;
+                }
+                const data = await res.json();
+                console.log("Estado de la partida:", data);
+                if (data.players?.length === 1) {
+                    alert("El otro jugador ha abandonado la partida. Redirigiendo al lobby...");
+                    abandonarPartida();
+                }
+            } catch (error) {
+                console.error("Error al verificar el estado de la partida:", error);
             }
-        }, 2000);
+        }, 5000);
         return () => clearInterval(interval);
     }, [matchId, jwt, navigate]);
 
