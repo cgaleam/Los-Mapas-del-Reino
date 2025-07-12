@@ -34,8 +34,17 @@ INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (8, 'Bedil
 INSERT INTO matches(creator_id, current_active_player, current_player_turn, id, is_last_round, is_last_turn, round, finish_date, 
                         start_date, territory, criteriaA1, criteriaA2, criteriaB1, criteriaB2, dice, state)
                             VALUES (1, 1, 1, 1, true, true, 6,'2023-10-01 12:00:00', '2023-10-01 11:00:00', 'BOSQUE', 'UNO', 'DOS', 'TRES', 'CUATRO', 5, 'FINISHED');
-
-
 INSERT INTO match_players(match_id, player_id) VALUES (1, 1), (1, 2);
-
 INSERT INTO match_winners(match_id, player_id) VALUES (1, 1), (1, 2);
+
+INSERT INTO matches(creator_id, current_active_player, current_player_turn, id, is_last_round, is_last_turn, round, finish_date, 
+                        start_date, territory, criteriaA1, criteriaA2, criteriaB1, criteriaB2, dice, state)
+                            VALUES (1, 1, 1, 2, true, true, 6,'2024-10-01 12:00:00', '2024-10-01 11:00:00', 'BOSQUE', 'UNO', 'DOS', 'TRES', 'CUATRO', 5, 'FINISHED');
+INSERT INTO match_players(match_id, player_id) VALUES (2, 1), (2, 3);
+INSERT INTO match_winners(match_id, player_id) VALUES (2, 1), (2, 3);
+
+INSERT INTO matches(creator_id, current_active_player, current_player_turn, id, is_last_round, is_last_turn, round, finish_date, 
+                        start_date, territory, criteriaA1, criteriaA2, criteriaB1, criteriaB2, dice, state)
+                            VALUES (1, 1, 1, 3, true, true, 6,'2025-10-01 12:00:00', '2025-10-01 11:00:00', 'BOSQUE', 'UNO', 'DOS', 'TRES', 'CUATRO', 5, 'FINISHED');
+INSERT INTO match_players(match_id, player_id) VALUES (3, 1), (3, 4);
+INSERT INTO match_winners(match_id, player_id) VALUES (3, 1), (3, 4);
