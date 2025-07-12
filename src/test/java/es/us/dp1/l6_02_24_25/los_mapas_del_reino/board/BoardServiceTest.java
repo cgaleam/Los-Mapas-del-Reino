@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.transaction.annotation.Transactional;
+
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundException;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.match.Match;
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.match.MatchRepository;
@@ -183,6 +185,7 @@ public class BoardServiceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdateBoardSuccess() {
         Board board = new Board();
         Board updatedBoard = new Board();
@@ -195,6 +198,7 @@ public class BoardServiceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdateBoardNotFound() {
         Board updatedBoard = new Board();
         when(boardRepository.findById(anyInt())).thenReturn(Optional.empty());
@@ -204,7 +208,8 @@ public class BoardServiceTest {
         });
     }
 
-     @Test
+    @Test
+    @Transactional
     public void testCreateBoardSuccess() {
         when(matchRepository.findById(testBoardRequest.getMatchId())).thenReturn(Optional.of(testMatch));
         when(playerRepository.findById(testBoardRequest.getPlayerId())).thenReturn(Optional.of(testPlayer));
@@ -231,6 +236,7 @@ public class BoardServiceTest {
     }
 
     @Test
+    @Transactional
     public void testCreateBoardMatchNotFound() {
         when(matchRepository.findById(testBoardRequest.getMatchId())).thenReturn(Optional.empty());
 
@@ -248,6 +254,7 @@ public class BoardServiceTest {
     }
 
     @Test
+    @Transactional
     public void testCreateBoardPlayerNotFound() {
         when(matchRepository.findById(testBoardRequest.getMatchId())).thenReturn(Optional.of(testMatch));
         when(playerRepository.findById(testBoardRequest.getPlayerId())).thenReturn(Optional.empty());
@@ -267,6 +274,7 @@ public class BoardServiceTest {
 
 
     @Test
+    @Transactional
     public void testCreateBoardWithNullCriteria() {
         BoardRequest requestWithNullCriteria = new BoardRequest();
         requestWithNullCriteria.setMatchId(1);
@@ -298,6 +306,7 @@ public class BoardServiceTest {
     }
 
     @Test
+    @Transactional
     public void testCreateBoardRepositoryException() {
         when(matchRepository.findById(testBoardRequest.getMatchId())).thenReturn(Optional.of(testMatch));
         when(playerRepository.findById(testBoardRequest.getPlayerId())).thenReturn(Optional.of(testPlayer));
@@ -317,6 +326,7 @@ public class BoardServiceTest {
     }
 
     @Test
+    @Transactional
     public void testCreateBoardWithNullBoardRequest() {
         RuntimeException exception = assertThrows(RuntimeException.class, 
                                                   () -> boardService.createBoard(null));
@@ -326,6 +336,7 @@ public class BoardServiceTest {
     }
 
     @Test
+    @Transactional
     public void testDeleteBoardByIdSuccess() {
         Integer boardId = 1;
         Board boardToDelete = new Board();
@@ -343,6 +354,7 @@ public class BoardServiceTest {
 
 
     @Test
+    @Transactional
     public void testDeleteBoardByIdNotFound() {
         Integer boardId = 999;
         
@@ -360,6 +372,7 @@ public class BoardServiceTest {
     }
 
     @Test
+    @Transactional
     public void testDeleteBoardByIdWithNullId() {
         Integer boardId = null;
         
@@ -375,6 +388,7 @@ public class BoardServiceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdateBoardScoreSuccess() {
         Integer boardId = 1;
         Integer newScore = 150;
@@ -405,6 +419,7 @@ public class BoardServiceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdateBoardScoreNotFound() {
         Integer boardId = 999;
         Integer newScore = 100;
