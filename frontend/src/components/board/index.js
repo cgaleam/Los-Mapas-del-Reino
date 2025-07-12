@@ -102,6 +102,11 @@ export default function Tablero() {
     const [numBosquesDisponibles, setNumBosquesDisponibles] = useState(0);
     const [numTerritoriosInicializados, setNumTerritoriosInicializados] = useState(false);
     const [matchMode, setMatchMode] = useState(null);
+    const [aux1, setAux1] = useState(0);
+    const [aux2, setAux2] = useState(0);
+    const [aux3, setAux3] = useState(0);
+    const [aux4, setAux4] = useState(0);
+    const [aux5, setAux5] = useState(0);
 
     useEffect(() => {
         switch (matchMode) {
@@ -193,119 +198,169 @@ export default function Tablero() {
     };
 
     const lanzarDado1 = () => {
-        if (dadoApartado) {
-            return;
-        }
-        if (hasRolled1) {
-            setNumTerritorioASeleccionar(dado1);
-            setDado1(0);
-            setDadoApartado(true);
-            setPuedeSeleccionarTerritorios(true);
-            return;
-        }
-        setSelectedTerritory("");
-        setIsRolling1(true);
-        setTimeout(() => {
-            setDado1(Math.floor(Math.random() * 6) + 1);
-            setIsRolling1(false);
-            setHasRolled1(true);
-        }, 1000);
-        if (ultimaRonda) {
-            actualizarUltimoTurno(matchId, jwt);
-        }
-    };
+    if (localStorage.getItem("areDice1Thrown") === 'true' && aux1 === 0) {
+        setHasRolled1(true);
+        const dadoGuardado = localStorage.getItem("dado1");
+        setDado1(dadoGuardado ? Number(dadoGuardado) : null);
+        setAux1(1);
+        return;
+    }
+    if (dadoApartado) {
+        return;
+    }
+    if (hasRolled1) {
+        setNumTerritorioASeleccionar(dado1);
+        setDado1(0);
+        setDadoApartado(true);
+        setPuedeSeleccionarTerritorios(true);
+        return;
+    }
+    setSelectedTerritory("");
+    setIsRolling1(true);
+    setTimeout(() => {
+        const nuevoDado = Math.floor(Math.random() * 6) + 1;
+        setDado1(nuevoDado);
+        setIsRolling1(false);
+        setHasRolled1(true);
+        localStorage.setItem("dado1", nuevoDado);
+        localStorage.setItem("areDice1Thrown", true);
+    }, 1000);
+    if (ultimaRonda) {
+        actualizarUltimoTurno(matchId, jwt);
+    }
+};
 
     const lanzarDado2 = () => {
-        if (dadoApartado) {
-            return;
-        }
-        if (hasRolled2) {
-            setNumTerritorioASeleccionar(dado2);
-            setDado2(0);
-            setDadoApartado(true);
-            setPuedeSeleccionarTerritorios(true);
-            return;
-        }
-        setSelectedTerritory("");
-        setIsRolling2(true);
-        setTimeout(() => {
-            setDado2(Math.floor(Math.random() * 6) + 1);
-            setIsRolling2(false);
-            setHasRolled2(true);
-        }, 1000);
-        if (ultimaRonda) {
-            actualizarUltimoTurno(matchId, jwt);
-        }
-    };
+    if (localStorage.getItem("areDice2Thrown") === 'true' && aux2 === 0) {
+        setHasRolled2(true);
+        const dadoGuardado = localStorage.getItem("dado2");
+        setDado2(dadoGuardado ? Number(dadoGuardado) : null);
+        setAux2(2);
+        return;
+    }
+    if (dadoApartado) {
+        return;
+    }
+    if (hasRolled2) {
+        setNumTerritorioASeleccionar(dado2);
+        setDado2(0);
+        setDadoApartado(true);
+        setPuedeSeleccionarTerritorios(true);
+        return;
+    }
+    setSelectedTerritory("");
+    setIsRolling2(true);
+    setTimeout(() => {
+        const nuevoDado = Math.floor(Math.random() * 6) + 1;
+        setDado2(nuevoDado);
+        setIsRolling2(false);
+        setHasRolled2(true);
+        localStorage.setItem("dado2", nuevoDado);
+        localStorage.setItem("areDice2Thrown", true);
+    }, 1000);
+    if (ultimaRonda) {
+        actualizarUltimoTurno(matchId, jwt);
+    }
+};
 
     const lanzarDado3 = () => {
-        if (dadoApartado) {
-            return;
-        }
-        if (hasRolled3) {
-            setNumTerritorioASeleccionar(dado3);
-            setDado3(0);
-            setDadoApartado(true);
-            setPuedeSeleccionarTerritorios(true);
-            return;
-        }
-        setSelectedTerritory("");
-        setIsRolling3(true);
-        setTimeout(() => {
-            setDado3(Math.floor(Math.random() * 6) + 1);
-            setIsRolling3(false);
-            setHasRolled3(true);
-        }, 1000);
-        if (ultimaRonda) {
-            actualizarUltimoTurno(matchId, jwt);
-        }
-    };
+    if (localStorage.getItem("areDice3Thrown") === 'true' && aux3 === 0) {
+        setHasRolled3(true);
+        const dadoGuardado = localStorage.getItem("dado3");
+        setDado3(dadoGuardado ? Number(dadoGuardado) : null);
+        setAux3(3);
+        return;
+    }
+    if (dadoApartado) {
+        return;
+    }
+    if (hasRolled3) {
+        setNumTerritorioASeleccionar(dado3);
+        setDado3(0);
+        setDadoApartado(true);
+        setPuedeSeleccionarTerritorios(true);
+        return;
+    }
+    setSelectedTerritory("");
+    setIsRolling3(true);
+    setTimeout(() => {
+        const nuevoDado = Math.floor(Math.random() * 6) + 1;
+        setDado3(nuevoDado);
+        setIsRolling3(false);
+        setHasRolled3(true);
+        localStorage.setItem("dado3", nuevoDado);
+        localStorage.setItem("areDice3Thrown", true);
+    }, 1000);
+    if (ultimaRonda) {
+        actualizarUltimoTurno(matchId, jwt);
+    }
+};
 
     const lanzarDado4 = () => {
-        if (dadoApartado) {
-            return;
-        }
-        if (hasRolled4) {
-            setNumTerritorioASeleccionar(dado4);
-            setDado4(0);
-            setDadoApartado(true);
-            setPuedeSeleccionarTerritorios(true);
-            return;
-        }
-        setSelectedTerritory("");
-        setIsRolling4(true);
-        setTimeout(() => {
-            setDado4(Math.floor(Math.random() * 6) + 1);
-            setIsRolling4(false);
-            setHasRolled4(true);
-        }, 1000);
-        if (ultimaRonda) {
-            actualizarUltimoTurno(matchId, jwt);
-        }
-    };
+    if (localStorage.getItem("areDice4Thrown") === 'true' && aux4 === 0) {
+        setHasRolled4(true);
+        const dadoGuardado = localStorage.getItem("dado4");
+        setDado4(dadoGuardado ? Number(dadoGuardado) : null);
+        setAux4(4);
+        return;
+    }
+    if (dadoApartado) {
+        return;
+    }
+    if (hasRolled4) {
+        setNumTerritorioASeleccionar(dado4);
+        setDado4(0);
+        setDadoApartado(true);
+        setPuedeSeleccionarTerritorios(true);
+        return;
+    }
+    setSelectedTerritory("");
+    setIsRolling4(true);
+    setTimeout(() => {
+        const nuevoDado = Math.floor(Math.random() * 6) + 1;
+        setDado4(nuevoDado);
+        setIsRolling4(false);
+        setHasRolled4(true);
+        localStorage.setItem("dado4", nuevoDado);
+        localStorage.setItem("areDice4Thrown", true);
+    }, 1000);
+    if (ultimaRonda) {
+        actualizarUltimoTurno(matchId, jwt);
+    }
+};
 
     const lanzarDado5 = () => {
-        if (dadoApartado) {
-            return;
-        }
-        if (hasRolled5) {
-            setNumTerritorioASeleccionar(dado5);
-            setDado5(0);
-            setDadoApartado(true);
-            setPuedeSeleccionarTerritorios(true);
-            return;
-        }
-        setSelectedTerritory("");
-        setIsRolling5(true);
-        setTimeout(() => {
-            setDado5(Math.floor(Math.random() * 6) + 1);
-            setIsRolling5(false);
-            setHasRolled5(true);
-        }, 1000);
-        if (ultimaRonda) {
-            actualizarUltimoTurno(matchId, jwt);
-        }
-    };
+    if (localStorage.getItem("areDice5Thrown") === 'true' && aux5 === 0) {
+        setHasRolled5(true);
+        const dadoGuardado = localStorage.getItem("dado5");
+        setDado5(dadoGuardado ? Number(dadoGuardado) : null);
+        setAux5(5);
+        return;
+    }
+    if (dadoApartado) {
+        return;
+    }
+    if (hasRolled5) {
+        setNumTerritorioASeleccionar(dado5);
+        setDado5(0);
+        setDadoApartado(true);
+        setPuedeSeleccionarTerritorios(true);
+        return;
+    }
+    setSelectedTerritory("");
+    setIsRolling5(true);
+    setTimeout(() => {
+        const nuevoDado = Math.floor(Math.random() * 6) + 1;
+        setDado5(nuevoDado);
+        setIsRolling5(false);
+        setHasRolled5(true);
+        localStorage.setItem("dado5", nuevoDado);
+        localStorage.setItem("areDice5Thrown", true);
+    }, 1000);
+    if (ultimaRonda) {
+        actualizarUltimoTurno(matchId, jwt);
+    }
+};
 
     const escogerDado1 = () => {
         if (!bloquearDado) {
@@ -885,6 +940,21 @@ export default function Tablero() {
                     setTiempoRestanteNoActivo(45);
                     break;
             }
+            localStorage.setItem("areDice1Thrown", false);
+            localStorage.setItem("areDice2Thrown", false);
+            localStorage.setItem("areDice3Thrown", false);
+            localStorage.setItem("areDice4Thrown", false);
+            localStorage.setItem("areDice5Thrown", false);
+            localStorage.setItem("dado1", 0);
+            localStorage.setItem("dado2", 0);
+            localStorage.setItem("dado3", 0);
+            localStorage.setItem("dado4", 0);
+            localStorage.setItem("dado5", 0);
+            setAux1(0);
+            setAux2(0);
+            setAux3(0);
+            setAux4(0);
+            setAux5(0);
             if (!jugadoresInicializado) {
                 setNumeroJugadores(length);
             }
