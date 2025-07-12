@@ -34,7 +34,9 @@ export default function Home() {
 
         if (!createdMatchesResponse.ok) {
             console.error("Error al obtener partidas creadas:", createdMatchesResponse.status);
+            localStorage.clear();
             alert("Credenciales caducadas. Por favor, inicie sesión de nuevo.");
+            window.location.reload()
             return;
         }
 
@@ -50,7 +52,9 @@ export default function Home() {
 
         if (!startedMatchesResponse.ok) {
             console.error("Error al obtener partidas iniciadas:", startedMatchesResponse.status);
+            localStorage.clear();
             alert("Credenciales caducadas. Por favor, inicie sesión de nuevo.");
+            window.location.reload();
             return;
         }
 

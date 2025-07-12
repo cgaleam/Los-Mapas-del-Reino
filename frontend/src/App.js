@@ -1,5 +1,5 @@
 import jwt_decode from "jwt-decode";
-import React from "react";
+import { useEffect } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { Route, Routes } from "react-router-dom";
 import FinishedMatchesList from "./admin/users/matches/FinishedMatchesList";
@@ -25,6 +25,7 @@ import DeveloperList from "./developers";
 import EditProfile from "./player/profile/EditProfile";
 import Criterios from "./components/criterios/criterios";
 import UserCreateAdmin from "./admin/users/UserCreateAdmin";
+import Statistics from "./player/statistics/index";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -37,6 +38,7 @@ function ErrorFallback({ error, resetErrorBoundary }) {
 }
 
 function App() {
+
   const jwt = tokenService.getLocalAccessToken();
   let roles = []
   if (jwt) {
@@ -59,7 +61,7 @@ function App() {
         <>
           <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
           <Route path="/users/new" exact={true} element={<PrivateRoute><UserCreateAdmin /></PrivateRoute>} />
-          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />   
+          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />
           <Route
             path="/matches/finished"
             exact={true}
@@ -77,36 +79,29 @@ function App() {
                 <StartedMatchesList />
               </PrivateRoute>
             }
-          />  
-          <Route path="/developers" element={<DeveloperList />} />      
+          />
+          <Route path="/developers" element={<DeveloperList />} />
         </>)
     }
     if (role === "PLAYER") {
       playerRoutes = (
         <>
-         <Route
-            path="/playerMatches"
-            exact={true}
-            element={
-              <PrivateRoute>
-                <PlayerMatches/>
-              </PrivateRoute>
-            }
-          />
-          <Route path="/users/:id" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />   
+          <Route path="/playerMatches" exact={true} element={<PrivateRoute><PlayerMatches /></PrivateRoute>} />
+          <Route path="/users/:id" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />
+          <Route path="/statistics" exact={true} element={<PrivateRoute><Statistics /></PrivateRoute>} />
         </>)
-    }    
+    }
   })
   if (!jwt) {
     publicRoutes = (
-      <>        
+      <>
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
       </>
     )
   } else {
     userRoutes = (
-      <>  
+      <>
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
       </>
@@ -121,8 +116,8 @@ function App() {
           <Route path="/" exact={true} element={<Home />} />
           <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />
-          <Route path="/matches/started" element={<StartedMatchesList/>}/>
-          <Route path="/matches/finished" element={<FinishedMatchesList/>}/>
+          <Route path="/matches/started" element={<StartedMatchesList />} />
+          <Route path="/matches/finished" element={<FinishedMatchesList />} />
           <Route path="/matches/:matchId/:playerId" element={<Tablero />} />
           <Route path="/matches/:matchId" element={<Criterios />} />
           <Route path="/lobbies/:lobbyId" element={<Lobby />} />
