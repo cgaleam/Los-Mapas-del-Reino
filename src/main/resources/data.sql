@@ -28,7 +28,17 @@ INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (3, 'Kiko'
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (4, 'Josele', 'Cegri', 'jfjtrt@gmail.com', 14);
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (5, 'Coquelin', 'Garcia', 'dfdgd@gmail.com', 5);
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (6, 'Carlos', 'Galesa', 'asdfas@gmail.com', 17);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (7, 'Player', '3', 'player3@example.com', 6);
 INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (8, 'Bedilia', 'Estrada Torres', 'iestrada@us.es', 20);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (9, 'Player', '4', 'player4@example.com', 7);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (10, 'Player', '5', 'player5@example.com', 8);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (11, 'Player', '6', 'player6@example.com', 9);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (12, 'Player', '7', 'player7@example.com', 10);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (13, 'Player', '8', 'player8@example.com', 11);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (14, 'Player', '9', 'player9@example.com', 12);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (15, 'Player', '10', 'player10@example.com', 13);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (16, 'Miguel', 'Soriano', 'migsorrod1@example.com', 18);
+INSERT INTO players(id, first_name, last_name, email, user_id) VALUES (17, 'Marco', 'Padilla', 'marpadgom1@example.com', 19);
 
 
 INSERT INTO matches(creator_id, current_active_player, current_player_turn, id, is_last_round, is_last_turn, round, finish_date, 
