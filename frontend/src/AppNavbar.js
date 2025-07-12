@@ -115,6 +115,9 @@ function AppNavbar() {
                             />
                         </div>
                     )}
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/statistics">Estadísticas</NavLink>
+                    </NavItem>
                 </>
             )
         }

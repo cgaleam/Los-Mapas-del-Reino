@@ -1,0 +1,46 @@
+.body {
+    position: absolute;
+    width: 100%;
+    height: calc(100vh - 66px);
+    z-index: -1;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('../../images/home_background.png');
+    background-size: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.estadisticas {
+    overflow: auto;
+    float: left;
+    width: 45%;
+    height: 95%;
+    margin-right: 8px;
+    border-radius: 25px;
+    background-color: rgba(255, 255, 255, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.logros {
+    overflow: auto;
+    float: right;
+    width: 45%;
+    height: 95%;
+    border-radius: 25px;
+    background-color: rgba(255, 255, 255, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.titulo {
+    overflow: auto;
+    float: right;
+    width: 45%;
+    height: 95%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
