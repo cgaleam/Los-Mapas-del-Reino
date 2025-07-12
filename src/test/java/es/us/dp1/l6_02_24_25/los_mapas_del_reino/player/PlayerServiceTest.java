@@ -15,6 +15,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.annotation.Rollback;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.exceptions.ResourceNotFoundException;
@@ -125,6 +127,7 @@ public class PlayerServiceTest {
     }
 
     @Test
+    @Transactional
     public void testSavePlayerSuccess() throws DataAccessException {
         Player player = new Player();
 
@@ -137,6 +140,7 @@ public class PlayerServiceTest {
     }
 
     @Test
+    @Transactional
     public void testSavePlayerDataAccessException() {
         Player player = new Player();
 
@@ -147,6 +151,7 @@ public class PlayerServiceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdatePlayerSuccess() {
         Player inputPlayer = new Player();
         inputPlayer.setFirstName("John");
@@ -191,6 +196,7 @@ public class PlayerServiceTest {
 
 
     @Test
+    @Transactional
     public void testUpdatePlayerOnlyUsername() {
         Player inputPlayer = new Player();
         inputPlayer.setFirstName("John");
@@ -228,6 +234,7 @@ public class PlayerServiceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdatePlayerOnlyPassword() {
         Player inputPlayer = new Player();
         inputPlayer.setFirstName("John");
@@ -263,6 +270,7 @@ public class PlayerServiceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdatePlayerWithNullUser() {
         Player inputPlayer = new Player();
         inputPlayer.setFirstName("John");
@@ -296,8 +304,8 @@ public class PlayerServiceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdatePlayerNotFound() {
-        // Arrange
         Player inputPlayer = new Player();
         inputPlayer.setFirstName("John");
         inputPlayer.setLastName("Doe");
@@ -305,7 +313,6 @@ public class PlayerServiceTest {
         
         when(playerRepository.findById(999)).thenReturn(Optional.empty());
         
-        // Act & Assert
         ResponseStatusException exception = assertThrows(
             ResponseStatusException.class,
             () -> playerService.updatePlayer(inputPlayer, 999)
@@ -321,6 +328,7 @@ public class PlayerServiceTest {
 
 
     @Test
+    @Transactional
     public void testDeletePlayerSuccess() throws DataAccessException {
         Player player = new Player();
         player.setId(1);
@@ -334,6 +342,7 @@ public class PlayerServiceTest {
     }
 
     @Test
+    @Transactional
     public void testDeletePlayerNotFound() {
         when(playerRepository.findById(1)).thenReturn(Optional.empty());
 
