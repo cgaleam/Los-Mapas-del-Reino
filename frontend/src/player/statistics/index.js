@@ -1,8 +1,11 @@
+
 import "../../static/css/player/statistics.css";
+
 import { useEffect, useState } from "react";
 import tokenService from '../../services/token.service';
 
 export default function Statistics() {
+
     const [matches, setMatches] = useState([]);
     const [userMatches, setUserMatches] = useState([]);
     const [globalStats, setGlobalStats] = useState({});
@@ -14,11 +17,13 @@ export default function Statistics() {
         async function fetchMatches() {
             const jwt = tokenService.getLocalAccessToken();
             const res = await fetch(`/api/v1/matches/finished`, {
+
                 headers: {
                     Authorization: `Bearer ${jwt}`,
                     "Content-Type": "application/json"
                 },
             });
+
             const data = await res.json();
             setMatches(data);
             const filtered = data.filter(m => m.players.some(p => p.user.id === user.id));
@@ -178,3 +183,4 @@ export default function Statistics() {
         </div>
     );
 }
+

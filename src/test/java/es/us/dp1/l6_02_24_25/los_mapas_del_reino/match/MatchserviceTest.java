@@ -10,9 +10,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.annotation.Rollback;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import es.us.dp1.l6_02_24_25.los_mapas_del_reino.board.Board;
@@ -30,6 +33,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+@SpringBootTest
 public class MatchserviceTest {
 
     @InjectMocks
@@ -52,7 +56,6 @@ public class MatchserviceTest {
     void setUp() {
 
         MockitoAnnotations.openMocks(this);
-        // Crear usuarios de prueba
         User user1 = new User();
         user1.setId(1);
         user1.setUsername("player1");
@@ -61,7 +64,6 @@ public class MatchserviceTest {
         user2.setId(2);
         user2.setUsername("player2");
 
-        // Crear jugadores de prueba
         testPlayer1 = new Player();
         testPlayer1.setId(1);
         testPlayer1.setFirstName("John");
@@ -74,7 +76,6 @@ public class MatchserviceTest {
         testPlayer2.setLastName("Smith");
         testPlayer2.setUser(user2);
 
-        // Crear match de prueba con jugadores
         testMatch = new Match();
         testMatch.setId(1);
         testMatch.setCreator(testPlayer1);
@@ -123,14 +124,11 @@ public class MatchserviceTest {
 
     @Test
     public void testFindMatchWithPlayersByIdSuccess() {
-        // Arrange
         Integer matchId = 1;
         when(matchRepository.findMatchWithPlayersById(matchId)).thenReturn(Optional.of(testMatch));
 
-        // Act
         Optional<Match> result = matchService.findMatchWithPlayersById(matchId);
 
-        // Assert
         assertTrue(result.isPresent(), "Should return a match");
         assertEquals(testMatch, result.get(), "Should return the correct match");
         assertEquals(2, result.get().getPlayers().size(), "Should have 2 players");
@@ -142,14 +140,11 @@ public class MatchserviceTest {
 
     @Test
     public void testFindMatchWithPlayersByIdNotFound() {
-        // Arrange
         Integer matchId = 999;
         when(matchRepository.findMatchWithPlayersById(matchId)).thenReturn(Optional.empty());
 
-        // Act
         Optional<Match> result = matchService.findMatchWithPlayersById(matchId);
 
-        // Assert
         assertTrue(result.isEmpty(), "Should return empty Optional when match not found");
         
         verify(matchRepository).findMatchWithPlayersById(matchId);
@@ -216,6 +211,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testSaveMatchSuccess() {
         Match match = new Match();
 
@@ -228,6 +224,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testSaveMatchDataAccessException() {
         Match match = new Match();
 
@@ -238,6 +235,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testDeleteMatchSuccess() {
         doNothing().when(matchRepository).deleteById(1);
 
@@ -247,6 +245,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testDeleteMatchDataAccessException() {
         doThrow(new DataAccessException("Error") {}).when(matchRepository).deleteById(1);
 
@@ -360,6 +359,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testJoinMatchSuccess() {
         Integer matchId = 1;
         
@@ -390,6 +390,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testJoinMatchPlayerAlreadyInMatch() {
         Integer matchId = 1;
         
@@ -413,6 +414,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testJoinMatchFull() {
         Integer matchId = 1;
         
@@ -444,6 +446,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testJoinMatchNotFound() {
         Integer matchId = 999;
         Player player = new Player();
@@ -461,6 +464,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testJoinMatchWith3PlayersSuccess() {
         Integer matchId = 1;
         
@@ -493,6 +497,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testJoinMatchWithNullPlayer() {
         Integer matchId = 1;
         Player nullPlayer = null;
@@ -513,6 +518,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testRemovePlayerFromMatchSuccess() {
         Integer matchId = 1;
         Integer playerId = 1;
@@ -552,6 +558,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testRemovePlayerFromMatchNoBoardToDelete() {
         Integer matchId = 1;
         Integer playerId = 1;
@@ -581,6 +588,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testRemovePlayerFromMatchNotFound() {
         Integer matchId = 999;
         Integer playerId = 1;
@@ -601,6 +609,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testRemovePlayerFromMatchPlayerNotFound() {
         Integer matchId = 1;
         Integer playerId = 999;
@@ -623,6 +632,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testRemovePlayerFromMatchPlayerNotInMatch() {
         
         Integer matchId = 1;
@@ -654,6 +664,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testRemovePlayerFromMatchBothNullParameters() {
         
         Integer matchId = 1;
@@ -673,12 +684,11 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testRemovePlayerFromMatchLastPlayerDeletesMatch() {
-        // Arrange
         Integer matchId = 1;
         Integer playerId = 1;
         
-        // Match con solo un jugador
         Match singlePlayerMatch = new Match();
         singlePlayerMatch.setId(1);
         singlePlayerMatch.setCreator(testPlayer1);
@@ -687,10 +697,8 @@ public class MatchserviceTest {
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(singlePlayerMatch));
         when(playerRepository.findById(playerId)).thenReturn(Optional.of(testPlayer1));
 
-        // Act
         Match result = matchService.removePlayerFromMatch(matchId, playerId);
 
-        // Assert
         assertNull(result, "Should return null when match is deleted");
         
         verify(matchRepository).findById(matchId);
@@ -701,20 +709,18 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testRemovePlayerFromMatchCreatorChanges() {
-        // Arrange
         Integer matchId = 1;
-        Integer playerId = 1; // Remover al creator (testPlayer1)
+        Integer playerId = 1; 
         
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(testMatch));
         when(playerRepository.findById(playerId)).thenReturn(Optional.of(testPlayer1));
         when(boardRepository.findByMatchIdAndPlayerId(matchId, playerId)).thenReturn(Optional.empty());
         when(matchRepository.save(testMatch)).thenReturn(testMatch);
 
-        // Act
         Match result = matchService.removePlayerFromMatch(matchId, playerId);
 
-        // Assert
         assertNotNull(result, "Should return updated match");
         assertEquals(1, result.getPlayers().size(), "Should have 2 players left");
         assertFalse(result.getPlayers().contains(testPlayer1), "Should not contain removed creator");
@@ -728,6 +734,7 @@ public class MatchserviceTest {
 
 
     @Test
+    @Transactional
     public void testFinishMatchSuccess() {
         
         Integer matchId = 1;
@@ -762,6 +769,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testGetMatchByIdWithAccessCheckSuccess() {
         Integer matchId = 1;
         Integer userId = 1;
@@ -787,6 +795,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testGetMatchByIdWithAccessCheckUserNotInMatch() {
         Integer matchId = 1;
         Integer userId = 999; 
@@ -815,6 +824,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testStartMatchSuccess() {
         Integer matchId = 1;
         Match match = new Match();
@@ -847,6 +857,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testHandleFinishMatchSuccess() {
         Integer matchId = 1;
         Match match = new Match();
@@ -873,6 +884,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testHandleFinishMatchInternalServerError() {
         Integer matchId = 1;
         Match match = new Match();
@@ -923,6 +935,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdateMatchSuccess() {
         Integer matchId = 1;
         Integer userId = 1;
@@ -976,6 +989,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdateMatchUserNotInMatch() {
         Integer matchId = 1;
         Integer userId = 999; // Usuario que no está en la partida
@@ -999,6 +1013,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdateMatchWithDice() {
         Integer matchId = 1;
         Integer userId = 1;
@@ -1026,6 +1041,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdateMatchWithTerritory() {
         Integer matchId = 1;
         Integer userId = 1;
@@ -1053,6 +1069,7 @@ public class MatchserviceTest {
     }
 
     @Test
+    @Transactional
     public void testUpdateMatchInternalServerError() {
         Integer matchId = 1;
         Integer userId = 1;
