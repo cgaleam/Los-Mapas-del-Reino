@@ -316,6 +316,21 @@ Como jugador, una vez terminada la partida, quiero que me aparezca el ganador o 
 #### H30: Modalidades de partida
 Como jugador, quiero poder elegir una modalidad de juego al crear una partida lo que determina el tiempo disponible en cada turno. Deseo disponer de los modos lento, estándar y rápido y poder elegir el que prefiero al crear la partida. Cada modo de juego debe influir en el tiempo disponible por turno de cada jugador.
 
+#### H31: Módulo de estadísticas
+Como jugador, quiero poder ver las estadísticas de las partidas jugadas por los distintos jugadores.
+
+#### H31+E1: Estadísticas individuales
+Como jugador, quiero poder ver el número de partidas que he jugado, las que he ganado así como la media, el máximo, el mínimo y el total de la duración de las partidas. Además, deseo poder visualizar la media, el mínimo y el máximo de jugadores que han participado en las partidas que he jugado.
+
+#### H31+E2: Estadísticas globales
+Como jugador, quiero poder ver el número de partidas globales que se han jugado así como la media, el máximo, el mínimo y el total de la duración de las partidas. los jugadores ordenados por número de victoria. Además, deseo poder visualizar la media, el mínimo y el máximo de jugadores que han participado en partidas y por otro lado los jugadores ordenados en un ranking por número de partidas ganadas.
+
+#### H31+E3: Logros personales
+Como jugador, quiero poder ver si he cumplido con algún logro personal establecido, como alcanzar un número de partidas ganadas.
+
+#### H32: Reconexión a partida
+Como jugador, quiero quesi en mitad de una partida vuelvo al menú de inicio, a mis partidas jugadas, a las estadísticas o a mi perfil, me aparezca en el menu principal un botón para reconectarme a la partida. Cuando pulso en él, se me devuelve al mismo estado en el que se encontraba la partida, manteniéndose el tablero y los dados.
+
 |Mockups (prototipos de baja fidelidad en formato imagen) de la interfaz de usuario del sistema, elaborados en las fases iniciales del proyecto. Estos mockups tienen un carácter orientativo y pueden diferir del diseño final del producto.|
 |Decripción de las interacciones concretas a realizar con la interfaz de usuario del sistema para lleva a cabo la historia. |
 
