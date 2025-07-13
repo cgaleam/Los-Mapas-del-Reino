@@ -143,6 +143,7 @@ public class MatchService {
         Match match = matchRepository.findById(matchId).orElseThrow();
         match.setState(MatchState.FINISHED);
         match.setFinishDate(LocalDateTime.now());
+        match.setWinners(getWinners(matchId));
         matchRepository.save(match);
     }
 
